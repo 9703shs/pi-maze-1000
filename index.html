@@ -4147,14 +4147,39 @@
   let lastDragCell = null;
   const DRAG_STEP_MS = 45; // one traced step per ~45ms at most, so a fast sweep stays smooth
   // 👆 Double-tap snipe on the player's own cell (alongside the 🔫 button and Space).
-  const PLAYER_DOUBLE_TAP_MS = 320;
+  // 0.42s gives a real finger time to land the second tap on the tiny high-stage cells.
+  const PLAYER_DOUBLE_TAP_MS = 420;
   let lastPlayerTapTime = 0;
 
-  // A tap is "on the player" only when it lands on the player's own grid cell. A radius
-  // around the rendered center was rejected: during a glide (rx/ry lag behind x/y) it
-  // swallowed taps on adjacent movement cells and rapid movement taps could fire.
+  // The FIRST tap is "on the player" only when it lands on the player's own grid cell. A
+  // radius around the rendered center was rejected there: during a glide (rx/ry lag behind
+  // x/y) it swallowed taps on adjacent movement cells and rapid movement taps could fire.
   function isTapOnPlayer(ct) {
     return !!(ct && ct.gx === player.x && ct.gy === player.y);
+  }
+
+  // 👆 The SECOND tap of a player-cell double tap gets a forgiving radius instead. On the
+  // small 25×25~31×31 cells of stages 501~1000 a finger that lands a hair off the first tap
+  // spills onto an adjacent cell; that used to cancel the snipe and step the player instead.
+  // It counts only when all of this holds, so an ordinary tap on a neighbouring cell to move
+  // is never swallowed: the first tap really was on the player's cell (strict check above),
+  // the window is open, the tap is within ~one cell of the player's own centre, the snipe can
+  // actually go out (a bullet in hand and a living chaser ≤ SNIPE_RANGE along open passages),
+  // and no armed bomb is waiting for its blast cell.
+  function isSpilledSnipeTap(ct, clientX, clientY, now) {
+    if (gameOver || waitingStart || paused) return false;
+    if (!(lastPlayerTapTime > 0) || (now - lastPlayerTapTime) > PLAYER_DOUBLE_TAP_MS) return false;
+    if (isTapOnPlayer(ct)) return false;   // the exact player cell goes through the strict path
+    if (bombArmed && !bombUsedThisStage && totalBombs() > 0 && bombActive()) return false;
+    if (totalAmmo() <= 0) return false;
+    if (!chasers.some(ch => snipePath(ch))) return false;
+    // lastLayout is in CSS pixels relative to the wrap, so the rect only moves it into
+    // client space — the same space the pointer event gives.
+    const rect = wrap.getBoundingClientRect();
+    const cx = rect.left + lastLayout.ox + (player.x + 0.5) * lastLayout.cell;
+    const cy = rect.top + lastLayout.oy + (player.y + 0.5) * lastLayout.cell;
+    const reach = Math.max(24, lastLayout.cell * 0.95);
+    return Math.hypot(clientX - cx, clientY - cy) <= reach;
   }
 
   wrap.addEventListener("pointerdown", (e) => {
@@ -4184,7 +4209,9 @@
     // 👆 Player-cell double-tap = snipe. Taps on ANY other cell only move and reset the
     // player-tap sequence, so fast movement taps can never spend a bullet. A single tap
     // on the player cell does not move and, with a bomb armed, keeps the existing hint.
-    if (isTapOnPlayer(c)) {
+    // A second tap that spilled just off the player cell (tiny high-stage cells) joins the
+    // same path only when isSpilledSnipeTap() has confirmed the shot can really fire.
+    if (isTapOnPlayer(c) || isSpilledSnipeTap(c, e.clientX, e.clientY, now)) {
       if (!waitingStart && !paused) {
         const isDouble = lastPlayerTapTime > 0 && (now - lastPlayerTapTime) <= PLAYER_DOUBLE_TAP_MS;
         lastPlayerTapTime = isDouble ? 0 : now;
