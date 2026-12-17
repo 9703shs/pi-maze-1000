@@ -16,6 +16,10 @@
      false : 정식 해커톤 빌드를 준비할 때 이 값만 false로 바꾸면 세 장치가 그대로 돌아온다.
      (요소를 지우지 않고 숨기기만 하므로 되살리는 데 다른 수정이 필요 없다.) */
   const FRIEND_TEST_MODE = true;
+  /* 🧪 테스트 빌드에서는 상단 단계 배지를 눌러 1~1,000단계를 자유롭게 오갈 수 있다(안내 문구와
+     한국어 전용 설명서도 이 값 하나로 함께 켜진다). 정식 해커톤 빌드(FRIEND_TEST_MODE = false)는
+     지금처럼 앞으로만 진행하고, 단계 배지는 규칙 안내만 띄운다. */
+  const FREE_STAGE_JUMP = FRIEND_TEST_MODE;
   if (FRIEND_TEST_MODE) document.documentElement.classList.add("friend-test");
 </script>
 <style>
@@ -622,6 +626,43 @@
   html.friend-test #piLoginBtn,
   html.friend-test #testerQuickBtn,
   html.friend-test #devChk { display: none !important; }
+  /* 🧪 테스트 빌드에만 붙는 세 가지: 시작 화면의 자유 이동 안내, 단계 이동 카드의 빠른 점프 줄,
+     설명서의 언어 선택 줄 숨김. 설명서 파일(help-i18n.js, 53개 언어)은 그대로 두고 화면에서만 감춘다. */
+  html.friend-test #testNotice { display: block !important; }
+  html.friend-test #quickRow { display: grid; }
+  html.friend-test #helpLangRow { display: none !important; }
+  html.friend-test .stage-btn {
+    box-shadow: inset 0 0 8px rgba(56, 189, 248, 0.18), 0 0 0 1px rgba(56, 189, 248, 0.34),
+                0 0 12px rgba(56, 189, 248, 0.28);
+  }
+  /* 시작 화면 안내 문구 (테스트 빌드에서만 보인다) */
+  #testNotice {
+    display: none; margin-top: 9px; padding: 7px 9px 8px; border-radius: 10px;
+    background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.45);
+    color: #bae6fd; font-size: 11px; font-weight: 800; line-height: 1.5;
+    word-break: keep-all; overflow-wrap: anywhere;
+  }
+  #testNotice .tn-sub {
+    display: block; margin-top: 3px;
+    font-size: 10.5px; font-weight: 700; color: #7dd3fc;
+  }
+  /* 단계 이동 카드의 빠른 점프 (테스트 빌드에서만 보인다) */
+  #quickRow { display: none; grid-template-columns: repeat(3, 1fr); gap: 5px; margin: 0 0 10px; }
+  .quick-jump {
+    min-width: 0; border-radius: 9px; padding: 7px 4px; cursor: pointer;
+    border: 1px solid rgba(34, 211, 238, 0.6);
+    background-image: linear-gradient(160deg, rgba(34, 211, 238, 0.28), rgba(34, 211, 238, 0.07));
+    background-color: #0b1220; color: #e0f2fe;
+    font-family: "JetBrains Mono", monospace; font-size: 12.5px; font-weight: 900;
+    letter-spacing: -0.2px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 1px 3px rgba(0, 0, 0, 0.45);
+  }
+  .quick-jump:active { transform: scale(0.95); filter: brightness(1.18); }
+  .quick-jump.gold {
+    border-color: rgba(250, 204, 21, 0.9); color: #fef9c3;
+    background-image: linear-gradient(160deg, rgba(250, 204, 21, 0.34), rgba(250, 204, 21, 0.08));
+    box-shadow: 0 0 12px rgba(250, 204, 21, 0.4), inset 0 0 10px rgba(250, 204, 21, 0.24);
+  }
 </style>
 </head>
 <body>
@@ -673,6 +714,7 @@
         <div id="startStageTitle" style="font-family:'JetBrains Mono',monospace;font-size:19px;font-weight:900;color:#fff;margin-bottom:4px;">STAGE 1</div>
         <div id="startStageSub" style="font-size:12px;color:#cbd5e1;">🐰 토끼 · 9×9 · ⏱️ 20s</div>
         <div id="startTapHint" style="font-size:11px;color:#38bdf8;margin-top:6px;font-weight:700;">아래 ▶ START 버튼을 눌러 시작하세요</div>
+        <div id="testNotice">🧪 테스트 버전: 상단 <b>단계 배지</b>를 눌러 <b>1~1,000단계</b>를 자유롭게 선택할 수 있어요!<span class="tn-sub">❓ 사용 설명서는 한국어로만 열려요.</span></div>
       </div>
     </div>
   </main>
@@ -736,7 +778,7 @@
       <img src="logo.png" alt="Pi Maze 1000" style="width:34px;height:34px;border-radius:9px;object-fit:cover;" />
       <h2 id="helpTitle" style="text-align:center;margin:0;">Pi Maze 1000 사용 설명서</h2>
     </div>
-    <div style="display:flex;align-items:center;justify-content:center;gap:6px;margin:4px 0 8px;">
+    <div id="helpLangRow" style="display:flex;align-items:center;justify-content:center;gap:6px;margin:4px 0 8px;">
       <span style="font-size:13px;">🌐</span>
       <select id="helpLangSelect" aria-label="Language" style="max-width:230px;padding:5px 8px;border-radius:8px;border:1px solid rgba(56,189,248,0.45);background:#0f172a;color:#f8fafc;font-size:12px;font-weight:700;outline:none;"></select>
     </div>
@@ -857,6 +899,7 @@
     <h2><span id="jumpTitleText">단계 이동</span> (<span id="jumpMaxLabel">1 ~ 1</span>)</h2>
     <p id="jumpDesc">클리어해서 해금한 단계까지만 이동할 수 있어요.</p>
     <input type="number" class="stage-input" id="jumpInput" min="1" max="1000" value="1" />
+    <div id="quickRow"></div>
     <div class="preset-row" id="presetRow"></div>
     <label id="devChk" style="display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px;color:#94a3b8;margin:4px 0 12px;cursor:pointer;">
       <input type="checkbox" id="testerUnlockChk" />
@@ -1064,6 +1107,9 @@
   const MACRO = { BURST_N: 18, BURST_MS: 30, STEADY_N: 15, STEADY_SD_MS: 2.5, SAME_N: 20, KEEP: 48 };
 
   function getCurLang() {
+    // 🧪 지인 테스트 빌드: 기기 언어와 상관없이 한국어로 통일한다(설명서도 한국어만 보인다).
+    // 정식 빌드(FRIEND_TEST_MODE = false)는 예전처럼 기기 언어를 따라간다.
+    if (FRIEND_TEST_MODE) return "ko";
     const dict = window.HELP_I18N || {};
     const saved = storeGet("piMaze1000_helpLang");
     if (saved && dict[saved]) return saved;
@@ -1423,7 +1469,7 @@
 
   function saveProgress() {
     try {
-      if (!testerMode) bestStage = Math.max(bestStage, stage);
+      if (!testerMode && !FREE_STAGE_JUMP) bestStage = Math.max(bestStage, stage);
       // 💾 The save always holds what the player actually has right now — the running total
       // of score and bullets, including what was picked up on this stage's floor. A reload,
       // a closed app or a phone restart therefore never drops accumulated points; the cells
@@ -3956,23 +4002,45 @@
       btn.style.setProperty("--glow", hexToRgba(c, 0.55));
       btn.innerHTML = `<b>${it.st}</b><i>${finalOne ? "🏁 " : ""}${it.size}×${it.size}</i>`;
       btn.addEventListener("click", () => {
-        // Presets are a dev-mode tool: normal play never jumps.
-        if (!testerMode) return;
+        // Presets are a test/dev tool: normal play never jumps.
+        if (!freeJumpOn()) return;
         document.getElementById("jumpInput").value = it.st;
+        // 🧪 테스트 빌드: 한 번만 눌러도 그 단계로 바로 들어간다.
+        if (FREE_STAGE_JUMP) jumpToStage(it.st);
       });
       row.appendChild(btn);
     });
   }
   buildPresetButtons();
 
-  // Jump stage modal (locked to bestStage unless tester mode is enabled)
+  // 🧪 테스트 빌드 전용: 자주 확인하는 단계로 한 번에 점프하는 버튼 (1·100·300·500·700·1000)
+  function buildQuickButtons() {
+    const row = document.getElementById("quickRow");
+    if (!row || row.childElementCount) return;
+    [1, 100, 300, 500, 700, 1000].forEach((st) => {
+      const btn = document.createElement("button");
+      btn.className = "quick-jump" + (st === 1000 ? " gold" : "");
+      btn.dataset.st = String(st);
+      btn.textContent = String(st);
+      btn.addEventListener("click", () => { if (freeJumpOn()) jumpToStage(st); });
+      row.appendChild(btn);
+    });
+  }
+  buildQuickButtons();
+
+  // 🧪 자유 이동은 테스트 빌드(FREE_STAGE_JUMP)와 개발자 모드(testerMode)에서만 켜진다.
+  function freeJumpOn() { return testerMode || FREE_STAGE_JUMP; }
+  const JUMP_FREE_DESC = "🧪 테스트 버전: 1단계부터 1,000단계까지 원하는 단계로 바로 이동할 수 있어요.";
+
+  // Jump stage modal (locked to bestStage unless free jumping is on)
   function renderJumpModal() {
-    const maxAllowed = testerMode ? 1000 : bestStage;
+    const free = freeJumpOn();
+    const maxAllowed = free ? 1000 : bestStage;
     document.getElementById("jumpMaxLabel").textContent = `1 ~ ${maxAllowed}`;
     const ui = getUI();
     document.getElementById("jumpDesc").textContent = testerMode
       ? ui.jumpDescOn
-      : fmt(ui.jumpDescOff, { b: bestStage });
+      : (free ? JUMP_FREE_DESC : fmt(ui.jumpDescOff, { b: bestStage }));
     document.getElementById("testerUnlockChk").checked = testerMode;
     document.getElementById("jumpInput").max = String(maxAllowed);
     const curBracketStart = getSizeBracket(stage).from;
@@ -3981,10 +4049,40 @@
       b.disabled = st > maxAllowed;
       b.classList.toggle("current", st === curBracketStart);
     });
+    document.querySelectorAll(".quick-jump").forEach(b => {
+      b.disabled = Number(b.dataset.st) > maxAllowed;
+    });
+  }
+  // 단계 이동을 실행한다(이동 버튼·16개 구간 버튼·빠른 점프 버튼이 모두 이걸 쓴다).
+  // 타이머·보드·안개·추격자·아이템 배치를 새로 만들고, 미완료 단계의 바닥 획득은 되돌린 뒤 저장한다.
+  function jumpToStage(raw) {
+    const free = freeJumpOn();
+    const maxAllowed = free ? 1000 : bestStage;
+    const val = Math.max(1, Math.min(1000, Math.round(Number(raw) || 1)));
+    // Normal play never goes back: only free jumping can revisit an earlier stage.
+    if (!free && val < stage) {
+      showToast(nb("noBack", { st: stage }));
+      document.getElementById("jumpInput").value = stage;
+      return false;
+    }
+    if (val > maxAllowed) {
+      showToast(fmt(getUI().tLocked, { st: val, b: maxAllowed }));
+      document.getElementById("jumpInput").value = maxAllowed;
+      return false;
+    }
+    // Jumping away from an un-cleared stage loses its floor pickups.
+    revertStagePickups();
+    stage = val;
+    saveProgress();
+    updateHUD();
+    document.getElementById("jumpModal").classList.remove("show");
+    generateMaze(stage);
+    if (soundEnabled && audioCtx) startBGM();
+    return true;
   }
   document.getElementById("stageBtn").addEventListener("click", () => {
     // Normal play is forward-only: the chip answers with the rule instead of a jump card.
-    if (!testerMode) {
+    if (!freeJumpOn()) {
       showToast(nb("noBack", { st: stage }));
       return;
     }
@@ -4652,31 +4750,13 @@
     document.getElementById("jumpModal").classList.remove("show");
   });
   document.getElementById("jumpGoBtn").addEventListener("click", () => {
-    const maxAllowed = testerMode ? 1000 : bestStage;
-    const rawVal = Math.max(1, Math.min(1000, Math.round(Number(document.getElementById("jumpInput").value) || 1)));
-    // Normal play never goes back: only dev mode can revisit an earlier stage.
-    if (!testerMode && rawVal < stage) {
-      showToast(nb("noBack", { st: stage }));
-      document.getElementById("jumpInput").value = stage;
-      return;
-    }
-    if (rawVal > maxAllowed) {
-      showToast(fmt(getUI().tLocked, { st: rawVal, b: maxAllowed }));
-      document.getElementById("jumpInput").value = maxAllowed;
-      return;
-    }
-    // Jumping away from an un-cleared stage loses its floor pickups.
-    revertStagePickups();
-    stage = rawVal;
-    saveProgress();
-    updateHUD();
-    document.getElementById("jumpModal").classList.remove("show");
-    generateMaze(stage);
-    if (soundEnabled && audioCtx) startBGM();
+    jumpToStage(document.getElementById("jumpInput").value);
   });
 
   // Help modal (53 Pi Network languages with auto-detect & selector)
   function detectHelpLang() {
+    // 🧪 지인 테스트 빌드: 설명서는 한국어만 연다(다른 언어 선택 줄은 CSS로 숨긴다).
+    if (FRIEND_TEST_MODE) return "ko";
     const dict = window.HELP_I18N || {};
     const saved = storeGet("piMaze1000_helpLang");
     if (saved && dict[saved]) return saved;
@@ -4780,7 +4860,8 @@
   document.getElementById("helpBtn").addEventListener("click", () => {
     pauseGame();
     const sel = document.getElementById("helpLangSelect");
-    if (sel && window.HELP_I18N) applyHelpLang(sel.value || detectHelpLang());
+    // 🧪 테스트 빌드: 저장된 값·기기 언어와 상관없이 항상 한국어 설명서를 연다.
+    if (sel && window.HELP_I18N) applyHelpLang(FRIEND_TEST_MODE ? "ko" : (sel.value || detectHelpLang()));
     document.getElementById("helpModal").classList.add("show");
   });
   document.getElementById("helpCloseBtn").addEventListener("click", () => {
