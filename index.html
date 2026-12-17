@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<title>Pi Maze 1000</title>
+<title>Pi Maze 1000 · 살아있는 미로</title>
 <link rel="icon" type="image/png" href="logo.png" />
 <script src="help-i18n.js"></script>
 <script>
@@ -997,13 +997,13 @@
 
 <script>
 (() => {
-  const SAVE_KEY = "pi_maze_1000_save_v1";
+  const SAVE_KEY = "pi_maze_1000_living_save_v1";
   // ── 💾 저장 방식 (같은 핸드폰에서 계속 이어서 하기) ────────────────────────────
   //  · localStorage가 1순위 저장소다. Pickle 앱은 이 값을 그대로 보관·동기화한다.
   //  · 그 뒤에 IndexedDB 사본을 하나 더 둔다. 외부 브라우저(보기 전용 링크)에서 폰을
   //    껐다 켜 localStorage가 비어서 시작해도, 이 사본에서 점수·단계·아이템을 되살린다.
   //  · indexedDB가 없거나 거부되면 조용히 넘어간다. 게임은 localStorage만으로 그대로 돈다.
-  const IDB_NAME = "piMaze1000_state";
+  const IDB_NAME = "piMaze1000Living_state";
   const IDB_STORE = "kv";
   let idbPromise = null;
   let mirrorArmed = false;   // 부팅 때 사본을 읽기 전에는 사본을 덮어쓰지 않는다
@@ -1102,7 +1102,7 @@
   let bombMilestones = [];    // milestone stages (100/300/600/900) already rewarded
   let bombArmed = false;
   let bombUsedThisStage = false;
-  let testerMode = !FRIEND_TEST_MODE && storeGet("piMaze1000_tester") === "1";
+  let testerMode = !FRIEND_TEST_MODE && storeGet("piMaze1000Living_tester") === "1";
   // 🤖 Anti-macro guard state. Everything here belongs to one stage attempt and is
   // reset in generateMaze(): a quiet monitor of the raw manual input pattern, the human
   // check it can raise, and whether this attempt's record has been voided.
@@ -1121,7 +1121,7 @@
     // 정식 빌드(FRIEND_TEST_MODE = false)는 예전처럼 기기 언어를 따라간다.
     if (FRIEND_TEST_MODE) return "ko";
     const dict = window.HELP_I18N || {};
-    const saved = storeGet("piMaze1000_helpLang");
+    const saved = storeGet("piMaze1000Living_helpLang");
     if (saved && dict[saved]) return saved;
     const nav = (navigator.language || "ko").trim();
     if (dict[nav]) return nav;
@@ -1306,6 +1306,30 @@
     const base = lang ? lang.split("-")[0] : "en";
     const t = FAIL_I18N[lang] || FAIL_I18N[base] || FAIL_I18N.en;
     return (t && t[k]) || FAIL_I18N.en[k] || "";
+  }
+  // 🌀 Living-maze notice. Self-contained like the labels above; a language missing here falls
+  // back to English (the 53-language manual carries the full rule).
+  const LIVING_I18N = {
+    ko: { change: "🌀 미로 변화! 벽이 움직였어요" },
+    en: { change: "🌀 The maze shifted!" },
+    ja: { change: "🌀 迷路が変化！" },
+    "zh-CN": { change: "🌀 迷宫变化了！" },
+    "zh-TW": { change: "🌀 迷宮變化了！" },
+    es: { change: "🌀 ¡El laberinto cambió!" },
+    pt: { change: "🌀 O labirinto mudou!" },
+    fr: { change: "🌀 Le labyrinthe a bougé !" },
+    de: { change: "🌀 Das Labyrinth hat sich verändert!" },
+    ru: { change: "🌀 Лабиринт изменился!" },
+    vi: { change: "🌀 Mê cung đã thay đổi!" },
+    id: { change: "🌀 Labirin berubah!" },
+    th: { change: "🌀 เขาวงกตเปลี่ยนแล้ว!" },
+    hi: { change: "🌀 भूलभुलैया बदल गई!" }
+  };
+  function lv(k) {
+    const lang = getCurLang();
+    const base = lang ? lang.split("-")[0] : "en";
+    const t = LIVING_I18N[lang] || LIVING_I18N[base] || LIVING_I18N.en;
+    return (t && t[k]) || LIVING_I18N.en[k] || "";
   }
   // 🤖 Anti-macro labels: the quiet human check and the voided-record notice.
   // Self-contained like the maps above; a missing language falls back to English.
@@ -1671,6 +1695,20 @@
     // 🖼️ A new board: the cached raster must be rebuilt even when the stage number, size
     // and cell are unchanged (replaying a stage whose wall a bomb opened).
     mazeCacheKey = "";
+    // 🌀 A new board starts with a still maze: the living-maze clock and this stage's
+    // bomb-blasted wall list both start empty.
+    livingAccMs = 0;
+    livingClockAt = 0;
+    livingNextMs = livingIntervalMs(st);
+    livingSpans = [];
+    livingPulses = 0;
+    livingChanges = 0;
+    livingLastWalls = [];
+    livingFlareAt = 0;
+    livingFlareWalls = [];
+    blastedWalls = new Set();
+    livingReach = null;
+    livingQueue = null;
     // A fresh stage starts with nothing picked up on the floor yet.
     stagePickedAmmo = 0;
     stageGainedScore = 0;
@@ -1931,6 +1969,218 @@
       }
     }
     return null;
+  }
+
+  // ══════════════════════════════════════════════════════════════════
+  // 🌀 살아있는 미로 (Living Maze) — 51단계부터
+  //  · 하는 일: 플레이 중 일정 시간마다 안쪽 벽 N개(가로 칸 수 = N)가 바뀐다.
+  //    11×11 → 11개, 15×15 → 15개, 21×21 → 21개, 31×31 → 31개.
+  //  · 언제: 51~200단계는 정확히 10.0초마다, 201~500단계는 8~12초 사이, 501단계부터는
+  //    7~15초 사이에서 매번 새로 뽑은 간격으로 바뀐다(뒤로 갈수록 예측할 수 없어 긴장감이 커진다).
+  //  · 지키는 규칙: 외곽 벽은 절대 건드리지 않고, 폭탄으로 뚫은 벽은 다시 막지 않으며,
+  //    어떤 벽을 막더라도 내 칸 → π 출구(그리고 살아 있는 추적자)로 가는 길이 반드시
+  //    남는다. 길이 끊기면 그 벽은 되돌리고 다른 벽을 고른다(여는 쪽은 늘 안전).
+  //  · 고르는 방식: 미로를 2×2 / 3×3 / 4×4 구역으로 나눠 구역을 돌아가며 고르므로
+  //    한쪽 구석에 몰리지 않고 보드 전체에 고르게 퍼진다.
+  //  · 10초 시계는 단계 시계와 똑같이 일시정지·시작 대기 중에는 멈춘다.
+  // ══════════════════════════════════════════════════════════════════
+  const LIVING_FROM_STAGE = 51;
+  const LIVING_PERIOD_MS = 10000;   // 51~200단계: 늘 10.0초
+  // 201단계부터는 간격이 매번 새로 뽑힌다: 201~500단계 8~12초, 501단계부터 7~15초.
+  function livingIntervalMs(st) {
+    if (st <= 200) return LIVING_PERIOD_MS;
+    if (st <= 500) return 8000 + Math.random() * 4000;
+    return 7000 + Math.random() * 8000;
+  }
+  const LIVING_STEP_MAX_MS = 250; // a frame that took longer never dumps a burst of pulses
+  const LIVING_FLARE_MS = 900;    // how long the walls that just moved keep glowing
+  const LIVING_OPP = [2, 3, 0, 1];
+  const LIVING_D = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+  let blastedWalls = new Set();   // "x,y,dir" walls a 💣 bomb opened: the living maze keeps them open
+  let livingAccMs = 0;            // active-play ms since the last change
+  let livingClockAt = 0;          // previous frame time for the accumulator
+  let livingNextMs = LIVING_PERIOD_MS; // when the next change is due (re-rolled after each one)
+  let livingSpans = [];           // the intervals used on this stage, in ms (test hook)
+  let livingPulses = 0;           // pulses fired on this stage
+  let livingChanges = 0;          // walls changed on this stage
+  let livingLastWalls = [];       // [{ x, y, i, opened }] of the last pulse
+  let livingFlareAt = 0;          // start of the glow on the changed walls
+  let livingFlareWalls = [];
+  let livingReach = null;         // Int32Array scratch: BFS step count from the player
+  let livingQueue = null;
+
+  function livingSegKey(x, y, i) { return x + "," + y + "," + i; }
+  function livingNeighbor(x, y, i) { return { x: x + LIVING_D[i][0], y: y + LIVING_D[i][1] }; }
+  function livingSegOpen(x, y, i) {
+    const n = livingNeighbor(x, y, i);
+    return !grid[y][x].w[i] && !grid[n.y][n.x].w[LIVING_OPP[i]];
+  }
+  function livingSetSeg(x, y, i, closed) {
+    const n = livingNeighbor(x, y, i);
+    grid[y][x].w[i] = closed;
+    grid[n.y][n.x].w[LIVING_OPP[i]] = closed;
+  }
+  function livingOpenSides(x, y) {
+    const w = grid[y][x].w;
+    return (w[0] ? 0 : 1) + (w[1] ? 0 : 1) + (w[2] ? 0 : 1) + (w[3] ? 0 : 1);
+  }
+  // One flood from the player's cell: for every cell the player can still walk to, in steps.
+  function livingFlood() {
+    const total = cols * rows;
+    if (!livingReach || livingReach.length !== total) {
+      livingReach = new Int32Array(total);
+      livingQueue = new Int32Array(total);
+    }
+    livingReach.fill(-1);
+    const q = livingQueue;
+    let head = 0, tail = 0;
+    const s = player.y * cols + player.x;
+    livingReach[s] = 0;
+    q[tail++] = s;
+    while (head < tail) {
+      const idx = q[head++];
+      const x = idx % cols, y = (idx - x) / cols, d = livingReach[idx];
+      for (let i = 0; i < 4; i++) {
+        if (grid[y][x].w[i]) continue;
+        const nx = x + LIVING_D[i][0], ny = y + LIVING_D[i][1];
+        if (nx < 0 || nx >= cols || ny < 0 || ny >= rows) continue;
+        const ni = ny * cols + nx;
+        if (livingReach[ni] !== -1) continue;
+        livingReach[ni] = d + 1;
+        q[tail++] = ni;
+      }
+    }
+    return livingReach;
+  }
+  // After a wall was tentatively closed: is the board still whole?
+  const LIVING_RESPAWN_X = () => cols - 1, LIVING_RESPAWN_Y = () => 0;
+  function livingStillWhole(reach) {
+    if (livingOpenSides(player.x, player.y) === 0) return false;         // never box the player in
+    if (livingOpenSides(exit.x, exit.y) === 0) return false;             // never seal the π exit
+    if (reach[exit.y * cols + exit.x] < 0) return false;                 // the way out must survive
+    for (const c of chasers) {
+      // A living chaser must still be able to reach the player; a dead one must be able to
+      // come back at its respawn corner instead of waking up sealed in a pocket.
+      if (c.alive) { if (reach[c.y * cols + c.x] < 0) return false; }
+      else if (reach[LIVING_RESPAWN_Y() * cols + LIVING_RESPAWN_X()] < 0) return false;
+    }
+    return true;
+  }
+  // Open or close one wall segment: true = opened, false = closed, null = refused (the wall
+  // stays exactly as it was, both cells included).
+  function livingToggle(x, y, i) {
+    const n = livingNeighbor(x, y, i);
+    if (n.x < 0 || n.x >= cols || n.y < 0 || n.y >= rows) return null; // never the outer border
+    if (blastedWalls.has(livingSegKey(x, y, i))) return null;          // a 💣 wall stays open
+    if (livingSegOpen(x, y, i)) {
+      // Closing is the only change that can cut the maze, so prove the way out survives.
+      const pv = grid[y][x].w[i], pn = grid[n.y][n.x].w[LIVING_OPP[i]];
+      livingSetSeg(x, y, i, true);
+      if (!livingStillWhole(livingFlood())) {
+        grid[y][x].w[i] = pv;
+        grid[n.y][n.x].w[LIVING_OPP[i]] = pn;
+        return null;
+      }
+      return false;
+    }
+    livingSetSeg(x, y, i, false); // opening a wall can never cut a path off
+    return true;
+  }
+  // Every internal wall segment once, bucketed by spatial sector: 2×2 on the small boards,
+  // 3×3 in the middle, 4×4 on the big ones — the pick then spreads over the whole board.
+  function livingBuckets() {
+    const sectors = cols <= 13 ? 2 : cols <= 23 ? 3 : 4;
+    const buckets = [];
+    for (let k = 0; k < sectors * sectors; k++) buckets.push([]);
+    for (let y = 0; y < rows; y++) {
+      const sy = Math.min(sectors - 1, Math.floor(y * sectors / rows));
+      for (let x = 0; x < cols; x++) {
+        const sx = Math.min(sectors - 1, Math.floor(x * sectors / cols));
+        const b = buckets[sy * sectors + sx];
+        if (y > 0) b.push({ x, y, i: 0 });         // wall between (x,y-1) and (x,y)
+        if (x < cols - 1) b.push({ x, y, i: 1 });  // wall between (x,y) and (x+1,y)
+      }
+    }
+    return buckets;
+  }
+  function livingShuffle(a) {
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  // One living pulse: change exactly N (= cols) walls, round-robin across the sectors.
+  function mutateLivingMaze() {
+    const want = cols;
+    const buckets = livingBuckets();
+    for (const b of buckets) livingShuffle(b);
+    const ptr = buckets.map(() => 0);
+    const used = new Set();
+    const changed = [];
+    const total = buckets.length;
+
+    const takeFrom = (bi, tries) => {
+      const b = buckets[bi];
+      for (let t = 0; t < tries && ptr[bi] < b.length; t++) {
+        const seg = b[ptr[bi]++];
+        const key = livingSegKey(seg.x, seg.y, seg.i);
+        if (used.has(key) || blastedWalls.has(key)) continue;
+        const res = livingToggle(seg.x, seg.y, seg.i);
+        if (res === null) continue;   // unsafe or already open border: try the next one
+        used.add(key);
+        changed.push({ x: seg.x, y: seg.y, i: seg.i, opened: res });
+        return true;
+      }
+      return false;
+    };
+
+    // 1st, 2nd, 3rd … change each comes from the next sector in turn, so the N changes are
+    // scattered across the whole board instead of piling up in one corner.
+    const start = Math.floor(Math.random() * total);
+    for (let k = 0; k < want; k++) {
+      const bi = (start + k) % total;
+      if (takeFrom(bi, 12)) continue;
+      // That sector ran out of safe walls: borrow from the next sectors, still round-robin.
+      let done = false;
+      for (let j = 1; j < total && !done; j++) done = takeFrom((start + k + j) % total, 4);
+      if (!done) break;   // the whole board is exhausted (cannot happen in practice)
+    }
+
+    if (!changed.length) return;
+    wallRevision++;   // the cached board must be rasterised again on the very next frame
+    mazeCacheKey = "";
+    hintPath = [];    // an old hint may now run straight through a wall that just closed
+    livingFlareAt = performance.now();
+    livingFlareWalls = changed;
+    for (const seg of changed) {
+      const n = livingNeighbor(seg.x, seg.y, seg.i);
+      const cx = (seg.x + n.x) * 0.5, cy = (seg.y + n.y) * 0.5; // wall midpoint, in cells
+      // spawnParticles() centres on +0.5, so shift by half a cell to land exactly on the wall.
+      spawnParticles(cx - 0.5, cy - 0.5, seg.opened ? "#22d3ee" : "#c084fc", 4);
+    }
+    livingChanges += changed.length;
+    livingPulses++;
+    livingLastWalls = changed.map(s => ({ x: s.x, y: s.y, i: s.i, opened: !!s.opened }));
+    showToast(lv("change"));
+  }
+  // Advance the living-maze clock by real play time. tick() calls it only while the stage is
+  // really being played, so pause and the start screen freeze it exactly like the stage clock.
+  function advanceLivingClock(now) {
+    if (!livingClockAt) livingClockAt = now;
+    let dt = now - livingClockAt;
+    livingClockAt = now;
+    if (!(dt > 0)) return;
+    if (dt > LIVING_STEP_MAX_MS) dt = LIVING_STEP_MAX_MS;
+    livingAccMs += dt;
+    while (livingAccMs >= livingNextMs) {
+      livingAccMs -= livingNextMs;
+      livingSpans.push(Math.round(livingNextMs));
+      mutateLivingMaze();
+      // Each stage re-rolls the wait before the next shift (fixed 10s up to stage 200).
+      livingNextMs = livingIntervalMs(stage);
+    }
+    if (livingSpans.length > 40) livingSpans.splice(0, livingSpans.length - 40);
   }
 
   // 🎯 The single range rule shared by the 🔫 button, the double-tap and fireWeapon().
@@ -2437,6 +2687,10 @@
     // Internal wall: open it on both sides so the passage is truly walkable.
     grid[player.y][player.x].w[di] = false;
     grid[ny][nx].w[BOMB_OPP_DIR[di]] = false;
+    // 🌀 A wall the player paid a bomb for stays open: the living maze must never close it
+    // again. Both sides are remembered, because either side can be picked as a candidate.
+    blastedWalls.add(livingSegKey(player.x, player.y, di));
+    blastedWalls.add(livingSegKey(nx, ny, BOMB_OPP_DIR[di]));
     // 🖼️ The wall geometry changed: the static board has to be rasterised again, so the
     // broken wall shows as an open corridor on the very next frame.
     wallRevision++;
@@ -2833,6 +3087,13 @@
         if (chaserMoved && !gameOver) updateHUD();
       }
     }
+    // 🌀 The living-maze clock runs only while the stage is actually being played:
+    // pause and the start screen freeze it exactly like the stage timer.
+    if (!gameOver && !waitingStart && !paused && stage >= LIVING_FROM_STAGE) {
+      advanceLivingClock(now);
+    } else {
+      livingClockAt = now;   // frozen: the next play frame must not count the gap
+    }
     // 🔫 Rounds in flight advance along their open-corridor waypoints (pause freezes them).
     if (bullets.length && !paused) {
       const bdt = lastBulletTick ? Math.min(0.05, Math.max(0.004, (now - lastBulletTick) / 1000)) : 0.016;
@@ -3034,6 +3295,155 @@
     ctx.restore();
   }
 
+  // 🧭 Open-direction compass: one small glowing arrowhead sits just outside the player's
+  // circle for every side of the current cell that is actually open (no wall in
+  // grid[y][x].w). A three-walled dead end therefore shows exactly one arrow, so "which
+  // way can I go" is answered without reading the maze walls. Drawn above the fog, like
+  // the exit beacon, so it stays legible on 21×21+ fog stages, and built only from canvas
+  // primitives that scale with `cell`.  Direction index: 0=N 1=E 2=S 3=W.
+  const OPEN_DIR_VEC = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+  const OPEN_DIR_ANGLE = [0, Math.PI / 2, Math.PI, -Math.PI / 2];
+  function drawOpenDirections(px, py, pr, cell, now) {
+    const cur = grid[player.y] && grid[player.y][player.x];
+    if (!cur) return;
+    const w = cur.w;
+    const len = Math.max(7.6, cell * 0.23);          // arrow length, tip → base
+    const halfW = Math.max(3.8, cell * 0.13);        // half base width
+    const base = pr + Math.max(1.6, cell * 0.05);    // base sits just outside the body
+    // A slow breath keeps it alive without pulling the eye off the maze.
+    const pulse = 0.84 + 0.16 * (0.5 + 0.5 * Math.sin(now * 0.0042));
+    ctx.save();
+    ctx.lineJoin = "round";
+    for (let i = 0; i < 4; i++) {
+      if (w[i]) continue;                             // wall on this side: nothing to point at
+      const nx = player.x + OPEN_DIR_VEC[i][0], ny = player.y + OPEN_DIR_VEC[i][1];
+      if (nx < 0 || nx >= cols || ny < 0 || ny >= rows) continue; // no cell beyond the border
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.rotate(OPEN_DIR_ANGLE[i]);                  // shape points up (N), then turns
+      ctx.globalAlpha = pulse;
+      // Halo first: a slightly larger copy of the head in gold, blurred, so the arrow
+      // carries a light of its own and never sinks into the galaxy photo.
+      ctx.beginPath();
+      ctx.moveTo(0, -(base + len * 1.26));
+      ctx.lineTo(halfW * 1.3, -base + len * 0.12);
+      ctx.lineTo(-halfW * 1.3, -base + len * 0.12);
+      ctx.closePath();
+      ctx.shadowColor = "#facc15";
+      ctx.shadowBlur = Math.max(6, cell * 0.42);
+      ctx.fillStyle = "rgba(250, 204, 21, 0.7)";
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(0, -(base + len));                   // tip, pointing outward
+      ctx.lineTo(halfW, -base);
+      ctx.lineTo(-halfW, -base);
+      ctx.closePath();
+      // Near-white core on top of that halo: the gold edge keeps it separated from the
+      // dark corridor floor, and white on top keeps the direction unmistakable.
+      ctx.fillStyle = "#ffffff";
+      ctx.fill();
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  // 🔺 Exit entrance markers: the Pi coin at (exit.x, exit.y) gets one small bright red
+  // triangle for every side of its own cell that is really open, sitting just outside the
+  // coin and pointing INWARD at it, so the way into the exit is obvious at a glance.
+  // Red on purpose: the player's own compass arrows are gold/white, so a red head always
+  // means "this is the exit's open side". Drawn above the fog like the coin itself, with a
+  // soft red glow and a dark edge + pale highlight so it holds up against both the
+  // purple/gold beacon and the dark board. Direction index: 0=N 1=E 2=S 3=W.
+  function drawExitOpenDirections(ex, ey, er, cell, now) {
+    const cur = grid[exit.y] && grid[exit.y][exit.x];
+    if (!cur) return;
+    const w = cur.w;
+    const tipD = er + Math.max(1.2, cell * 0.03);                       // tip clears the coin
+    const len = Math.max(7.6, cell * 0.22);                             // tip → base, inward
+    const baseD = tipD + len;
+    const halfW = Math.max(5, cell * 0.15);                             // half base width
+    // A slow breath, so it reads as live without competing with the coin's own pulse —
+    // kept near-solid, because a dim red would stop being a warning mark.
+    const pulse = 0.92 + 0.08 * (0.5 + 0.5 * Math.sin(now * 0.005));
+    ctx.save();
+    ctx.lineJoin = "round";
+    for (let i = 0; i < 4; i++) {
+      if (w[i]) continue;                                             // wall on this side
+      const nx = exit.x + OPEN_DIR_VEC[i][0], ny = exit.y + OPEN_DIR_VEC[i][1];
+      if (nx < 0 || nx >= cols || ny < 0 || ny >= rows) continue;      // no cell beyond the border
+      ctx.save();
+      ctx.translate(ex, ey);
+      ctx.rotate(OPEN_DIR_ANGLE[i]);                                  // local up = side i
+      ctx.globalAlpha = pulse;
+
+      // 1) Soft red halo first: it lifts the triangle off the galaxy photo and lets the
+      //    marker burn straight through the fog veil.
+      ctx.beginPath();
+      ctx.moveTo(0, -(tipD - 1.2));
+      ctx.lineTo(halfW * 1.5, -(baseD + 1.4));
+      ctx.lineTo(-halfW * 1.5, -(baseD + 1.4));
+      ctx.closePath();
+      ctx.shadowColor = "#ef4444";
+      ctx.shadowBlur = Math.max(7, cell * 0.5);
+      ctx.fillStyle = "rgba(239, 68, 68, 0.5)";
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      // 2) The triangle itself: red body, dark edge so its silhouette never merges into
+      //    the gold coin, and a pale edge along the light side.
+      ctx.beginPath();
+      ctx.moveTo(0, -tipD);                                           // tip, pointing inward
+      ctx.lineTo(halfW, -baseD);
+      ctx.lineTo(-halfW, -baseD);
+      ctx.closePath();
+      ctx.fillStyle = "#ef4444";
+      ctx.fill();
+      ctx.lineWidth = Math.max(0.8, cell * 0.026);
+      ctx.strokeStyle = "#7f1d1d";
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(0, -(tipD + cell * 0.012));
+      ctx.lineTo(-halfW * 0.58, -(baseD - cell * 0.02));
+      ctx.strokeStyle = "#fecaca";
+      ctx.lineWidth = Math.max(0.9, cell * 0.026);
+      ctx.stroke();
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  // 🌀 Living-maze flare: for ~0.9s the walls that just moved glow where they are (cyan for a
+  // wall that opened, violet for one that closed), so the shift is readable at a glance
+  // without a popup covering the board. Drawn under the fog like the walls themselves, so a
+  // foggy stage still hides whatever is out of sight.
+  function drawLivingFlare(ox, oy, cell, now) {
+    if (!livingFlareWalls.length) return;
+    const k = (now - livingFlareAt) / LIVING_FLARE_MS;
+    if (k < 0 || k >= 1) return;
+    const a = 1 - k;
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    ctx.lineCap = "round";
+    ctx.lineWidth = Math.max(1.8, Math.min(4.5, cell * 0.14)) * (0.55 + 0.45 * a);
+    for (const pass of [true, false]) {
+      ctx.strokeStyle = pass ? `rgba(34, 211, 238, ${(0.9 * a).toFixed(3)})`
+                             : `rgba(192, 132, 252, ${(0.9 * a).toFixed(3)})`;
+      ctx.shadowColor = pass ? "#22d3ee" : "#c084fc";
+      ctx.shadowBlur = Math.max(5, cell * 0.5);
+      ctx.beginPath();
+      let any = false;
+      for (const seg of livingFlareWalls) {
+        if (!!seg.opened !== pass) continue;
+        const x1 = ox + seg.x * cell, y1 = oy + seg.y * cell;
+        if (seg.i === 0) { ctx.moveTo(x1, y1); ctx.lineTo(x1 + cell, y1); }        // horizontal
+        else { ctx.moveTo(x1 + cell, y1); ctx.lineTo(x1 + cell, y1 + cell); }        // vertical
+        any = true;
+      }
+      if (any) ctx.stroke();
+    }
+    ctx.restore();
+  }
+
   function draw(now) {
     // Cap the backing store at 2×: an Android panel at DPR 3–3.5 rasterises 2–3× the
     // pixels for no visible gain, and that alone was costing frames.
@@ -3166,6 +3576,7 @@
       ctx.translate(-W / 2, -H / 2);
     }
     blitMazeCache(ox, oy, cell, dpr);
+    drawLivingFlare(ox, oy, cell, now);
 
     // 🔍 Whole-maze view wears an even, uniform blind veil over the whole board: every
     // corridor stays visible at a glance, but the solution path no longer pops out. It is
@@ -3538,6 +3949,16 @@
       drawChasers(true);
     }
 
+    // 🔺 Red entrance triangles on the exit Pi coin. Drawn here, after the fog layer, so
+    // the open side of the exit stays 100% bright even on Stage 201+ where the veil would
+    // otherwise dim it; hidden on the result screen, like the player's compass.
+    if (!gameOver) drawExitOpenDirections(ex, ey, er, cell, now);
+
+    // 🧭 Open-direction arrows around the player. Above the fog on purpose (a dead end
+    // deep in a 21×21 stage would otherwise point into the dark), and gone once the run is
+    // over so the result screen never wears a "go this way" hint.
+    if (!gameOver) drawOpenDirections(px, py, pr, cell, now);
+
     if (transK < 1 || fadeK < 1) ctx.restore();
 
     // Full-screen blind veil during 1s hint
@@ -3687,10 +4108,24 @@
     return { gx, gy };
   }
 
-  // Move exactly 1 step toward the touched/dragged cell (only if adjacent or along direct axis without wall!)
-  function stepTowardTouch(gx, gy) {
+  // 👆 TAP rule: one tap = at most one step, and only when the tapped cell is DIRECTLY
+  // next to the player (and open). Tapping a cell further away never moves the player —
+  // the old "walk toward wherever you tapped" auto-move is gone.
+  function tapStep(gx, gy) {
     const dx = gx - player.x, dy = gy - player.y;
-    if (dx === 0 && dy === 0) return;
+    if (Math.abs(dx) + Math.abs(dy) !== 1) return false;
+    if (!canMove(player.x, player.y, dx, dy)) return false;
+    movePlayer(dx, dy);
+    return true;
+  }
+
+  // ✍️ TRACE rule: while a finger/pen is really travelling (every pointermove lands on a
+  // NEW cell), follow it one step at a time toward that cell along an open corridor.
+  // Nothing here is timer-driven: the only trigger is the pointer entering a different
+  // cell, so holding still (or wiggling inside one cell) can never cause a step.
+  function traceStep(gx, gy) {
+    const dx = gx - player.x, dy = gy - player.y;
+    if (dx === 0 && dy === 0) return false;
     // Try primary axis first, then secondary axis (1 step only!)
     const tryDirs = Math.abs(dx) >= Math.abs(dy)
       ? [[Math.sign(dx), 0], [0, Math.sign(dy)]]
@@ -3698,14 +4133,19 @@
     for (const [sx, sy] of tryDirs) {
       if ((sx !== 0 || sy !== 0) && canMove(player.x, player.y, sx, sy)) {
         movePlayer(sx, sy);
-        return;
+        return true;
       }
     }
+    return false;
   }
 
   let isDragging = false;
   const activePtrs = new Map();
   let pinchStart = null;
+  // The cell the travelling finger was last handled in. A pointermove that stays inside
+  // the same cell is ignored, so a finger held down never repeats a step.
+  let lastDragCell = null;
+  const DRAG_STEP_MS = 45; // one traced step per ~45ms at most, so a fast sweep stays smooth
   // 👆 Double-tap snipe on the player's own cell (alongside the 🔫 button and Space).
   const PLAYER_DOUBLE_TAP_MS = 320;
   let lastPlayerTapTime = 0;
@@ -3726,6 +4166,7 @@
 
     if (activePtrs.size === 2) {
       isDragging = false;
+      lastDragCell = null;
       const pts = [...activePtrs.values()];
       pinchStart = {
         dist: Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y),
@@ -3763,10 +4204,8 @@
         return;
       }
       isDragging = true;
-      if (c) {
-        lastDragStep = now;
-        stepTowardTouch(c.gx, c.gy);
-      }
+      // A single tap on the player's own cell never moves (it only arms the double-tap).
+      lastDragCell = c ? { x: c.gx, y: c.gy } : null;
       return;
     }
     lastPlayerTapTime = 0;
@@ -3787,10 +4226,9 @@
     }
 
     isDragging = true;
-    if (c) {
-      lastDragStep = now;
-      stepTowardTouch(c.gx, c.gy);
-    }
+    lastDragCell = c ? { x: c.gx, y: c.gy } : null;
+    // Only a tap on a cell right next to the player moves — exactly one step.
+    if (c) tapStep(c.gx, c.gy);
   });
   wrap.addEventListener("pointermove", (e) => {
     if (activePtrs.has(e.pointerId)) activePtrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -3802,13 +4240,16 @@
       return;
     }
     if (!isDragging || gameOver) return;
-    const now = performance.now();
-    if (now - lastDragStep < 75) return;
     const c = cellFromClient(e.clientX, e.clientY);
-    if (c) {
-      lastDragStep = now;
-      stepTowardTouch(c.gx, c.gy);
-    }
+    if (!c) return;
+    // Same cell as the last handled move: the finger is resting, not travelling → no step.
+    if (lastDragCell && lastDragCell.x === c.gx && lastDragCell.y === c.gy) return;
+    // The finger is already on the player's own cell: nothing more to walk toward.
+    if (c.gx === player.x && c.gy === player.y) { lastDragCell = { x: c.gx, y: c.gy }; return; }
+    lastDragCell = { x: c.gx, y: c.gy };   // handled once per cell, whatever the throttle says
+    const now = performance.now();
+    if (now - lastDragStep < DRAG_STEP_MS) return;
+    if (traceStep(c.gx, c.gy)) lastDragStep = now;
   });
   const endPtr = (e) => {
     activePtrs.delete(e.pointerId);
@@ -4101,7 +4542,7 @@
     renderJumpModal();
     document.getElementById("jumpModal").classList.add("show");
   });
-  let piUser = storeGet("piMaze1000_piUser") || "";
+  let piUser = storeGet("piMaze1000Living_piUser") || "";
   function renderPiLoginBtn() {
     const btn = document.getElementById("piLoginBtn");
     if (!btn) return;
@@ -4121,11 +4562,11 @@
     // Hackathon release hook: replace with Pi.authenticate(['username', 'payments'])
     if (piUser) {
       piUser = "";
-      storeRemove("piMaze1000_piUser");
+      storeRemove("piMaze1000Living_piUser");
       showToast(getUI().tPiOut);
     } else {
       piUser = "pi_player";
-      storeSet("piMaze1000_piUser", piUser);
+      storeSet("piMaze1000Living_piUser", piUser);
       showToast(getUI().tPiIn);
     }
     renderPiLoginBtn();
@@ -4139,11 +4580,11 @@
   //  · 랭킹 참가자와 정산 결과도 시연용 샘플 데이터입니다.
   //  · 문구는 이 파일 안에서 13개 언어로 번역되고, 그 밖의 언어는 영어를 씁니다.
   // ══════════════════════════════════════════════════════════════════
-  const POOL_KEY = "piMaze1000_demoPool_v1";
-  const POOL_PREV_KEY = "piMaze1000_demoPoolPrev_v1";
+  const POOL_KEY = "piMaze1000Living_demoPool_v1";
+  const POOL_PREV_KEY = "piMaze1000Living_demoPoolPrev_v1";
   const POOL_SEED_PI = 350;          // 처음 열었을 때의 시연용 시작 상금 풀 (총 수익 1,000π의 35%)
   // 시작 풀을 500.00 π → 350.00 π로 내린 것을 한 번만 반영하는 표식.
-  const POOL_SEED_MIGRATION_KEY = "piMaze1000_demoPool350_v1";
+  const POOL_SEED_MIGRATION_KEY = "piMaze1000Living_demoPool350_v1";
   const POOL_RATE = 0.35;            // 결제액 중 상금 풀로 적립되는 비율 (35%)
   // 적립액의 몫: 월간 20% · 주간 15% → 총 풀의 20/35, 15/35
   const POOL_SPLIT = { month: 20 / 35, week: 15 / 35 };
@@ -4719,7 +5160,7 @@
     // 🧪 지인 테스트 빌드에서는 개발자 모드를 켤 수 없다(버튼도 숨겨져 있다).
     if (FRIEND_TEST_MODE) return;
     testerMode = !testerMode;
-    storeSet("piMaze1000_tester", testerMode ? "1" : "0");
+    storeSet("piMaze1000Living_tester", testerMode ? "1" : "0");
     if (!testerMode) {
       showFullPath = false;
       if (stage > bestStage) {
@@ -4743,7 +5184,7 @@
   document.getElementById("testerUnlockChk").addEventListener("change", (e) => {
     if (FRIEND_TEST_MODE) { e.target.checked = false; return; }
     testerMode = e.target.checked;
-    storeSet("piMaze1000_tester", testerMode ? "1" : "0");
+    storeSet("piMaze1000Living_tester", testerMode ? "1" : "0");
     if (!testerMode) {
       showFullPath = false;
       if (stage > bestStage) {
@@ -4768,7 +5209,7 @@
     // 🧪 지인 테스트 빌드: 설명서는 한국어로 열리지만, ❓ 설명서의 언어 선택 줄에서 53개 언어를
     // 자유롭게 골라 볼 수 있다(고른 언어는 기억했다가 다음에 그 언어로 다시 연다).
     const dict = window.HELP_I18N || {};
-    const saved = storeGet("piMaze1000_helpLang");
+    const saved = storeGet("piMaze1000Living_helpLang");
     if (FRIEND_TEST_MODE) return (saved && dict[saved]) ? saved : "ko";
     if (saved && dict[saved]) return saved;
     const nav = (navigator.language || "ko").trim();
@@ -4926,8 +5367,8 @@
   }
   function getCheckedDays() {
     try {
-      const arr = JSON.parse(storeGet("piMaze1000_checkin_days") || "[]");
-      const last = storeGet("piMaze1000_checkin_date");
+      const arr = JSON.parse(storeGet("piMaze1000Living_checkin_days") || "[]");
+      const last = storeGet("piMaze1000Living_checkin_date");
       if (last && !arr.includes(last)) arr.push(last);
       return arr;
     } catch (_) { return []; }
@@ -4943,7 +5384,7 @@
     const checkedDays = getCheckedDays();
     const doneToday = checkedDays.includes(todayKey());
     const monthCount = checkedDays.filter(d => d.startsWith(ymPrefix)).length;
-    const streak = Number(storeGet("piMaze1000_streak") || "0");
+    const streak = Number(storeGet("piMaze1000Living_streak") || "0");
 
     const ui = getUI();
     // The mini calendar badge in the title already shows the date, so drop the 📅 emoji
@@ -5021,11 +5462,11 @@
     dailyAmmo = 2;
     dailyBombs = 1;
     dailyExpiresAt = Date.now() + 24 * 60 * 60 * 1000;
-    const streak = Number(storeGet("piMaze1000_streak") || "0") + 1;
+    const streak = Number(storeGet("piMaze1000Living_streak") || "0") + 1;
     days.push(tk);
-    storeSet("piMaze1000_checkin_days", JSON.stringify(days));
-    storeSet("piMaze1000_checkin_date", tk);
-    storeSet("piMaze1000_streak", String(streak));
+    storeSet("piMaze1000Living_checkin_days", JSON.stringify(days));
+    storeSet("piMaze1000Living_checkin_date", tk);
+    storeSet("piMaze1000Living_streak", String(streak));
     saveProgress();
     updateHUD();
     renderCheckinUI();
@@ -5093,7 +5534,7 @@
     applyHelpLang(initLang);
     sel.addEventListener("change", (e) => {
       const v = e.target.value;
-      storeSet("piMaze1000_helpLang", v);
+      storeSet("piMaze1000Living_helpLang", v);
       applyHelpLang(v);
     });
   })();
@@ -5153,6 +5594,21 @@
         wallRevision,
         cacheKey: mazeCacheKey,
         cacheBuilds,
+        living: {
+          from: LIVING_FROM_STAGE,
+          periodMs: LIVING_PERIOD_MS,
+          active: !gameOver && !waitingStart && !paused && stage >= LIVING_FROM_STAGE,
+          accMs: Math.round(livingAccMs),
+          nextMs: Math.round(livingNextMs),
+          spans: livingSpans.slice(),
+          pulses: livingPulses,
+          changes: livingChanges,
+          lastWalls: livingLastWalls,
+          blasted: [...blastedWalls],
+          pathLen: bfsPath(player.x, player.y, exit.x, exit.y).length,
+          openSidesPlayer: livingOpenSides(player.x, player.y),
+          openSidesExit: livingOpenSides(exit.x, exit.y)
+        },
         transK: transStartAt ? Math.min(1, Math.max(0, (performance.now() - transStartAt) / TRANSITION_MS)) : 1,
         cacheSize: [mazeCacheCanvas.width, mazeCacheCanvas.height]
       };
@@ -5176,6 +5632,20 @@
     setBombs(n) { bombs = Math.max(0, n | 0); dailyBombs = 0; updateHUD(); },
     burst(x, y, n, color) { spawnParticles(x, y, color || "#fde047", n | 0); },
     gridAt(x, y) { return grid[y][x].w.slice(); },
+    // 🌀 Living-maze test hooks: fast-forward the 10s clock, fire one pulse on demand, or ask
+    // whether the way to the π exit is still open.
+    livingAdvance(ms) {
+      livingAccMs += Math.max(0, ms | 0);
+      while (livingAccMs >= livingNextMs) {
+        livingAccMs -= livingNextMs;
+        livingSpans.push(Math.round(livingNextMs));
+        mutateLivingMaze();
+        livingNextMs = livingIntervalMs(stage);
+      }
+      return { accMs: Math.round(livingAccMs), nextMs: Math.round(livingNextMs), spans: livingSpans.slice(), pulses: livingPulses, changes: livingChanges, lastWalls: livingLastWalls };
+    },
+    livingPulse() { mutateLivingMaze(); return { pulses: livingPulses, changes: livingChanges, lastWalls: livingLastWalls }; },
+    pathLen() { return bfsPath(player.x, player.y, exit.x, exit.y).length; },
     // Raw 16-bit PCM of the same graph as base64, for a WAV export / listening check.
     async shriekWavB64(sr, sec) {
       const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
