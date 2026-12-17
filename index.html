@@ -5266,6 +5266,13 @@
     if (dict[base]) return base;
     return dict.ko ? "ko" : "en";
   }
+  // 🧭 RTL guides: a range like "1 ~ 50" is number + neutral "~" + number, so inside a
+  // right-to-left cell the bidi algorithm shows it as "50 ~ 1". Isolating each range as LTR
+  // keeps it in reading order whatever direction the cell around it has.
+  function bidiRange(v) {
+    return String(v == null ? "" : v).replace(/(\p{Nd}[\p{Nd}.,]{0,12}\s*[~\u2013\u2014-]\s*\p{Nd}[\p{Nd}.,]{0,12})/gu,
+      '<span dir="ltr" style="unicode-bidi:isolate">$1</span>');
+  }
   function applyHelpLang(lang) {
     const dict = window.HELP_I18N || {};
     const t = dict[lang] || dict.ko || dict.en;
@@ -5282,7 +5289,7 @@
     tb.innerHTML = t.rows.map((r, i) => {
       const b = i < t.rows.length - 1 ? "border-bottom:1px solid rgba(148,163,184,0.14);" : "";
       const c3 = i === 0 ? "color:#94a3b8;" : "color:#facc15;font-weight:700;";
-      return `<tr><td style="padding:4px;${b}">${r[0]}</td><td style="padding:4px;${b}">${r[1]}</td><td style="padding:4px;${b}${c3}">${r[2]}</td></tr>`;
+      return `<tr><td style="padding:4px;${b}">${bidiRange(r[0])}</td><td style="padding:4px;${b}">${bidiRange(r[1])}</td><td style="padding:4px;${b}${c3}">${bidiRange(r[2])}</td></tr>`;
     }).join("");
     document.getElementById("helpS3t").textContent = t.s3t;
     document.getElementById("helpS3b").innerHTML = t.s3b;
@@ -5323,7 +5330,7 @@
         const stb = document.getElementById("helpSizeTableBody");
         if (stb) stb.innerHTML = t.sizeRows.map((r, i) => {
           const b = i < t.sizeRows.length - 1 ? "border-bottom:1px solid rgba(148,163,184,0.14);" : "";
-          return `<tr><td style="padding:3px 4px;${b}">${r[0]}</td><td style="padding:3px 4px;${b}">${r[1]}</td><td style="padding:3px 4px;${b}">${r[2]}</td></tr>`;
+          return `<tr><td style="padding:3px 4px;${b}">${bidiRange(r[0])}</td><td style="padding:3px 4px;${b}">${bidiRange(r[1])}</td><td style="padding:3px 4px;${b}">${bidiRange(r[2])}</td></tr>`;
         }).join("");
       } else {
         sizeTable.style.display = "none";
