@@ -8,16 +8,18 @@
 <script src="help-i18n.js"></script>
 <script>
   /* 🧪 지인 테스트용 빌드 스위치
-     true  : 아래 세 가지 개발자용 장치를 CSS로 함께 숨긴다.
+     true  : 아래 세 가지 개발자용 장치를 CSS로 함께 숨긴다(❓ 설명서의 53개 언어 선택 줄은
+             지인이 세계 설명서를 골라 볼 수 있도록 이 빌드에서도 연다).
              · 상단 정보줄의 데모 「🥧 Pi 로그인」 버튼 (#piLoginBtn)
              · 하단 바의 「🔓 개발자 ON/OFF」 버튼 (#testerQuickBtn)
              · 단계 이동 카드의 「🔓 개발자 모드 (1~1000 전체 열기)」 줄 (#devChk)
              그리고 개발자 모드를 강제로 꺼서 지인에게 1,000단계가 통째로 열리지 않게 한다.
      false : 정식 해커톤 빌드를 준비할 때 이 값만 false로 바꾸면 세 장치가 그대로 돌아온다.
-     (요소를 지우지 않고 숨기기만 하므로 되살리는 데 다른 수정이 필요 없다.) */
+     (요소를 지우지 않고 숨기기만 하므로 되살리는 데 다른 수정이 필요 없다.)
+     설명서 언어: 테스트 빌드도 ❓ 설명서 안에서 53개 언어를 모두 고를 수 있다(고른 언어는 저장). */
   const FRIEND_TEST_MODE = true;
-  /* 🧪 테스트 빌드에서는 상단 단계 배지를 눌러 1~1,000단계를 자유롭게 오갈 수 있다(안내 문구와
-     한국어 전용 설명서도 이 값 하나로 함께 켜진다). 정식 해커톤 빌드(FRIEND_TEST_MODE = false)는
+  /* 🧪 테스트 빌드에서는 상단 단계 배지를 눌러 1~1,000단계를 자유롭게 오갈 수 있다(시작 화면의
+     자유 이동 안내 문구도 이 값 하나로 함께 켜진다). 정식 해커톤 빌드(FRIEND_TEST_MODE = false)는
      지금처럼 앞으로만 진행하고, 단계 배지는 규칙 안내만 띄운다. */
   const FREE_STAGE_JUMP = FRIEND_TEST_MODE;
   if (FRIEND_TEST_MODE) document.documentElement.classList.add("friend-test");
@@ -626,11 +628,12 @@
   html.friend-test #piLoginBtn,
   html.friend-test #testerQuickBtn,
   html.friend-test #devChk { display: none !important; }
-  /* 🧪 테스트 빌드에만 붙는 세 가지: 시작 화면의 자유 이동 안내, 단계 이동 카드의 빠른 점프 줄,
-     설명서의 언어 선택 줄 숨김. 설명서 파일(help-i18n.js, 53개 언어)은 그대로 두고 화면에서만 감춘다. */
+  /* 🧪 테스트 빌드에만 붙는 두 가지: 시작 화면의 자유 이동 안내, 단계 이동 카드의 빠른 점프 줄.
+     설명서의 언어 선택 줄(#helpLangRow)도 테스트 빌드에서 함께 보여, 지인이 ❓ 설명서에서
+     53개 언어 설명서를 자유롭게 골라 볼 수 있다(게임 화면의 UI 언어는 계속 한국어). */
   html.friend-test #testNotice { display: block !important; }
   html.friend-test #quickRow { display: grid; }
-  html.friend-test #helpLangRow { display: none !important; }
+  html.friend-test #helpLangRow { display: flex !important; }
   html.friend-test .stage-btn {
     box-shadow: inset 0 0 8px rgba(56, 189, 248, 0.18), 0 0 0 1px rgba(56, 189, 248, 0.34),
                 0 0 12px rgba(56, 189, 248, 0.28);
@@ -714,7 +717,7 @@
         <div id="startStageTitle" style="font-family:'JetBrains Mono',monospace;font-size:19px;font-weight:900;color:#fff;margin-bottom:4px;">STAGE 1</div>
         <div id="startStageSub" style="font-size:12px;color:#cbd5e1;">🐰 토끼 · 9×9 · ⏱️ 20s</div>
         <div id="startTapHint" style="font-size:11px;color:#38bdf8;margin-top:6px;font-weight:700;">아래 ▶ START 버튼을 눌러 시작하세요</div>
-        <div id="testNotice">🧪 테스트 버전: 상단 <b>단계 배지</b>를 눌러 <b>1~1,000단계</b>를 자유롭게 선택할 수 있어요!<span class="tn-sub">❓ 사용 설명서는 한국어로만 열려요.</span></div>
+        <div id="testNotice">🧪 테스트 버전: 상단 <b>단계 배지</b>를 눌러 <b>1~1,000단계</b>를 자유롭게 선택할 수 있어요!<span class="tn-sub">❓ 사용 설명서에서 🌐 언어를 골라 53개 언어 설명서를 볼 수 있어요.</span></div>
       </div>
     </div>
   </main>
@@ -1113,7 +1116,8 @@
   const MACRO = { BURST_N: 18, BURST_MS: 30, STEADY_N: 15, STEADY_SD_MS: 2.5, SAME_N: 20, KEEP: 48 };
 
   function getCurLang() {
-    // 🧪 지인 테스트 빌드: 기기 언어와 상관없이 한국어로 통일한다(설명서도 한국어만 보인다).
+    // 🧪 지인 테스트 빌드: 기기 언어와 상관없이 게임 화면은 한국어로 통일한다.
+    // (❓ 설명서는 언어 선택 줄에서 53개 언어를 골라 볼 수 있다.)
     // 정식 빌드(FRIEND_TEST_MODE = false)는 예전처럼 기기 언어를 따라간다.
     if (FRIEND_TEST_MODE) return "ko";
     const dict = window.HELP_I18N || {};
@@ -4761,10 +4765,11 @@
 
   // Help modal (53 Pi Network languages with auto-detect & selector)
   function detectHelpLang() {
-    // 🧪 지인 테스트 빌드: 설명서는 한국어만 연다(다른 언어 선택 줄은 CSS로 숨긴다).
-    if (FRIEND_TEST_MODE) return "ko";
+    // 🧪 지인 테스트 빌드: 설명서는 한국어로 열리지만, ❓ 설명서의 언어 선택 줄에서 53개 언어를
+    // 자유롭게 골라 볼 수 있다(고른 언어는 기억했다가 다음에 그 언어로 다시 연다).
     const dict = window.HELP_I18N || {};
     const saved = storeGet("piMaze1000_helpLang");
+    if (FRIEND_TEST_MODE) return (saved && dict[saved]) ? saved : "ko";
     if (saved && dict[saved]) return saved;
     const nav = (navigator.language || "ko").trim();
     if (dict[nav]) return nav;
@@ -4844,7 +4849,9 @@
     hb.dir = t.rtl ? "rtl" : "ltr";
     hb.style.textAlign = t.rtl ? "right" : "left";
 
-    const ui = t.ui || getUI();
+    // 🧪 테스트 빌드는 게임 UI를 한국어로 고정하므로, 설명서에서 고른 외국어가 단계 이동 카드 같은
+    // 다른 창의 라벨까지 바꾸지 않게 한다(설명서 내용만 고른 언어로 바뀐다).
+    const ui = (FRIEND_TEST_MODE ? getUI() : (t.ui || getUI()));
     const jtt = document.getElementById("jumpTitleText");
     if (jtt) jtt.textContent = ui.jumpTitle;
     const dcl = document.getElementById("devChkLabel");
@@ -4868,8 +4875,8 @@
   document.getElementById("helpBtn").addEventListener("click", () => {
     pauseGame();
     const sel = document.getElementById("helpLangSelect");
-    // 🧪 테스트 빌드: 저장된 값·기기 언어와 상관없이 항상 한국어 설명서를 연다.
-    if (sel && window.HELP_I18N) applyHelpLang(FRIEND_TEST_MODE ? "ko" : (sel.value || detectHelpLang()));
+    // 🧪 테스트 빌드도 선택 줄에 저장된 언어로 연다(처음에는 한국어).
+    if (sel && window.HELP_I18N) applyHelpLang(sel.value || detectHelpLang());
     document.getElementById("helpModal").classList.add("show");
   });
   document.getElementById("helpCloseBtn").addEventListener("click", () => {
