@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<title>Pi Maze 1000 · 살아있는 미로</title>
+<title>Pi Maze 1000</title>
 <link rel="icon" type="image/png" href="logo.png" />
 <script src="help-i18n.js"></script>
 <script>
@@ -3347,6 +3347,49 @@
     ctx.restore();
   }
 
+  // 💜💛 Exit π coin — official Pi brand palette, drawn identically for the normal frame and
+  // for the Stage 201+ fog beacon (one function, so the coin can never look different
+  // depending on the veil):
+  //   · disc  : rich Pi purple, #6B46C1 → #593B8B radial, lifted by a soft violet halo
+  //   · rim   : crisp Pi gold #F4B400 / #FBBF24 stroke + a #FDE047 hairline inside it
+  //   · π     : bright gold #FDE047, bold, glowing so it pops off the purple
+  // The pulse is already baked into `er` by the caller.
+  function drawPiCoin(ex, ey, er, cell, glow) {
+    ctx.save();
+    // 1) The purple body with a violet halo around it.
+    ctx.shadowColor = "rgba(124, 58, 237, 0.9)";
+    ctx.shadowBlur = glow;
+    const body = ctx.createRadialGradient(ex - er * 0.22, ey - er * 0.32, er * 0.12, ex, ey, er);
+    body.addColorStop(0, "#7c3aed");
+    body.addColorStop(0.55, "#6b46c1");
+    body.addColorStop(1, "#593b8b");
+    ctx.fillStyle = body;
+    ctx.beginPath(); ctx.arc(ex, ey, er, 0, Math.PI * 2); ctx.fill();
+
+    // 2) The gold rim: bright #FBBF24 with a gold glow, then a #FDE047 hairline inside it
+    //    so the edge stays crisp instead of blurring into the halo.
+    ctx.shadowColor = "#f4b400";
+    ctx.shadowBlur = Math.max(8, glow * 0.7);
+    ctx.lineWidth = Math.max(2, cell * 0.085);
+    ctx.strokeStyle = "#fbbf24";
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+    ctx.lineWidth = Math.max(1, cell * 0.028);
+    ctx.strokeStyle = "#fde047";
+    ctx.beginPath();
+    ctx.arc(ex, ey, Math.max(1, er - Math.max(1.6, cell * 0.062)), 0, Math.PI * 2);
+    ctx.stroke();
+
+    // 3) The π itself, bright gold on the purple.
+    ctx.shadowColor = "#f4b400";
+    ctx.shadowBlur = Math.max(6, glow * 0.6);
+    ctx.fillStyle = "#fde047";
+    ctx.font = `900 ${Math.max(11, Math.floor(er * 1.18))}px Georgia, serif`;
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText("π", ex, ey + 0.5);
+    ctx.restore();
+  }
+
   // 🔺 Exit entrance markers: the Pi coin at (exit.x, exit.y) gets one small bright red
   // triangle for every side of its own cell that is really open, sitting just outside the
   // coin and pointing INWARD at it, so the way into the exit is obvious at a glance.
@@ -3632,21 +3675,7 @@
     const ex = ox + (exit.x + 0.5) * cell, ey = oy + (exit.y + 0.5) * cell;
     const pulse = 1 + Math.sin(now * 0.006) * 0.09;
     const er = cell * 0.44 * pulse;
-    ctx.save();
-    ctx.shadowColor = "#facc15"; ctx.shadowBlur = 16;
-    ctx.fillStyle = "#7c3aed";
-    ctx.beginPath(); ctx.arc(ex, ey, er, 0, Math.PI * 2); ctx.fill();
-    ctx.lineWidth = Math.max(2, cell * 0.08);
-    ctx.strokeStyle = "#facc15";
-    ctx.stroke();
-    ctx.fillStyle = "#f59e0b";
-    ctx.beginPath(); ctx.arc(ex, ey, er * 0.72, 0, Math.PI * 2); ctx.fill();
-    ctx.shadowBlur = 0;
-    ctx.fillStyle = "#fffbeb";
-    ctx.font = `900 ${Math.max(11, Math.floor(er * 1.15))}px Georgia, serif`;
-    ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    ctx.fillText("π", ex, ey + 0.5);
-    ctx.restore();
+    drawPiCoin(ex, ey, er, cell, 16);
 
     const drawWeapons = (isBeacon) => {
       for (const w of weapons) {
@@ -3929,19 +3958,7 @@
       ctx.fillStyle = beaconGrad;
       ctx.beginPath(); ctx.arc(ex, ey, cell * 1.6, 0, Math.PI * 2); ctx.fill();
 
-      ctx.shadowColor = "#facc15"; ctx.shadowBlur = 18;
-      ctx.fillStyle = "#7c3aed";
-      ctx.beginPath(); ctx.arc(ex, ey, er, 0, Math.PI * 2); ctx.fill();
-      ctx.lineWidth = Math.max(2, cell * 0.08);
-      ctx.strokeStyle = "#facc15";
-      ctx.stroke();
-      ctx.fillStyle = "#f59e0b";
-      ctx.beginPath(); ctx.arc(ex, ey, er * 0.72, 0, Math.PI * 2); ctx.fill();
-      ctx.shadowBlur = 0;
-      ctx.fillStyle = "#fffbeb";
-      ctx.font = `900 ${Math.max(11, Math.floor(er * 1.15))}px Georgia, serif`;
-      ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.fillText("π", ex, ey + 0.5);
+      drawPiCoin(ex, ey, er, cell, 18);
       ctx.restore();
 
       // Keep bullets and chasers glowing brightly above the fog too!
