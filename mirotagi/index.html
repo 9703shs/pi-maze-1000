@@ -1,0 +1,1176 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>미로타기 · Maze for Pi</title>
+<style>
+  :root { --bg:#060a1c; --card:rgba(17,24,48,0.86); --line:rgba(125,211,252,0.28); --txt:#f8fafc; --mut:#94a3b8; --gold:#facc15; --cyan:#38bdf8; --pink:#f472b6; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { margin:0; padding:0; width:100%; min-height:100%; background:var(--bg); color:var(--txt);
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif; user-select:none; }
+  body { background:
+      radial-gradient(900px 480px at 85% -10%, rgba(56,189,248,0.22), transparent 60%),
+      radial-gradient(700px 460px at -10% 110%, rgba(244,114,182,0.18), transparent 60%),
+      linear-gradient(180deg,#050816,#0d0b2a 60%,#160c33); }
+  #app { max-width:520px; margin:0 auto; min-height:100vh; min-height:100dvh; display:flex; flex-direction:column;
+    padding: max(10px, env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom)); gap:8px; }
+  header.mt-top { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .mt-brand { display:flex; align-items:center; gap:8px; min-width:0; }
+  .mt-logo { width:34px; height:34px; border-radius:10px; display:grid; place-items:center; font-size:19px;
+    background:linear-gradient(135deg,#38bdf8,#a855f7); box-shadow:0 0 14px rgba(56,189,248,0.45); }
+  .mt-name { font-size:19px; font-weight:900; letter-spacing:-0.4px; line-height:1.05; }
+  .mt-tag { font-size:10.5px; color:#7dd3fc; font-weight:800; }
+  .mt-lang { border:1px solid var(--line); background:rgba(15,23,42,0.7); color:#e2e8f0; border-radius:9px;
+    padding:6px 8px; font-size:11.5px; font-weight:800; }
+  .screen { display:none; flex-direction:column; gap:8px; flex:1; }
+  .screen.on { display:flex; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:12px; backdrop-filter:blur(8px); }
+  .card h2 { margin:0 0 6px; font-size:16px; font-weight:900; }
+  .muted { color:var(--mut); font-size:11.5px; line-height:1.5; word-break:keep-all; }
+  .row { display:flex; gap:6px; align-items:center; }
+  .grow { flex:1; min-width:0; }
+  input[type=text], input[type=number] { width:100%; padding:11px 12px; border-radius:12px; border:1px solid rgba(148,163,184,0.45);
+    background:rgba(2,6,23,0.75); color:#fff; font-size:15px; font-weight:700; outline:none; }
+  input:focus { border-color:var(--cyan); }
+  button { font-family:inherit; cursor:pointer; }
+  .btn { border:none; border-radius:13px; padding:12px 14px; font-size:15px; font-weight:900; color:#0b1020;
+    background:linear-gradient(135deg,#38bdf8,#818cf8 55%,#c084fc); box-shadow:0 5px 18px rgba(56,189,248,0.35); min-height:48px; }
+  .btn:active { transform:scale(0.975); }
+  .btn.gold { background:linear-gradient(135deg,#facc15,#fb923c); color:#2a1500; box-shadow:0 5px 18px rgba(250,204,21,0.3); }
+  .btn.ghost { background:rgba(255,255,255,0.07); color:#e2e8f0; border:1px solid rgba(148,163,184,0.45); box-shadow:none; font-size:13px; min-height:42px; padding:9px 12px; }
+  .btn.small { font-size:12px; min-height:36px; padding:7px 10px; border-radius:10px; }
+  .btn:disabled { opacity:0.45; filter:grayscale(0.5); }
+  .presets { display:grid; grid-template-columns:repeat(4,1fr); gap:5px; }
+  .preset { border:1.5px solid rgba(148,163,184,0.35); background:rgba(255,255,255,0.05); color:#e2e8f0; border-radius:11px;
+    padding:7px 4px; font-size:12px; font-weight:900; line-height:1.2; }
+  .preset small { display:block; font-size:8.5px; font-weight:700; color:#94a3b8; margin-top:2px; }
+  .preset.sel { border-color:var(--gold); background:rgba(250,204,21,0.18); color:#fde047; }
+  .preset.sel small { color:#fde68a; }
+  .rounds { display:flex; gap:5px; }
+  .rounds button { flex:1; border-radius:10px; border:1.5px solid rgba(148,163,184,0.35); background:rgba(255,255,255,0.05);
+    color:#e2e8f0; font-size:13px; font-weight:900; padding:8px 0; }
+  .rounds button.sel { border-color:var(--cyan); background:rgba(56,189,248,0.2); color:#7dd3fc; }
+  .avatar { width:28px; height:28px; border-radius:50%; display:grid; place-items:center; font-size:13px; font-weight:900; color:#0b1020; flex-shrink:0; }
+  .plist { display:flex; flex-direction:column; gap:5px; }
+  .prow { display:flex; align-items:center; gap:7px; padding:6px 8px; border-radius:11px; background:rgba(15,23,42,0.66); border:1px solid rgba(148,163,184,0.2); }
+  .prow .pname { font-size:13px; font-weight:800; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .prow .tag { font-size:9.5px; font-weight:800; border-radius:999px; padding:1px 6px; border:1px solid rgba(250,204,21,0.5); color:#fde047; }
+  .prow .tag.bot { border-color:rgba(148,163,184,0.5); color:#cbd5e1; }
+  .prow .tag.blk { border-color:rgba(244,63,94,0.6); color:#fb7185; }
+  .prow button { margin-left:auto; }
+  .chatbox { max-height:150px; overflow-y:auto; display:flex; flex-direction:column; gap:4px; padding:4px 2px; }
+  .msg { display:flex; align-items:center; gap:6px; font-size:12px; line-height:1.35; }
+  .msg .who { font-weight:900; color:#7dd3fc; white-space:nowrap; }
+  .msg .txt { background:rgba(255,255,255,0.07); border-radius:10px; padding:3px 8px; word-break:break-word; }
+  .msg.me .who { color:#fde047; }
+  .msg .mbtn { border:none; background:transparent; color:#64748b; font-size:10px; padding:2px 3px; }
+  .chips { display:flex; flex-wrap:wrap; gap:4px; }
+  .chip { border:1px solid rgba(125,211,252,0.4); background:rgba(56,189,248,0.12); color:#bae6fd; border-radius:999px;
+    padding:5px 9px; font-size:11px; font-weight:800; }
+  .chip.warn { border-color:rgba(244,63,94,0.5); background:rgba(244,63,94,0.14); color:#fda4af; }
+  .roomcode { font-family:"JetBrains Mono",monospace; font-size:26px; font-weight:900; letter-spacing:4px; color:#fde047; text-align:center; }
+  .invite { word-break:break-all; font-size:10.5px; color:#94a3b8; background:rgba(2,6,23,0.6); border-radius:9px; padding:6px 8px; }
+  .pi-card { border:1px solid rgba(168,85,247,0.55); background:rgba(124,58,237,0.16); border-radius:13px; padding:9px 10px; font-size:11.5px; line-height:1.5; color:#e9d5ff; }
+  .pi-card b { color:#fde047; }
+  /* game */
+  #mtStage { position:relative; flex:1; min-height:300px; border-radius:16px; overflow:hidden; border:1px solid var(--line);
+    background:#050816; touch-action:none; }
+  #mtCanvas { display:block; width:100%; height:100%; }
+  .hud { display:flex; align-items:center; gap:6px; font-family:"JetBrains Mono",monospace; font-size:12px; font-weight:800; }
+  .hud .pill { background:rgba(15,23,42,0.8); border:1px solid var(--line); border-radius:999px; padding:4px 8px; }
+  .dpad { display:grid; grid-template-columns:repeat(3,44px); grid-template-rows:repeat(3,38px); gap:4px; justify-content:center; }
+  .dpad button { border-radius:10px; border:1px solid rgba(125,211,252,0.4); background:rgba(56,189,248,0.14); color:#e0f2fe; font-size:16px; font-weight:900; }
+  .dpad button:active { background:rgba(56,189,248,0.4); }
+  .emoji-row { display:flex; gap:4px; justify-content:center; flex-wrap:wrap; }
+  .emoji-row button { width:40px; height:36px; border-radius:10px; border:1px solid rgba(148,163,184,0.35); background:rgba(255,255,255,0.06); font-size:17px; }
+  .toast { position:fixed; left:50%; bottom:120px; transform:translateX(-50%); background:rgba(250,204,21,0.96); color:#0f172a;
+    padding:7px 14px; border-radius:999px; font-size:12px; font-weight:900; z-index:40; display:none; max-width:90vw; text-align:center; }
+  table.res { width:100%; border-collapse:collapse; font-size:10.5px; text-align:center; }
+  table.res th { background:rgba(56,189,248,0.16); color:#7dd3fc; padding:5px 2px; font-weight:900; }
+  table.res td { padding:5px 2px; border-bottom:1px solid rgba(148,163,184,0.16); font-family:"JetBrains Mono",monospace; }
+  table.res td.name { font-family:inherit; font-weight:800; text-align:left; padding-left:4px; }
+  table.res tr.me td { background:rgba(250,204,21,0.12); color:#fde047; font-weight:900; }
+  .medal { font-size:14px; }
+  .foot { text-align:center; font-size:10px; line-height:1.5; color:#94a3b8; padding:6px 2px 2px; word-break:keep-all; }
+  .ver { font-weight:800; color:#cbd5e1; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="mt-top">
+    <div class="mt-brand">
+      <div class="mt-logo">🌀</div>
+      <div>
+        <div class="mt-name" id="mtName">미로타기</div>
+        <div class="mt-tag" id="mtTag">사다리 타기 대신 미로타기!</div>
+      </div>
+    </div>
+    <select id="mtLang" class="mt-lang" aria-label="Language"></select>
+  </header>
+
+  <!-- 1) HOME -->
+  <section class="screen on" id="scHome">
+    <div class="card">
+      <h2 id="hHello">실명을 적고 방을 만들어요</h2>
+      <p class="muted" id="hDesc">참가비·상금 없는 무료 지인 내기 게임이에요. 같은 미로에서 동시에 출발해 1~5판 점수를 합산해 순위를 정해요.</p>
+      <div style="height:8px"></div>
+      <input type="text" id="inName" maxlength="16" placeholder="실명 (예: 심호선)" autocomplete="name" />
+      <div style="height:8px"></div>
+      <button class="btn" id="btnCreate" style="width:100%">🏠 방 만들기 (방장)</button>
+      <div class="row" style="margin-top:8px">
+        <input type="text" id="inCode" maxlength="6" placeholder="초대 코드" style="text-transform:uppercase" />
+        <button class="btn gold small" id="btnJoin" style="min-width:88px;min-height:44px">참가</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2 id="hSoloT">🎮 혼자 먼저 해 보기</h2>
+      <p class="muted" id="hSoloD">친구가 오기 전에 봇 친구 3명과 바로 한 판 해 볼 수 있어요.</p>
+      <div style="height:8px"></div>
+      <button class="btn ghost" id="btnSolo" style="width:100%">🤖 봇 3명과 연습하기</button>
+    </div>
+    <div class="pi-card" id="piCardHome"></div>
+  </section>
+
+  <!-- 2) ROOM (waiting) -->
+  <section class="screen" id="scRoom">
+    <div class="card">
+      <div class="row"><span class="muted grow" id="rCodeLabel">초대 코드</span><button class="btn ghost small" id="btnLeave">나가기</button></div>
+      <div class="roomcode" id="rCode">----</div>
+      <div class="invite" id="rInvite"></div>
+      <div class="row" style="margin-top:6px">
+        <button class="btn ghost small grow" id="btnCopyLink">📋 초대 링크 복사</button>
+        <button class="btn ghost small grow" id="btnCopyCode">🔢 코드 복사</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row"><h2 class="grow" id="rMemT">참가자</h2><span class="muted" id="rMemCount">0명</span></div>
+      <div class="plist" id="plist"></div>
+      <div class="row" style="margin-top:7px" id="addRow">
+        <input type="text" id="inAddName" maxlength="16" placeholder="친구 실명 추가" />
+        <button class="btn ghost small" id="btnAddP" style="min-width:70px;min-height:42px">+ 추가</button>
+      </div>
+      <div class="row" style="margin-top:5px" id="botRow">
+        <button class="btn ghost small grow" id="btnAddBot">🤖 봇 친구 추가</button>
+      </div>
+      <p class="muted" id="rHostHint" style="margin:6px 0 0"></p>
+    </div>
+
+    <div class="card">
+      <h2 id="rSetT">경기 설정</h2>
+      <div class="muted" id="rRoundsL" style="margin-bottom:4px">몇 판을 할까요?</div>
+      <div class="rounds" id="rounds"></div>
+      <div class="muted" id="rFoodL" style="margin:8px 0 4px">음식 난이도</div>
+      <div class="presets" id="presets"></div>
+      <div style="height:9px"></div>
+      <button class="btn gold" id="btnStart" style="width:100%">🚀 경기 시작!</button>
+    </div>
+
+    <div class="card">
+      <h2 id="rChatT">💬 대기 채팅</h2>
+      <div class="chatbox" id="chatRoom"></div>
+      <div class="chips" id="chipsRoom" style="margin-top:6px"></div>
+    </div>
+
+    <div class="pi-card" id="piCardRoom"></div>
+  </section>
+
+  <!-- 3) GAME -->
+  <section class="screen" id="scGame">
+    <div class="hud">
+      <span class="pill" id="gRound">1 / 3판</span>
+      <span class="pill" id="gFood">커피</span>
+      <span class="pill" id="gTime">⏱ 0.0s</span>
+      <span class="grow"></span>
+      <span class="pill" id="gPos">0/0</span>
+    </div>
+    <div id="mtStage"><canvas id="mtCanvas"></canvas></div>
+    <div class="dpad">
+      <div></div><button data-d="0,-1">▲</button><div></div>
+      <button data-d="-1,0">◀</button><div></div><button data-d="1,0">▶</button>
+      <div></div><button data-d="0,1">▼</button><div></div>
+    </div>
+    <div class="emoji-row" id="emojiRow"></div>
+    <div class="muted" id="gHint" style="text-align:center"></div>
+  </section>
+
+  <!-- 4) ROUND RESULT -->
+  <section class="screen" id="scRound">
+    <div class="card">
+      <h2 id="rrTitle">라운드 결과</h2>
+      <div class="muted" id="rrSub"></div>
+      <div style="height:6px"></div>
+      <div style="overflow-x:auto"><table class="res" id="rrTable"></table></div>
+      <p class="muted" id="rrFormula" style="margin-top:6px"></p>
+      <div style="height:8px"></div>
+      <button class="btn" id="btnNextRound" style="width:100%">다음 판 →</button>
+    </div>
+    <div class="card">
+      <h2 id="rrChatT">💬 결과 채팅</h2>
+      <div class="chatbox" id="chatRound"></div>
+      <div class="chips" id="chipsRound" style="margin-top:6px"></div>
+    </div>
+  </section>
+
+  <!-- 5) FINAL RESULT -->
+  <section class="screen" id="scFinal">
+    <div class="card">
+      <h2 id="frTitle">🏆 최종 순위</h2>
+      <div class="muted" id="frSub"></div>
+      <div style="height:6px"></div>
+      <div style="overflow-x:auto"><table class="res" id="frTable"></table></div>
+      <p class="muted" id="frFormula" style="margin-top:6px"></p>
+      <div style="height:8px"></div>
+      <button class="btn gold" id="btnAgain" style="width:100%">🔁 같은 멤버로 다시 하기</button>
+      <div style="height:6px"></div>
+      <button class="btn ghost" id="btnHome" style="width:100%">🏠 처음으로</button>
+    </div>
+    <div class="card">
+      <h2 id="frChatT">💬 결과 채팅</h2>
+      <div class="chatbox" id="chatFinal"></div>
+      <div class="chips" id="chipsFinal" style="margin-top:6px"></div>
+    </div>
+  </section>
+
+  <div class="foot">
+    <div class="ver" id="verLine">Maze for Pi · 미로타기 v0.4.0 (테스트 빌드)</div>
+    <div id="disclaimer">이 앱은 독립 개발자가 제작한 앱이며, Pi Core Team(파이 코어팀)에서 공식 운영하거나 제휴한 앱이 아닙니다.</div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  "use strict";
+  const APP_VERSION = "0.4.0";
+  const $ = (id) => document.getElementById(id);
+
+  // ───────────── i18n (phone language auto detection) ─────────────
+  const I18N = {
+    ko: {
+      name: "한국어", tag: "사다리 타기 대신 미로타기!", hello: "실명을 적고 방을 만들어요",
+      desc: "참가비·상금 없는 무료 지인 내기 게임이에요. 같은 미로에서 동시에 출발해 1~5판 점수를 합산해 순위를 정해요.",
+      namePh: "실명 (예: 심호선)", create: "🏠 방 만들기 (방장)", join: "참가", codePh: "초대 코드",
+      soloT: "🎮 혼자 먼저 해 보기", soloD: "친구가 오기 전에 봇 친구 3명과 바로 한 판 해 볼 수 있어요.", solo: "🤖 봇 3명과 연습하기",
+      codeLabel: "초대 코드", leave: "나가기", copyLink: "📋 초대 링크 복사", copyCode: "🔢 코드 복사",
+      memT: "참가자", addPh: "친구 실명 추가", add: "+ 추가", addBot: "🤖 봇 친구 추가", hostHint: "방장이 인원을 자유롭게 늘리거나 줄일 수 있어요 (최소 2명).",
+      setT: "경기 설정", roundsL: "몇 판을 할까요? (1~5판)", foodL: "음식 난이도", start: "🚀 경기 시작!",
+      chatT: "💬 대기 채팅", you: "나", report: "신고", block: "차단", unblock: "차단 해제", blocked: "차단됨", reported: "신고됨",
+      foodNames: ["커피", "점심", "회식", "끝판왕"], foodSubs: ["아주 쉬움", "보통", "어려움", "최고 난이도"],
+      roundL: "{a} / {b}판", timeL: "⏱ {s}s", posL: "{a}/{b}",
+      hint: "한 칸씩 터치하거나 방향 버튼·키보드로 탈출! 보라색 가짜 출구를 조심하세요.",
+      roundTitle: "라운드 결과", roundSub: "{n}판 · {f} 난이도 · 미로 {w}×{w}",
+      tableHead: ["이름", "등수", "기록(초)", "순위점수", "시간점수", "함정 감점", "판 점수", "누적"],
+      formula: "점수 근거: 순위점수 = (참가자 수 − 등수 + 1) × 100 · 시간점수 = max(0, 60 − 기록초) × 2 · 함정 감점 = −15 × (밟은 방해 아이템·가짜 출구 수)",
+      nextRound: "다음 판 →", finalTitle: "🏆 최종 순위",
+      finalSub: "{a}판 합산 점수로 순위를 정했어요 · 음식 난이도: {f}",
+      again: "🔁 같은 멤버로 다시 하기", home: "🏠 처음으로",
+      roundChatT: "💬 결과 채팅",
+      emoji: ["😂", "👍", "😱", "🔥", "😭", "🎉"],
+      phraseList: ["준비됐어요!", "한 판 하자!", "축하해요!", "다음엔 내가 이겨요!", "가짜 출구 조심해!"],
+      toastCopy: "복사했어요!", toastCode: "초대 코드가 복사됐어요!", toastNeedName: "실명을 먼저 적어 주세요.",
+      toastNeed2: "참가자가 2명 이상이어야 시작할 수 있어요.", toastNoRoom: "그 코드의 방을 찾을 수 없어요.",
+      toastJoined: "{n}님 환영해요!", toastBlocked: "{n}님을 차단했어요.", toastReported: "신고가 접수됐어요(로컬 기록).",
+      toastFake: "가짜 출구! 시작점 쪽으로 되돌아가요 −15점", toastIce: "🧊 얼음! 1.2초 멈춤", toastWeb: "🕸️ 거미줄! 1초 멈춤 −15점",
+      toastWhirl: "🌀 소용돌이! 4칸 뒤로", toastWin: "🎉 결승선 통과! {s}초", toastDnf: "⏰ 제한 시간(90초) 안에 못 나왔어요",
+      piHome: "🥧 파이 앱(Pi Browser)에서 열면 파이 계정으로 바로 시작할 수 있어요. 일반 웹에서 온 친구는 파이코어 가입 후 <b>방장 초대 코드</b>를 함께 쓰면 돼요.",
+      piRoom: "🥧 일반 웹으로 들어온 친구에게 보여요: <b>파이코어 가입</b> 후 파이 브라우저에서 이 링크를 열고, 방장 초대 코드 <b>{c}</b>로 함께 시작하세요.",
+      piCodePh: "방장 파이 아이디(초대 코드)", piCodeSave: "저장", piHostCode: "초대 코드", hostTag: "방장", botTag: "봇",
+      enterNameFirst: "실명 입력", waitHost: "방장이 시작하기를 기다리는 중…", roundEnd: "라운드 종료",
+      dnf: "미완주", secUnit: "초"
+    },
+    en: {
+      name: "English", tag: "Maze instead of ladder!", hello: "Enter your real name and make a room",
+      desc: "A free game for friends — no fees, no prizes. Everyone starts the same maze at once and 1–5 rounds add up to the final ranking.",
+      namePh: "Real name", create: "🏠 Create room (host)", join: "Join", codePh: "Invite code",
+      soloT: "🎮 Practice alone", soloD: "Play a round right away with 3 bot friends.", solo: "🤖 Practice with 3 bots",
+      codeLabel: "Invite code", leave: "Leave", copyLink: "📋 Copy invite link", copyCode: "🔢 Copy code",
+      memT: "Players", addPh: "Add a friend's real name", add: "+ Add", addBot: "🤖 Add bot friend", hostHint: "The host can add or remove players freely (at least 2).",
+      setT: "Match settings", roundsL: "How many rounds? (1–5)", foodL: "Food difficulty", start: "🚀 Start match!",
+      chatT: "💬 Lobby chat", you: "Me", report: "Report", block: "Block", unblock: "Unblock", blocked: "Blocked", reported: "Reported",
+      foodNames: ["Coffee", "Lunch", "Dinner", "Boss"], foodSubs: ["Very easy", "Normal", "Hard", "Hardest"],
+      roundL: "Round {a} / {b}", timeL: "⏱ {s}s", posL: "{a}/{b}",
+      hint: "Tap a neighbour cell or use the D-pad/keyboard! Beware of purple fake exits.",
+      roundTitle: "Round result", roundSub: "Round {n} · {f} · maze {w}×{w}",
+      tableHead: ["Name", "Rank", "Time(s)", "Rank pts", "Time pts", "Trap", "Round", "Total"],
+      formula: "Score basis: rank = (players − rank + 1) × 100 · time = max(0, 60 − sec) × 2 · trap = −15 × (obstacles & fake exits stepped on)",
+      nextRound: "Next round →", finalTitle: "🏆 Final ranking",
+      finalSub: "{a} rounds combined · food difficulty: {f}",
+      again: "🔁 Replay with same players", home: "🏠 Home",
+      roundChatT: "💬 Result chat",
+      emoji: ["😂", "👍", "😱", "🔥", "😭", "🎉"],
+      phraseList: ["Ready!", "Let's play!", "Congrats!", "I'll win next time!", "Watch the fake exits!"],
+      toastCopy: "Copied!", toastCode: "Invite code copied!", toastNeedName: "Please enter your real name first.",
+      toastNeed2: "At least 2 players are needed to start.", toastNoRoom: "No room with that code.",
+      toastJoined: "Welcome, {n}!", toastBlocked: "Blocked {n}.", toastReported: "Reported (saved locally).",
+      toastFake: "Fake exit! Sent back toward the start −15", toastIce: "🧊 Ice! Frozen 1.2s", toastWeb: "🕸️ Spider web! 1s stop −15",
+      toastWhirl: "🌀 Whirlpool! 4 cells back", toastWin: "🎉 Finished! {s}s", toastDnf: "⏰ Did not finish in 90s",
+      piHome: "🥧 Open in Pi Browser to start with your Pi account. Friends on the normal web can sign up for Pi and use the host's invite code.",
+      piRoom: "🥧 Shown to friends on the normal web: sign up for Pi, open this link in Pi Browser, and join with the host invite code <b>{c}</b>.",
+      piCodePh: "Host Pi username (invite code)", piCodeSave: "Save", piHostCode: "Invite code", hostTag: "host", botTag: "bot",
+      enterNameFirst: "Enter name", waitHost: "Waiting for the host to start…", roundEnd: "Round over",
+      dnf: "DNF", secUnit: "s"
+    },
+    ja: {
+      name: "日本語", tag: "はしごの代わりに迷路!", hello: "本名を入れて部屋を作ろう",
+      desc: "参加費・賞金なしの無料の友達用ゲーム。同じ迷路を同時にスタートし、1〜5回戦の合計点で順位を決めます。",
+      namePh: "本名", create: "🏠 部屋を作る（ホスト）", join: "参加", codePh: "招待コード",
+      soloT: "🎮 まず一人で練習", soloD: "ボット3人とすぐに1回戦できます。", solo: "🤖 ボット3人と練習",
+      codeLabel: "招待コード", leave: "退出", copyLink: "📋 招待リンクをコピー", copyCode: "🔢 コードをコピー",
+      memT: "参加者", addPh: "友達の本名を追加", add: "+ 追加", addBot: "🤖 ボット追加", hostHint: "ホストが人数を自由に増減できます（最少2人）。",
+      setT: "試合設定", roundsL: "何回戦？（1〜5）", foodL: "ごはん難易度", start: "🚀 試合開始!",
+      chatT: "💬 待機チャット", you: "自分", report: "通報", block: "ブロック", unblock: "解除", blocked: "ブロック中", reported: "通報済み",
+      foodNames: ["コーヒー", "ランチ", "飲み会", "最強"], foodSubs: ["とても簡単", "普通", "難しい", "最高難度"],
+      roundL: "{a} / {b}回戦", timeL: "⏱ {s}s", posL: "{a}/{b}",
+      hint: "隣のマスをタップするか方向ボタン・キーで脱出！紫の偽出口に注意。",
+      roundTitle: "ラウンド結果", roundSub: "{n}回戦 · {f} · 迷路 {w}×{w}",
+      tableHead: ["名前", "順位", "記録(秒)", "順位点", "時間点", "罠減点", "ラウンド", "累計"],
+      formula: "得点根拠：順位点=(人数−順位+1)×100 · 時間点=max(0,60−秒)×2 · 罠減点=−15×(踏んだ障害物・偽出口)",
+      nextRound: "次の回戦 →", finalTitle: "🏆 最終順位",
+      finalSub: "{a}回戦合計 · ごはん難易度: {f}",
+      again: "🔁 同じメンバーでもう一度", home: "🏠 最初へ",
+      roundChatT: "💬 結果チャット",
+      emoji: ["😂", "👍", "😱", "🔥", "😭", "🎉"],
+      phraseList: ["準備OK!", "やろう!", "おめでとう!", "次は勝つ!", "偽出口に気をつけて!"],
+      toastCopy: "コピーしました!", toastCode: "招待コードをコピーしました!", toastNeedName: "先に本名を入力してください。",
+      toastNeed2: "2人以上で開始できます。", toastNoRoom: "そのコードの部屋が見つかりません。",
+      toastJoined: "{n}さんを歓迎!", toastBlocked: "{n}をブロックしました。", toastReported: "通報を受け付けました（ローカル記録）。",
+      toastFake: "偽出口！スタート側に戻されます −15", toastIce: "🧊 氷！1.2秒停止", toastWeb: "🕸️ クモの巣！1秒停止 −15",
+      toastWhirl: "🌀 渦！4マス戻る", toastWin: "🎉 ゴール！{s}秒", toastDnf: "⏰ 90秒以内にゴールできませんでした",
+      piHome: "🥧 Pi Browserで開くとPiアカウントですぐ始められます。通常のWebからの友達はPiに登録し、ホストの招待コードを使ってください。",
+      piRoom: "🥧 通常のWebから来た友達へ：Piに登録し、Pi Browserでこのリンクを開いてホスト招待コード <b>{c}</b> で参加してください。",
+      piCodePh: "ホストのPiユーザー名（招待コード）", piCodeSave: "保存", piHostCode: "招待コード", hostTag: "ホスト", botTag: "ボット",
+      enterNameFirst: "名前入力", waitHost: "ホストの開始を待っています…", roundEnd: "ラウンド終了",
+      dnf: "未完走", secUnit: "秒"
+    },
+    "zh-CN": {
+      name: "中文", tag: "不玩梯子，玩迷宫！", hello: "输入真实姓名并创建房间",
+      desc: "免费好友游戏，无报名费、无奖金。大家在同一迷宫同时出发，1~5局累计得分决出名次。",
+      namePh: "真实姓名", create: "🏠 创建房间（房主）", join: "加入", codePh: "邀请码",
+      soloT: "🎮 先自己试一试", soloD: "可以先和3个机器人好友玩一局。", solo: "🤖 和3个机器人练习",
+      codeLabel: "邀请码", leave: "离开", copyLink: "📋 复制邀请链接", copyCode: "🔢 复制邀请码",
+      memT: "参与者", addPh: "添加好友真实姓名", add: "+ 添加", addBot: "🤖 添加机器人", hostHint: "房主可自由增减人数（至少2人）。",
+      setT: "比赛设置", roundsL: "玩几局？（1~5）", foodL: "饭菜难度", start: "🚀 开始比赛！",
+      chatT: "💬 等待聊天", you: "我", report: "举报", block: "屏蔽", unblock: "取消屏蔽", blocked: "已屏蔽", reported: "已举报",
+      foodNames: ["咖啡", "午餐", "聚餐", "终极"], foodSubs: ["很简单", "普通", "困难", "最高难度"],
+      roundL: "第 {a} / {b} 局", timeL: "⏱ {s}s", posL: "{a}/{b}",
+      hint: "点击相邻格子或用方向键/键盘走出迷宫！小心紫色假出口。",
+      roundTitle: "本局结果", roundSub: "第 {n} 局 · {f} · 迷宫 {w}×{w}",
+      tableHead: ["姓名", "名次", "用时(秒)", "名次分", "时间分", "陷阱扣分", "本局", "累计"],
+      formula: "得分依据：名次分=(人数−名次+1)×100 · 时间分=max(0,60−秒)×2 · 陷阱扣分=−15×(踩到的障碍物与假出口数)",
+      nextRound: "下一局 →", finalTitle: "🏆 最终排名",
+      finalSub: "{a}局累计得分 · 饭菜难度：{f}",
+      again: "🔁 原班人马再来", home: "🏠 回到首页",
+      roundChatT: "💬 结果聊天",
+      emoji: ["😂", "👍", "😱", "🔥", "😭", "🎉"],
+      phraseList: ["准备好了！", "开始吧！", "恭喜！", "下次我赢！", "小心假出口！"],
+      toastCopy: "已复制！", toastCode: "邀请码已复制！", toastNeedName: "请先填写真实姓名。",
+      toastNeed2: "至少需要2人才能开始。", toastNoRoom: "找不到该邀请码的房间。",
+      toastJoined: "欢迎 {n}！", toastBlocked: "已屏蔽 {n}。", toastReported: "已收到举报（本地记录）。",
+      toastFake: "假出口！被送回起点方向 −15", toastIce: "🧊 冰块！停1.2秒", toastWeb: "🕸️ 蜘蛛网！停1秒 −15",
+      toastWhirl: "🌀 漩涡！后退4格", toastWin: "🎉 到达终点！{s}秒", toastDnf: "⏰ 90秒内未能到达终点",
+      piHome: "🥧 在 Pi Browser 中打开可用 Pi 账号直接开始。普通网页来的朋友请注册 Pi，并使用房主邀请码。",
+      piRoom: "🥧 普通网页来的朋友看这里：注册 Pi，在 Pi Browser 打开此链接，并用房主邀请码 <b>{c}</b> 一起开始。",
+      piCodePh: "房主 Pi 用户名（邀请码）", piCodeSave: "保存", piHostCode: "邀请码", hostTag: "房主", botTag: "机器人",
+      enterNameFirst: "输入姓名", waitHost: "等待房主开始…", roundEnd: "本局结束",
+      dnf: "未完成", secUnit: "秒"
+    },
+    es: {
+      name: "Español", tag: "¡Laberinto en vez de escalera!", hello: "Escribe tu nombre real y crea una sala",
+      desc: "Juego gratis para amigos, sin cuota ni premio. Todos salen a la vez en el mismo laberinto y 1–5 rondas suman para el ranking final.",
+      namePh: "Nombre real", create: "🏠 Crear sala (anfitrión)", join: "Unirse", codePh: "Código",
+      soloT: "🎮 Practicar solo", soloD: "Juega una ronda ahora con 3 bot amigos.", solo: "🤖 Practicar con 3 bots",
+      codeLabel: "Código de invitación", leave: "Salir", copyLink: "📋 Copiar enlace", copyCode: "🔢 Copiar código",
+      memT: "Jugadores", addPh: "Añadir nombre real", add: "+ Añadir", addBot: "🤖 Añadir bot", hostHint: "El anfitrión puede añadir o quitar jugadores libremente (mínimo 2).",
+      setT: "Ajustes", roundsL: "¿Cuántas rondas? (1–5)", foodL: "Dificultad de comida", start: "🚀 ¡Empezar!",
+      chatT: "💬 Chat de espera", you: "Yo", report: "Reportar", block: "Bloquear", unblock: "Desbloquear", blocked: "Bloqueado", reported: "Reportado",
+      foodNames: ["Café", "Almuerzo", "Cena", "Jefe"], foodSubs: ["Muy fácil", "Normal", "Difícil", "Máxima"],
+      roundL: "Ronda {a} / {b}", timeL: "⏱ {s}s", posL: "{a}/{b}",
+      hint: "¡Toca una celda vecina o usa los botones/teclado! Cuidado con las salidas falsas moradas.",
+      roundTitle: "Resultado de la ronda", roundSub: "Ronda {n} · {f} · laberinto {w}×{w}",
+      tableHead: ["Nombre", "Puesto", "Tiempo(s)", "Pts puesto", "Pts tiempo", "Trampa", "Ronda", "Total"],
+      formula: "Base: puesto=(jugadores−puesto+1)×100 · tiempo=máx(0,60−s)×2 · trampa=−15×(obstáculos y salidas falsas pisados)",
+      nextRound: "Siguiente ronda →", finalTitle: "🏆 Ranking final",
+      finalSub: "Suma de {a} rondas · dificultad: {f}",
+      again: "🔁 Repetir con los mismos", home: "🏠 Inicio",
+      roundChatT: "💬 Chat de resultado",
+      emoji: ["😂", "👍", "😱", "🔥", "😭", "🎉"],
+      phraseList: ["¡Listo!", "¡Vamos!", "¡Felicidades!", "¡La próxima gano yo!", "¡Cuidado con las salidas falsas!"],
+      toastCopy: "¡Copiado!", toastCode: "¡Código copiado!", toastNeedName: "Escribe primero tu nombre real.",
+      toastNeed2: "Se necesitan al menos 2 jugadores.", toastNoRoom: "No hay sala con ese código.",
+      toastJoined: "¡Bienvenido, {n}!", toastBlocked: "Bloqueaste a {n}.", toastReported: "Reporte registrado (local).",
+      toastFake: "¡Salida falsa! Vuelves hacia la salida −15", toastIce: "🧊 ¡Hielo! 1.2s congelado", toastWeb: "🕸️ ¡Telaraña! 1s parado −15",
+      toastWhirl: "🌀 ¡Remolino! 4 celdas atrás", toastWin: "🎉 ¡Meta! {s}s", toastDnf: "⏰ No terminaste en 90s",
+      piHome: "🥧 Ábrelo en Pi Browser para empezar con tu cuenta Pi. Quien entra desde la web normal puede registrarse en Pi y usar el código del anfitrión.",
+      piRoom: "🥧 Para amigos desde la web normal: regístrate en Pi, abre este enlace en Pi Browser y únete con el código del anfitrión <b>{c}</b>.",
+      piCodePh: "Usuario Pi del anfitrión (código)", piCodeSave: "Guardar", piHostCode: "Código", hostTag: "anfitrión", botTag: "bot",
+      enterNameFirst: "Escribe tu nombre", waitHost: "Esperando a que empiece el anfitrión…", roundEnd: "Ronda terminada",
+      dnf: "Sin terminar", secUnit: "s"
+    }
+  };
+  const LANGS = Object.keys(I18N);
+  let lang = "ko";
+  function detectLang() {
+    try {
+      const saved = localStorage.getItem("mirotagi_lang");
+      if (saved && I18N[saved]) return saved;
+      const nav = (navigator.language || "ko").trim();
+      if (I18N[nav]) return nav;
+      const low = nav.toLowerCase();
+      if (low.startsWith("zh-tw") || low.startsWith("zh-hk")) return "zh-CN";
+      if (low.startsWith("zh")) return "zh-CN";
+      const base = low.split("-")[0];
+      if (base === "ko") return "ko";
+      if (base === "ja") return "ja";
+      if (base === "es") return "es";
+      if (base === "zh") return "zh-CN";
+      return "en";
+    } catch (_) { return "ko"; }
+  }
+  function T() { return I18N[lang] || I18N.ko; }
+  function fmt(s, o) { return String(s).replace(/\{(\w+)\}/g, (_, k) => (o && o[k] !== undefined ? o[k] : "")); }
+
+  // ───────────── utils ─────────────
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch (_) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (_) {} },
+    del(k) { try { localStorage.removeItem(k); } catch (_) {} }
+  };
+  function mulberry32(a) {
+    return function () {
+      let t = a += 0x6D2B79F5;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  let toastTimer = null;
+  function toast(msg) {
+    const el = $("toast"); el.textContent = msg; el.style.display = "block";
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.style.display = "none"; }, 1800);
+  }
+  const COLORS = ["#38bdf8", "#f472b6", "#facc15", "#34d399", "#a78bfa", "#fb923c", "#2dd4bf", "#f87171", "#93c5fd", "#fde047", "#c084fc", "#6ee7b7"];
+  function colorOf(i) { return COLORS[i % COLORS.length]; }
+  function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+  function genCode() {
+    const A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    let s = ""; for (let i = 0; i < 4; i++) s += A[Math.floor(Math.random() * A.length)];
+    return s;
+  }
+  function isPiBrowser() {
+    try { return /PiBrowser/i.test(navigator.userAgent) || (typeof window.Pi !== "undefined" && window.Pi !== null); } catch (_) { return false; }
+  }
+  function piHostCode() {
+    if (room && room.hostPi) return room.hostPi;
+    try { const u = localStorage.getItem("piMazeS1Test_piUser"); if (u) return "@" + u.replace(/^@/, ""); } catch (_) {}
+    return "MIRO-" + ((room && room.code) || "0000");
+  }
+
+  // ───────────── presets (food difficulty) ─────────────
+  const PRESETS = [
+    { id: "coffee", size: 11, walls: 0, ice: 1, whirl: 1, web: 0, fake: 1, botSpeed: 1.55, botPen: 1.0 },
+    { id: "lunch",  size: 13, walls: 0, ice: 2, whirl: 2, web: 1, fake: 2, botSpeed: 1.75, botPen: 1.4 },
+    { id: "dinner", size: 15, walls: 0, ice: 3, whirl: 3, web: 1, fake: 3, botSpeed: 1.95, botPen: 1.8 },
+    { id: "boss",   size: 17, walls: 0, ice: 4, whirl: 3, web: 2, fake: 4, botSpeed: 2.20, botPen: 2.2 }
+  ];
+
+  // ───────────── state ─────────────
+  let myName = store.get("mirotagi_name") || "";
+  let room = null;          // { code, host, players:[{id,name,isBot,blocked}], rounds, foodIdx, chats:[{id,name,text,sys}], seed, roundIdx, hostPi }
+  let isHost = false;
+  let myId = "p_" + Math.random().toString(36).slice(2, 8);
+  let round = null;         // { seed, idx, preset, grid, cols, rows, path, exit, fakes, obs, human:{x,y,finished,finishSec,traps,frozenUntil}, bots:[], startAt, ended, timeout }
+  let scoreTotals = {};     // name → total
+  let roundResults = [];    // per round rows
+  let blockedNames = new Set();
+  let reportedNames = new Set();
+  let bc = null;
+  let roomPoll = null;
+  let lastSeenMatchId = 0;
+
+  function saveRoom() {
+    if (!room) return;
+    try { localStorage.setItem("mirotagi_room_" + room.code, JSON.stringify(room)); } catch (_) {}
+    if (bc) { try { bc.postMessage({ type: "sync", room }); } catch (_) {} }
+  }
+  function loadRoom(code) {
+    try { const raw = localStorage.getItem("mirotagi_room_" + code); return raw ? JSON.parse(raw) : null; } catch (_) { return null; }
+  }
+
+  // ───────────── screens ─────────────
+  const SCREENS = ["scHome", "scRoom", "scGame", "scRound", "scFinal"];
+  function show(id) {
+    SCREENS.forEach(s => $(s).classList.toggle("on", s === id));
+  }
+
+  // ───────────── i18n apply ─────────────
+  function buildLangSelect() {
+    const sel = $("mtLang");
+    sel.innerHTML = LANGS.map(l => `<option value="${l}">${I18N[l].name}</option>`).join("");
+    sel.value = lang;
+    sel.addEventListener("change", () => { lang = sel.value; store.set("mirotagi_lang", lang); applyI18n(); });
+  }
+  function applyI18n() {
+    const t = T();
+    document.documentElement.lang = lang;
+    $("mtName").textContent = lang === "ko" ? "미로타기" : (lang === "ja" ? "迷路とぎ" : (lang === "zh-CN" ? "走迷宫" : (lang === "es" ? "Laberinto" : "Mirotagi")));
+    $("mtTag").textContent = t.tag;
+    $("hHello").textContent = t.hello; $("hDesc").textContent = t.desc;
+    $("inName").placeholder = t.namePh; $("btnCreate").textContent = t.create; $("btnJoin").textContent = t.join; $("inCode").placeholder = t.codePh;
+    $("hSoloT").textContent = t.soloT; $("hSoloD").textContent = t.soloD; $("btnSolo").textContent = t.solo;
+    $("rCodeLabel").textContent = t.codeLabel; $("btnLeave").textContent = t.leave;
+    $("btnCopyLink").textContent = t.copyLink; $("btnCopyCode").textContent = t.copyCode;
+    $("rMemT").textContent = t.memT; $("inAddName").placeholder = t.addPh; $("btnAddP").textContent = t.add; $("btnAddBot").textContent = t.addBot; $("rHostHint").textContent = t.hostHint;
+    $("rSetT").textContent = t.setT; $("rRoundsL").textContent = t.roundsL; $("rFoodL").textContent = t.foodL; $("btnStart").textContent = t.start;
+    $("rChatT").textContent = t.chatT; $("rrChatT").textContent = t.roundChatT; $("frChatT").textContent = t.roundChatT;
+    $("gHint").textContent = t.hint;
+    $("verLine").textContent = `개발자: dd오빠 · Pi Core Team과 공식 관련 없음 · 미로타기 v${APP_VERSION} (테스트 빌드)`;
+    $("disclaimer").textContent = lang === "ko" ? "이 앱은 독립 개발자가 제작한 앱이며, Pi Core Team(파이 코어팀)에서 공식 운영하거나 제휴한 앱이 아닙니다."
+      : (lang === "ja" ? "このアプリは個人開発者が制作したアプリであり、Pi Core Team が公式に運営・提携しているアプリではありません。"
+      : (lang === "zh-CN" ? "本应用由独立开发者制作，并非 Pi Core Team 官方运营或合作的应用程序。"
+      : (lang === "es" ? "Esta app fue creada por un desarrollador independiente y no es operada ni afiliada oficialmente por Pi Core Team."
+      : "This app is made by an independent developer and is not officially operated by or affiliated with Pi Core Team.")));
+    renderPiCard();
+    if (room) { renderRoom(); renderRoundTable(); renderFinal(); }
+  }
+  function renderPiCard() {
+    const t = T();
+    const pi = isPiBrowser();
+    const code = piHostCode();
+    const html = fmt(room ? t.piRoom : t.piHome, { c: code });
+    $("piCardHome").innerHTML = pi ? "" : html;
+    $("piCardHome").style.display = pi ? "none" : "block";
+    $("piCardRoom").innerHTML = pi ? "" : html;
+    $("piCardRoom").style.display = pi ? "none" : "block";
+  }
+
+  // ───────────── chat (preset phrases + report/block) ─────────────
+  const CHAT_EL = { room: "chatRoom", round: "chatRound", final: "chatFinal" };
+  function renderChats() {
+    const t = T();
+    for (const key of Object.keys(CHAT_EL)) {
+      const box = $(CHAT_EL[key]);
+      if (!box) continue;
+      const list = (room && room.chats ? room.chats : []).filter(c => !blockedNames.has(c.name) || c.name === myName);
+      box.innerHTML = list.map((c, i) => {
+        if (c.sys) return `<div class="msg"><span class="txt" style="color:#94a3b8">${esc(c.text)}</span></div>`;
+        const cls = c.name === myName ? "msg me" : "msg";
+        return `<div class="${cls}" data-i="${i}"><span class="who">${esc(c.name)}</span><span class="txt">${esc(c.text)}</span>` +
+          (c.name !== myName ? `<button class="mbtn" data-report="${esc(c.name)}">${t.report}</button><button class="mbtn" data-block="${esc(c.name)}">${blockedNames.has(c.name) ? t.unblock : t.block}</button>` : "") + `</div>`;
+      }).join("");
+      box.querySelectorAll("[data-report]").forEach(b => b.onclick = () => { reportedNames.add(b.dataset.report); toast(fmt(t.toastReported, { n: b.dataset.report })); });
+      box.querySelectorAll("[data-block]").forEach(b => b.onclick = () => {
+        const n = b.dataset.block;
+        if (blockedNames.has(n)) blockedNames.delete(n); else { blockedNames.add(n); toast(fmt(t.toastBlocked, { n })); }
+        renderChats(); renderRoom();
+      });
+    }
+    ["chipsRoom", "chipsRound", "chipsFinal"].forEach(id => {
+      const el = $(id); if (!el) return;
+      el.innerHTML = t.phraseList.map(p => `<button class="chip" data-phrase="${esc(p)}">${esc(p)}</button>`).join("") +
+        `<button class="chip warn" data-phrase="🙈 ${t.blocked}">${t.blocked}</button>`;
+      el.querySelectorAll("[data-phrase]").forEach(b => b.onclick = () => {
+        const txt = b.dataset.phrase;
+        if (!txt.startsWith("🙈")) sendChat(txt);
+      });
+    });
+  }
+  function sendChat(text) {
+    if (!room) return;
+    room.chats = room.chats || [];
+    room.chats.push({ name: myName, text });
+    if (room.chats.length > 80) room.chats.splice(0, room.chats.length - 80);
+    saveRoom(); renderChats();
+  }
+
+  // ───────────── room UI ─────────────
+  function renderRounds() {
+    const t = T();
+    $("rounds").innerHTML = [1, 2, 3, 4, 5].map(n => `<button data-r="${n}" class="${room.rounds === n ? "sel" : ""}">${n}${lang === "ko" ? "판" : (lang === "ja" ? "回" : (lang === "zh-CN" ? "局" : (lang === "es" ? " r" : " r")))}</button>`).join("");
+    $("rounds").querySelectorAll("button").forEach(b => b.onclick = () => {
+      if (!isHost) return; room.rounds = Number(b.dataset.r); saveRoom(); renderRoom();
+    });
+  }
+  function renderPresets() {
+    const t = T();
+    $("presets").innerHTML = PRESETS.map((p, i) => `<button class="preset ${room.foodIdx === i ? "sel" : ""}" data-f="${i}">${t.foodNames[i]}<small>${t.foodSubs[i]}</small></button>`).join("");
+    $("presets").querySelectorAll("button").forEach(b => b.onclick = () => {
+      if (!isHost) return; room.foodIdx = Number(b.dataset.f); saveRoom(); renderRoom();
+    });
+  }
+  function renderRoom() {
+    if (!room) return;
+    const t = T();
+    $("rCode").textContent = room.code;
+    $("rInvite").textContent = inviteLink();
+    $("rMemCount").textContent = `${room.players.length}${lang === "ko" ? "명" : ""}`;
+    $("plist").innerHTML = room.players.map((p, i) => {
+      const blk = blockedNames.has(p.name) ? `<span class="tag blk">${t.blocked}</span>` : "";
+      const tag = p.isBot ? `<span class="tag bot">${t.botTag}</span>` : (p.isHost ? `<span class="tag">${t.hostTag}</span>` : "");
+      const canRemove = isHost && !p.isHost;
+      return `<div class="prow"><span class="avatar" style="background:${colorOf(i)}">${esc(p.name.slice(0, 1))}</span>` +
+        `<span class="pname">${esc(p.name)}</span>${tag}${blk}<span class="grow"></span>` +
+        (p.name !== myName ? `<button class="btn ghost small" data-pblock="${esc(p.name)}">${blockedNames.has(p.name) ? t.unblock : t.block}</button>` : "") +
+        (canRemove ? `<button class="btn ghost small" data-pdel="${esc(p.id)}">✕</button>` : "") + `</div>`;
+    }).join("");
+    $("plist").querySelectorAll("[data-pblock]").forEach(b => b.onclick = () => {
+      const n = b.dataset.pblock;
+      if (blockedNames.has(n)) blockedNames.delete(n); else { blockedNames.add(n); toast(fmt(t.toastBlocked, { n })); }
+      renderRoom(); renderChats();
+    });
+    $("plist").querySelectorAll("[data-pdel]").forEach(b => b.onclick = () => {
+      if (!isHost || room.players.length <= 2) return;
+      room.players = room.players.filter(p => p.id !== b.dataset.pdel); saveRoom(); renderRoom();
+    });
+    $("addRow").style.display = (isHost || room.openAdd) ? "flex" : "flex";
+    $("botRow").style.display = isHost ? "flex" : "none";
+    renderRounds(); renderPresets();
+    $("btnStart").disabled = room.players.length < 2;
+    $("btnStart").textContent = isHost ? t.start : t.waitHost;
+    $("btnStart").disabled = !isHost || room.players.length < 2;
+    // host Pi invite code input (only host sees)
+    let piEdit = $("hostPiRow");
+    if (isHost) {
+      if (!piEdit) {
+        piEdit = document.createElement("div"); piEdit.id = "hostPiRow"; piEdit.className = "row"; piEdit.style.marginTop = "6px";
+        piEdit.innerHTML = `<input type="text" id="inHostPi" maxlength="24" /><button class="btn ghost small" id="btnHostPi" style="min-width:64px">${t.piCodeSave}</button>`;
+        $("plist").parentNode.appendChild(piEdit);
+        $("btnHostPi").onclick = () => { room.hostPi = ($("inHostPi").value || "").trim(); saveRoom(); renderPiCard(); renderRoom(); toast("OK"); };
+      }
+      $("inHostPi").placeholder = t.piCodePh; $("inHostPi").value = room.hostPi || "";
+    } else if (piEdit) piEdit.remove();
+    renderPiCard();
+    renderChats();
+  }
+  function inviteLink() {
+    try { const u = new URL(location.href); u.search = "?room=" + room.code; return u.toString(); } catch (_) { return "?room=" + room.code; }
+  }
+
+  // ───────────── maze generation ─────────────
+  const DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+  const OPP = [2, 3, 0, 1];
+  function buildMaze(seed, size, braidRate) {
+    const rng = mulberry32(seed >>> 0);
+    const g = Array.from({ length: size }, () => Array.from({ length: size }, () => ({ v: false, w: [true, true, true, true] })));
+    const stack = [{ x: 0, y: 0 }]; g[0][0].v = true;
+    while (stack.length) {
+      const cur = stack[stack.length - 1];
+      const nb = [];
+      for (let i = 0; i < 4; i++) {
+        const nx = cur.x + DIRS[i][0], ny = cur.y + DIRS[i][1];
+        if (nx >= 0 && nx < size && ny >= 0 && ny < size && !g[ny][nx].v) nb.push({ nx, ny, i });
+      }
+      if (!nb.length) stack.pop();
+      else {
+        const p = nb[Math.floor(rng() * nb.length)];
+        g[cur.y][cur.x].w[p.i] = false; g[p.ny][p.nx].w[OPP[p.i]] = false; g[p.ny][p.nx].v = true;
+        stack.push({ x: p.nx, y: p.ny });
+      }
+    }
+    for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+      if (rng() < braidRate) {
+        const i = Math.floor(rng() * 4); const nx = x + DIRS[i][0], ny = y + DIRS[i][1];
+        if (nx >= 0 && nx < size && ny >= 0 && ny < size) { g[y][x].w[i] = false; g[ny][nx].w[OPP[i]] = false; }
+      }
+    }
+    return g;
+  }
+  function distMap(g, size, sx, sy) {
+    const d = new Int32Array(size * size).fill(-1); const q = new Int32Array(size * size);
+    let h = 0, tl = 0; const s = sy * size + sx; d[s] = 0; q[tl++] = s;
+    while (h < tl) {
+      const idx = q[h++]; const x = idx % size, y = (idx - x) / size;
+      for (let i = 0; i < 4; i++) {
+        if (g[y][x].w[i]) continue;
+        const nx = x + DIRS[i][0], ny = y + DIRS[i][1];
+        const ni = ny * size + nx; if (d[ni] !== -1) continue;
+        d[ni] = d[idx] + 1; q[tl++] = ni;
+      }
+    }
+    return d;
+  }
+  function pathTo(g, size, sx, sy, tx, ty) {
+    const d = distMap(g, size, tx, ty);
+    const out = []; let x = sx, y = sy, guard = 0;
+    while (!(x === tx && y === ty) && guard++ < size * size * 2) {
+      let best = null;
+      for (let i = 0; i < 4; i++) {
+        if (g[y][x].w[i]) continue;
+        const nx = x + DIRS[i][0], ny = y + DIRS[i][1];
+        const nd = d[ny * size + nx]; if (nd < 0) continue;
+        if (!best || nd < best.d) best = { x: nx, y: ny, d: nd };
+      }
+      if (!best) break;
+      out.push({ x: best.x, y: best.y }); x = best.x; y = best.y;
+    }
+    return out;
+  }
+  function makeRound(roomSeed, roundIdx, presetIdx) {
+    const preset = PRESETS[presetIdx];
+    const size = preset.size;
+    const seed = (roomSeed + roundIdx * 7919 + 13) >>> 0;
+    const g = buildMaze(seed, size, 0.06);
+    const d0 = distMap(g, size, 0, 0);
+    let maxD = 0; for (let i = 0; i < d0.length; i++) if (d0[i] > maxD) maxD = d0[i];
+    const far = []; for (let i = 0; i < d0.length; i++) if (d0[i] === maxD) far.push(i);
+    const rng = mulberry32((seed + 99991) >>> 0);
+    const exIdx = far[Math.floor(rng() * far.length)];
+    const exit = { x: exIdx % size, y: Math.floor(exIdx / size) };
+    const path = pathTo(g, size, 0, 0, exit.x, exit.y);
+    const onPath = new Set(path.map(p => p.x + "," + p.y)); onPath.add("0,0");
+    // obstacle cells: cells on the path (so everyone has a fair chance to hit or dodge)
+    const obs = [];
+    const want = { ice: preset.ice, whirl: preset.whirl, web: preset.web };
+    const pathCells = path.filter(p => !(p.x === exit.x && p.y === exit.y));
+    function placeOnPath(kind, n) {
+      let placed = 0;
+      for (let k = 0; k < n; k++) {
+        for (let tries = 0; tries < 80; tries++) {
+          const idx = Math.max(1, Math.min(pathCells.length - 1, Math.floor((k + 1) / (n + 1) * pathCells.length + (rng() - 0.5) * 2)));
+          const c = pathCells[idx]; if (!c) continue;
+          if (obs.some(o => o.x === c.x && o.y === c.y)) continue;
+          obs.push({ x: c.x, y: c.y, kind }); placed++; break;
+        }
+      }
+      return placed;
+    }
+    placeOnPath("ice", want.ice); placeOnPath("whirl", want.whirl); placeOnPath("web", want.web);
+    // fake exits: dead-end-ish cells not on the true path, spread by distance
+    const fakes = [];
+    const all = [];
+    for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+      if ((x === 0 && y === 0) || (x === exit.x && y === exit.y)) continue;
+      if (onPath.has(x + "," + y)) continue;
+      all.push({ x, y, d: d0[y * size + x] });
+    }
+    all.sort((a, b) => b.d - a.d);
+    for (let k = 0; k < preset.fake && all.length; k++) {
+      const c = all[Math.floor((k + 0.5) / (preset.fake + 1) * all.length)];
+      if (c && !fakes.some(f => f.x === c.x && f.y === c.y)) fakes.push({ x: c.x, y: c.y });
+    }
+    return { seed, size, grid: g, exit, path, pathLen: path.length, obs, fakes, presetIdx };
+  }
+
+  // ───────────── room lifecycle ─────────────
+  function newRoom(code, hostName) {
+    return {
+      code, host: hostName, seededAt: Date.now(), seed: (Math.floor(Math.random() * 0x7fffffff) ^ Date.now()) >>> 0,
+      rounds: 3, foodIdx: 1, roundIdx: 0,
+      players: [{ id: myId, name: hostName, isHost: true, isBot: false }],
+      chats: [], hostPi: ""
+    };
+  }
+  function startSolo() {
+    myName = ($("inName").value || "").trim() || myName || (lang === "ko" ? "나" : "Me");
+    store.set("mirotagi_name", myName);
+    const code = genCode();
+    room = newRoom(code, myName); isHost = true; lastSeenMatchId = 0;
+    room.players.push({ id: "bot1", name: (lang === "ko" ? "봇 민수" : "Bot Min"), isBot: true, isBotSkill: 1.0 });
+    room.players.push({ id: "bot2", name: (lang === "ko" ? "봇 지영" : "Bot Ji"), isBot: true, isBotSkill: 0.95 });
+    room.players.push({ id: "bot3", name: (lang === "ko" ? "봇 현우" : "Bot Hyun"), isBot: true, isBotSkill: 1.05 });
+    room.rounds = 1; room.foodIdx = 0; room.chats = [{ name: "", text: lang === "ko" ? "봇 친구 3명과 연습 경기를 시작합니다!" : "Practice match with 3 bot friends!", sys: true }];
+    saveRoom(); renderRoom(); beginMatch();
+  }
+  function createRoom() {
+    myName = ($("inName").value || "").trim();
+    if (!myName) { toast(T().toastNeedName); return; }
+    store.set("mirotagi_name", myName);
+    const code = genCode();
+    room = newRoom(code, myName); isHost = true; lastSeenMatchId = 0;
+    room.chats.push({ name: "", text: (lang === "ko" ? `${myName}님이 방을 만들었어요. 초대 코드 ${code}` : `${myName} created the room. Code ${code}`), sys: true });
+    saveRoom(); enterRoom();
+  }
+  function joinRoom() {
+    myName = ($("inName").value || "").trim();
+    if (!myName) { toast(T().toastNeedName); return; }
+    store.set("mirotagi_name", myName);
+    const code = ($("inCode").value || "").trim().toUpperCase();
+    const r = loadRoom(code);
+    if (!r) { toast(T().toastNoRoom); return; }
+    room = r; isHost = false; lastSeenMatchId = 0;
+    if (!room.players.some(p => p.name === myName)) room.players.push({ id: myId, name: myName, isBot: false });
+    room.chats.push({ name: "", text: fmt(T().toastJoined, { n: myName }), sys: true });
+    saveRoom(); enterRoom();
+  }
+  function enterRoom() {
+    show("scRoom"); renderRoom();
+    if (roomPoll) clearInterval(roomPoll);
+    roomPoll = setInterval(() => {
+      if (!room || document.hidden) return;
+      const cur = SCREENS.find(s => $(s).classList.contains("on"));
+      if (!["scRoom", "scGame", "scRound", "scFinal"].includes(cur)) return;
+      const fresh = loadRoom(room.code);
+      if (!fresh) return;
+      // host started the match? (polled across tabs/devices sharing storage)
+      if (!isHost && fresh.started && fresh.matchId && fresh.matchId !== lastSeenMatchId) {
+        lastSeenMatchId = fresh.matchId; room = fresh; beginMatch(); return;
+      }
+      if (fresh.rev && fresh.rev > (room.rev || 0)) { room = fresh; if (cur === "scRoom") renderRoom(); }
+    }, 800);
+  }
+  function addPlayer() {
+    const n = ($("inAddName").value || "").trim();
+    if (!n || !room || !isHost) return;
+    if (room.players.some(p => p.name === n)) return;
+    room.players.push({ id: "p_" + Math.random().toString(36).slice(2, 7), name: n, isBot: false });
+    $("inAddName").value = ""; room.rev = (room.rev || 0) + 1; saveRoom(); renderRoom();
+  }
+  function addBot() {
+    if (!room || !isHost) return;
+    const n = room.players.filter(p => p.isBot).length + 1;
+    room.players.push({ id: "bot" + Date.now() + n, name: (lang === "ko" ? "봇 " : "Bot ") + n, isBot: true, isBotSkill: 0.9 + Math.random() * 0.2 });
+    room.rev = (room.rev || 0) + 1; saveRoom(); renderRoom();
+  }
+
+  // ───────────── match / game loop ─────────────
+  let gameRaf = 0;
+  function beginMatch() {
+    if (!room) return;
+    scoreTotals = {}; room.players.forEach(p => { scoreTotals[p.name] = 0; });
+    roundResults = [];
+    room.roundIdx = 0; room.started = true; room.matchId = Date.now();
+    saveRoom();
+    startRound();
+  }
+  function startRound() {
+    const presetIdx = room.foodIdx;
+    const m = makeRound(room.seed + (room.matchId || 0) % 100000, room.roundIdx, presetIdx);
+    const rng = mulberry32((m.seed ^ 0x5bd1e995) >>> 0);
+    const bots = room.players.filter(p => !(p.name === myName && !p.isBot)).map(p => {
+      const skill = p.isBot ? (p.isBotSkill || 1) : 1.0;
+      const speed = PRESETS[presetIdx].botSpeed * skill * (0.9 + rng() * 0.2);
+      const pen = PRESETS[presetIdx].botPen * (0.6 + rng() * 0.8);
+      const finishSec = m.pathLen / Math.max(0.5, speed) + pen + rng() * 1.5;
+      return { name: p.name, id: p.id, isBot: p.isBot, finishSec, traps: Math.floor(rng() * (presetIdx + 1)), finished: false, progress: 0, color: colorOf(room.players.findIndex(q => q.id === p.id)) };
+    });
+    round = {
+      ...m, idx: room.roundIdx, presetIdx, bots, myColor: colorOf(room.players.findIndex(q => q.name === myName)),
+      human: { x: 0, y: 0, finished: false, finishSec: 0, traps: 0, frozenUntil: 0 }, startAt: performance.now(),
+      ended: false, timeoutSec: 90, emojis: [], lastMoveAt: 0
+    };
+    show("scGame");
+    $("gRound").textContent = fmt(T().roundL, { a: room.roundIdx + 1, b: room.rounds });
+    $("gFood").textContent = T().foodNames[presetIdx];
+    renderEmojiRow();
+    resizeCanvas();
+    cancelAnimationFrame(gameRaf);
+    gameRaf = requestAnimationFrame(gameFrame);
+  }
+  function renderEmojiRow() {
+    const t = T();
+    $("emojiRow").innerHTML = t.emoji.map(e => `<button data-e="${e}">${e}</button>`).join("");
+    $("emojiRow").querySelectorAll("button").forEach(b => b.onclick = () => {
+      if (!round) return;
+      round.emojis.push({ x: round.human.x, y: round.human.y, e: b.dataset.e, t: performance.now() });
+      drawGame(performance.now());
+    });
+  }
+  const cv = $("mtCanvas"); const cx = cv.getContext("2d");
+  function resizeCanvas() {
+    const st = $("mtStage"); const r = st.getBoundingClientRect();
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    cv.width = Math.max(1, Math.round(r.width * dpr)); cv.height = Math.max(1, Math.round(r.height * dpr));
+    cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener("resize", () => { if (round) { resizeCanvas(); drawGame(performance.now()); } });
+
+  function moveHuman(dx, dy) {
+    if (!round || round.ended || round.human.finished) return;
+    const now = performance.now();
+    if (now < round.human.frozenUntil) return;
+    if (now - round.lastMoveAt < 70) return;
+    const h = round.human; const s = round.size;
+    const di = DIRS.findIndex(d => d[0] === dx && d[1] === dy);
+    if (di < 0 || round.grid[h.y][h.x].w[di]) return;
+    h.x += dx; h.y += dy; round.lastMoveAt = now;
+    // obstacle?
+    const ob = round.obs.find(o => o.x === h.x && o.y === h.y);
+    if (ob && !ob.used) {
+      ob.used = true;
+      if (ob.kind === "ice") { h.frozenUntil = now + 1200; toast(T().toastIce); }
+      else if (ob.kind === "web") { h.frozenUntil = now + 1000; h.traps++; toast(T().toastWeb); }
+      else if (ob.kind === "whirl") { const k = Math.max(0, round.path.findIndex(p => p.x === h.x && p.y === h.y) - 4); const back = k > 0 ? round.path[k - 1] : { x: 0, y: 0 }; h.x = k > 0 ? round.path[k - 1].x : 0; h.y = k > 0 ? round.path[k - 1].y : 0; toast(T().toastWhirl); }
+    }
+    const fk = round.fakes.findIndex(f => f.x === h.x && f.y === h.y && !f.used);
+    if (fk >= 0) {
+      round.fakes[fk].used = true; h.traps++;
+      const idx = round.path.findIndex(p => p.x === h.x && p.y === h.y);
+      const back = idx > 6 ? round.path[Math.max(0, idx - 6)] : { x: 0, y: 0 };
+      if (idx > 0) { h.x = round.path[Math.max(0, idx - 6)].x; h.y = round.path[Math.max(0, idx - 6)].y; }
+      toast(T().toastFake);
+    }
+    if (h.x === round.exit.x && h.y === round.exit.y) {
+      h.finished = true; h.finishSec = (now - round.startAt) / 1000;
+      toast(fmt(T().toastWin, { s: h.finishSec.toFixed(1) }));
+    }
+    $("gPos").textContent = fmt(T().posL, { a: round.path.indexOf(round.path.find(p => p.x === h.x && p.y === h.y)) + 1 || (h.finished ? round.pathLen + 1 : 1), b: round.pathLen + 1 });
+    drawGame(now);
+  }
+  function gameFrame(now) {
+    if (!round) return;
+    const elapsed = (now - round.startAt) / 1000;
+    $("gTime").textContent = fmt(T().timeL, { s: elapsed.toFixed(1) });
+    for (const b of round.bots) {
+      if (!b.finished && elapsed >= b.finishSec) { b.finished = true; b.progress = round.pathLen; }
+      else if (!b.finished) { b.progress = Math.min(round.pathLen, Math.floor(round.pathLen * Math.min(1, elapsed / Math.max(0.1, b.finishSec)))); }
+    }
+    const allDone = round.human.finished && round.bots.every(b => b.finished);
+    if ((allDone || elapsed >= round.timeoutSec) && !round.ended) { endRound(); return; }
+    drawGame(now);
+    gameRaf = requestAnimationFrame(gameFrame);
+  }
+  function cellLayout() {
+    const st = $("mtStage"); const r = st.getBoundingClientRect();
+    const pad = 8; const s = round.size;
+    const cell = Math.min((r.width - pad * 2) / s, (r.height - pad * 2) / s);
+    const ox = (r.width - cell * s) / 2, oy = (r.height - cell * s) / 2;
+    return { ox, oy, cell, w: r.width, h: r.height };
+  }
+  function drawGame(now) {
+    if (!round) return;
+    const L = cellLayout(); const s = round.size;
+    cx.clearRect(0, 0, L.w, L.h);
+    // background
+    const bg = cx.createLinearGradient(0, 0, 0, L.h); bg.addColorStop(0, "#070c24"); bg.addColorStop(1, "#170f38");
+    cx.fillStyle = bg; cx.fillRect(0, 0, L.w, L.h);
+    // path hint glow
+    cx.save(); cx.globalAlpha = 0.22; cx.strokeStyle = "#38bdf8"; cx.lineWidth = Math.max(2, L.cell * 0.22); cx.lineCap = "round";
+    cx.beginPath(); round.path.forEach((p, i) => { const X = L.ox + (p.x + 0.5) * L.cell, Y = L.oy + (p.y + 0.5) * L.cell; if (i === 0) cx.moveTo(L.ox + 0.5 * L.cell, L.oy + 0.5 * L.cell); cx.lineTo(X, Y); }); cx.stroke(); cx.restore();
+    // walls
+    cx.strokeStyle = "#7dd3fc"; cx.lineWidth = Math.max(1.2, L.cell * 0.09); cx.lineCap = "round"; cx.shadowColor = "#38bdf8"; cx.shadowBlur = 5;
+    cx.beginPath();
+    for (let y = 0; y < s; y++) for (let x = 0; x < s; x++) {
+      const X = L.ox + x * L.cell, Y = L.oy + y * L.cell; const w = round.grid[y][x].w;
+      if (w[0] && y === 0) { cx.moveTo(X, Y); cx.lineTo(X + L.cell, Y); }
+      if (w[3] && x === 0) { cx.moveTo(X, Y); cx.lineTo(X, Y + L.cell); }
+      if (w[1]) { cx.moveTo(X + L.cell, Y); cx.lineTo(X + L.cell, Y + L.cell); }
+      if (w[2]) { cx.moveTo(X, Y + L.cell); cx.lineTo(X + L.cell, Y + L.cell); }
+    }
+    cx.stroke(); cx.shadowBlur = 0;
+    const center = (x, y) => [L.ox + (x + 0.5) * L.cell, L.oy + (y + 0.5) * L.cell];
+    // obstacles
+    for (const o of round.obs) {
+      if (o.used) continue;
+      const [X, Y] = center(o.x, o.y); const r = L.cell * 0.32;
+      cx.globalAlpha = 0.9; cx.font = `${Math.floor(L.cell * 0.55)}px sans-serif`; cx.textAlign = "center"; cx.textBaseline = "middle";
+      cx.fillText(o.kind === "ice" ? "🧊" : o.kind === "whirl" ? "🌀" : "🕸️", X, Y + 1); cx.globalAlpha = 1;
+    }
+    // fake exits
+    for (const f of round.fakes) {
+      if (f.used) continue;
+      const [X, Y] = center(f.x, f.y); const r = L.cell * 0.3;
+      cx.beginPath(); cx.arc(X, Y, r, 0, Math.PI * 2); cx.fillStyle = "rgba(168,85,247,0.92)"; cx.fill();
+      cx.strokeStyle = "#e9d5ff"; cx.lineWidth = 1.5; cx.stroke();
+      cx.fillStyle = "#fff"; cx.font = `900 ${Math.floor(L.cell * 0.36)}px Georgia, serif`; cx.textAlign = "center"; cx.textBaseline = "middle"; cx.fillText("?", X, Y + 1);
+    }
+    // true exit: golden π coin
+    {
+      const [X, Y] = center(round.exit.x, round.exit.y); const r = L.cell * 0.36 * (1 + 0.06 * Math.sin(now / 220));
+      cx.shadowColor = "#facc15"; cx.shadowBlur = 12;
+      cx.beginPath(); cx.arc(X, Y, r, 0, Math.PI * 2); cx.fillStyle = "#7c3aed"; cx.fill();
+      cx.strokeStyle = "#facc15"; cx.lineWidth = 2.2; cx.stroke();
+      cx.shadowBlur = 0; cx.fillStyle = "#fde047"; cx.font = `900 ${Math.floor(L.cell * 0.46)}px Georgia, serif`; cx.textAlign = "center"; cx.textBaseline = "middle"; cx.fillText("π", X, Y + 1);
+    }
+    // bots (ghost tokens along the path)
+    for (const b of round.bots) {
+      const pos = round.path[Math.min(round.path.length - 1, Math.max(0, b.progress - (b.finished ? 1 : 0)))] || { x: 0, y: 0 };
+      const [X, Y] = center(pos.x, pos.y);
+      cx.globalAlpha = b.finished ? 0.35 : 0.62;
+      cx.beginPath(); cx.arc(X, Y, L.cell * 0.26, 0, Math.PI * 2); cx.fillStyle = colorOf(room.players.findIndex(p => p.id === b.id)); cx.fill();
+      cx.globalAlpha = 1; cx.fillStyle = "#0b1020"; cx.font = `900 ${Math.floor(L.cell * 0.26)}px sans-serif`; cx.fillText((b.name || "?").slice(0, 1), X, Y + 1);
+    }
+    // human
+    {
+      const h = round.human; const [X, Y] = center(h.x, h.y);
+      const frozen = now < h.frozenUntil;
+      cx.beginPath(); cx.arc(X, Y, L.cell * 0.36, 0, Math.PI * 2);
+      cx.fillStyle = frozen ? "#93c5fd" : "#34d399"; cx.fill();
+      cx.strokeStyle = "#fff"; cx.lineWidth = 2; cx.stroke();
+      cx.fillStyle = "#052e16"; cx.font = `900 ${Math.floor(L.cell * 0.34)}px sans-serif`; cx.textAlign = "center"; cx.textBaseline = "middle"; cx.fillText(frozen ? "❄" : "나", X, Y + 1);
+    }
+    // floating emojis
+    round.emojis = round.emojis.filter(e => now - e.t < 1400);
+    for (const e of round.emojis) {
+      const k = (now - e.t) / 1400; const [X, Y] = center(e.x, e.y);
+      cx.globalAlpha = 1 - k; cx.font = `${Math.floor(L.cell * (0.6 + k * 0.3))}px sans-serif`; cx.textAlign = "center"; cx.textBaseline = "middle";
+      cx.fillText(e.e, X, Y - k * L.cell * 1.6); cx.globalAlpha = 1;
+    }
+  }
+  function endRound() {
+    round.ended = true; cancelAnimationFrame(gameRaf);
+    const t = T(); const n = room.players.length;
+    const rows = [];
+    const humanName = myName;
+    const addRow = (name, sec, traps, finished, isMe) => {
+      const rankPlaceholder = 0;
+      rows.push({ name, sec, traps, finished, isMe });
+    };
+    addRow(humanName, round.human.finished ? round.human.finishSec : round.timeoutSec, round.human.traps, round.human.finished, true);
+    for (const b of round.bots) addRow(b.name, b.finished ? b.finishSec : round.timeoutSec, b.traps, b.finished, false);
+    rows.sort((a, b) => (b.finished - a.finished) || (a.sec - b.sec));
+    rows.forEach((r, i) => {
+      r.rank = i + 1;
+      r.rankScore = r.finished ? (n - r.rank + 1) * 100 : 0;
+      r.timeScore = r.finished ? Math.max(0, Math.round((60 - r.sec) * 2)) : 0;
+      r.trapPenalty = -15 * (r.traps || 0);
+      r.score = Math.max(0, r.rankScore + r.timeScore + r.trapPenalty);
+      scoreTotals[r.name] = (scoreTotals[r.name] || 0) + r.score;
+      r.total = scoreTotals[r.name];
+    });
+    roundResults.push(rows);
+    room.rev = (room.rev || 0) + 1;
+    saveRoom();
+    renderRoundTable();
+    show("scRound");
+  }
+  function renderRoundTable() {
+    if (!roundResults.length) return;
+    const t = T(); const rows = roundResults[roundResults.length - 1];
+    const preset = PRESETS[round ? round.presetIdx : room.foodIdx];
+    $("rrTitle").textContent = `${t.roundTitle} · ${room.roundIdx + 1}/${room.rounds}`;
+    $("rrSub").textContent = fmt(t.roundSub, { n: room.roundIdx + 1, f: t.foodNames[preset ? PRESETS.indexOf(preset) : room.foodIdx], w: preset ? preset.size : 0 });
+    const medals = ["🥇", "🥈", "🥉"];
+    $("rrTable").innerHTML = `<thead><tr>${t.tableHead.map(h => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>` +
+      rows.map(r => `<tr class="${r.isMe ? "me" : ""}"><td class="name">${esc(r.name)}</td><td class="medal">${r.rank <= 3 ? medals[r.rank - 1] : r.rank}</td><td>${r.finished ? r.sec.toFixed(1) : t.dnf}</td><td>${r.rankScore}</td><td>${r.timeScore}</td><td>${r.trapPenalty}</td><td>${r.score}</td><td>${r.total}</td></tr>`).join("") + `</tbody>`;
+    $("rrFormula").textContent = t.formula;
+    const last = room.roundIdx >= room.rounds - 1;
+    $("btnNextRound").textContent = last ? (lang === "ko" ? "🏆 최종 순위 보기" : (lang === "ja" ? "🏆 最終順位を見る" : (lang === "zh-CN" ? "🏆 查看最终排名" : (lang === "es" ? "🏆 Ver ranking final" : "🏆 See final ranking")))) : t.nextRound;
+    renderChats();
+  }
+  function showFinal() {
+    const t = T(); const n = room.players.length;
+    const totals = Object.keys(scoreTotals).map(name => ({ name, total: scoreTotals[name] }));
+    totals.sort((a, b) => b.total - a.total);
+    const medals = ["🥇", "🥈", "🥉"];
+    $("frTitle").textContent = t.finalTitle;
+    $("frSub").textContent = fmt(t.finalSub, { a: room.rounds, f: t.foodNames[room.foodIdx] });
+    $("frTable").innerHTML = `<thead><tr><th>${esc(t.tableHead[0])}</th><th>${esc(t.tableHead[1])}</th><th>${esc(t.tableHead[7])}</th></tr></thead><tbody>` +
+      totals.map((r, i) => `<tr class="${r.name === myName ? "me" : ""}"><td class="name">${esc(r.name)}</td><td class="medal">${i < 3 ? medals[i] : i + 1}</td><td>${r.total}</td></tr>`).join("") + `</tbody>`;
+    $("frFormula").textContent = t.formula;
+    show("scFinal");
+    renderChats();
+  }
+  function renderFinal() { if ($("scFinal").classList.contains("on")) showFinal(); }
+
+  // ───────────── events ─────────────
+  $("btnCreate").onclick = createRoom;
+  $("btnJoin").onclick = joinRoom;
+  $("btnSolo").onclick = startSolo;
+  $("inCode").addEventListener("keydown", (e) => { if (e.key === "Enter") joinRoom(); });
+  $("btnLeave").onclick = () => { if (roomPoll) clearInterval(roomPoll); room = null; isHost = false; show("scHome"); renderPiCard(); };
+  $("btnCopyLink").onclick = async () => { try { await navigator.clipboard.writeText(inviteLink()); toast(T().toastCopy); } catch (_) { toast(inviteLink()); } };
+  $("btnCopyCode").onclick = async () => { try { await navigator.clipboard.writeText(room.code); toast(T().toastCode); } catch (_) { toast(room.code); } };
+  $("btnAddP").onclick = addPlayer;
+  $("inAddName").addEventListener("keydown", (e) => { if (e.key === "Enter") addPlayer(); });
+  $("btnAddBot").onclick = addBot;
+  $("btnStart").onclick = () => { if (!isHost) return; room.rev = (room.rev || 0) + 1; beginMatch(); };
+  $("btnNextRound").onclick = () => {
+    if (room.roundIdx >= room.rounds - 1) { showFinal(); return; }
+    room.roundIdx++; startRound();
+  };
+  $("btnAgain").onclick = () => { beginMatch(); };
+  $("btnHome").onclick = () => { room = null; isHost = false; show("scHome"); renderPiCard(); };
+  // D-pad + keyboard
+  document.querySelectorAll(".dpad button").forEach(b => {
+    const [dx, dy] = b.dataset.d.split(",").map(Number);
+    b.addEventListener("pointerdown", (e) => { e.preventDefault(); moveHuman(dx, dy); });
+  });
+  window.addEventListener("keydown", (e) => {
+    if (!round || round.ended || !$("scGame").classList.contains("on")) return;
+    if (e.key === "ArrowUp" || e.key === "w") { e.preventDefault(); moveHuman(0, -1); }
+    else if (e.key === "ArrowDown" || e.key === "s") { e.preventDefault(); moveHuman(0, 1); }
+    else if (e.key === "ArrowLeft" || e.key === "a") { e.preventDefault(); moveHuman(-1, 0); }
+    else if (e.key === "ArrowRight" || e.key === "d") { e.preventDefault(); moveHuman(1, 0); }
+  });
+  // tap adjacent cell on canvas
+  cv.addEventListener("pointerdown", (e) => {
+    if (!round || round.ended) return;
+    const r = cv.getBoundingClientRect(); const L = cellLayout();
+    const x = Math.floor((e.clientX - r.left - L.ox) / L.cell), y = Math.floor((e.clientY - r.top - L.oy) / L.cell);
+    const dx = x - round.human.x, dy = y - round.human.y;
+    if (Math.abs(dx) + Math.abs(dy) === 1) moveHuman(dx, dy);
+  });
+  // cross-tab sync (free, no backend needed): BroadcastChannel + localStorage room copy
+  try {
+    bc = new BroadcastChannel("mirotagi");
+    bc.onmessage = (ev) => {
+      if (ev.data && ev.data.type === "sync" && room && ev.data.room && ev.data.room.code === room.code) {
+        const nr = ev.data.room;
+        if (!isHost && nr.started && nr.matchId && nr.matchId !== lastSeenMatchId) { lastSeenMatchId = nr.matchId; room = nr; beginMatch(); return; }
+        if ((nr.rev || 0) >= (room.rev || 0)) { room = nr; if ($("scRoom").classList.contains("on")) renderRoom(); }
+      }
+    };
+  } catch (_) {}
+
+  // ───────────── init ─────────────
+  lang = detectLang();
+  buildLangSelect();
+  myName = store.get("mirotagi_name") || "";
+  $("inName").value = myName;
+  applyI18n();
+  try {
+    const q = new URLSearchParams(location.search).get("room");
+    if (q) $("inCode").value = q.toUpperCase();
+  } catch (_) {}
+  show("scHome");
+
+  // 🧪 test hook (?test=1) — drive and measure without changing shipped behaviour
+  // (main game embeds this page with srcdoc, so the test flag is inherited from the parent)
+  function testModeOn() {
+    try {
+      if (/[?&]test=1(?:&|$)/.test(location.search)) return true;
+      if (window.parent && window.parent !== window && /[?&]test=1(?:&|$)/.test(window.parent.location.search)) return true;
+    } catch (_) {}
+    return false;
+  }
+  if (testModeOn()) {
+    window.__mirotagi = {
+      state() {
+        return {
+          screen: SCREENS.find(s => $(s).classList.contains("on")),
+          lang, myName, isPiBrowser: isPiBrowser(),
+          room: room ? { code: room.code, host: room.host, rounds: room.rounds, foodIdx: room.foodIdx, players: room.players.map(p => ({ name: p.name, isBot: !!p.isBot, isHost: !!p.isHost })), chats: room.chats.length } : null,
+          round: round ? {
+            idx: round.idx, size: round.size, pathLen: round.pathLen, seed: round.seed,
+            exit: round.exit, human: { x: round.human.x, y: round.human.y, finished: round.human.finished, finishSec: round.human.finishSec, traps: round.human.traps },
+            fakes: round.fakes.map(f => ({ x: f.x, y: f.y, used: !!f.used })), obs: round.obs.map(o => ({ x: o.x, y: o.y, kind: o.kind, used: !!o.used })),
+            bots: round.bots.map(b => ({ name: b.name, finishSec: +b.finishSec.toFixed(2), finished: b.finished })),
+            pathDirs: round ? this.pathDirs() : [], ended: round.ended
+          } : null,
+          roundResults: roundResults.map(rows => rows.map(r => ({ name: r.name, rank: r.rank, sec: +r.sec.toFixed(2), finished: r.finished, traps: r.traps, rankScore: r.rankScore, timeScore: r.timeScore, trapPenalty: r.trapPenalty, score: r.score, total: r.total }))),
+          scoreTotals: Object.assign({}, scoreTotals),
+          counts: { rounds: document.querySelectorAll("#rounds button").length, presets: document.querySelectorAll("#presets button").length, phrases: document.querySelectorAll("#chipsRoom .chip").length, emoji: document.querySelectorAll("#emojiRow button").length },
+          version: $("verLine").textContent, disclaimer: $("disclaimer").textContent,
+          piCardHome: $("piCardHome").style.display !== "none" ? $("piCardHome").innerText : "",
+          piCardRoom: $("piCardRoom").style.display !== "none" ? $("piCardRoom").innerText : "",
+          chatVisible: (document.querySelector("#" + (CHAT_EL.round)) || {}).children ? document.querySelector("#" + (CHAT_EL.round)).children.length : 0
+        };
+      },
+      pathDirs() {
+        if (!round) return [];
+        const out = []; let x = round.human.x, y = round.human.y;
+        const target = round.exit; const dist = distMap(round.grid, round.size, target.x, target.y); let guard = 0;
+        while (!(x === target.x && y === target.y) && guard++ < round.size * round.size) {
+          let best = null;
+          for (let i = 0; i < 4; i++) {
+            if (round.grid[y][x].w[i]) continue;
+            const nx = x + DIRS[i][0], ny = y + DIRS[i][1];
+            const nd = dist[ny * round.size + nx]; if (nd < 0) continue;
+            if (!best || nd < best.d) best = { x: nx, y: ny, d: nd, dir: DIRS[i] };
+          }
+          if (!best) break;
+          out.push(best.dir); x = best.x; y = best.y;
+        }
+        return out;
+      },
+      move(dx, dy) { moveHuman(dx, dy); },
+      setMyName(n) { myName = n; store.set("mirotagi_name", n); $("inName").value = n; },
+      skipBots() { if (round) { for (const b of round.bots) { b.finished = true; b.progress = round.pathLen; b.finishSec = 0.5; } } },
+      setLastMoveFree() { if (round) round.lastMoveAt = 0; }
+    };
+  }
+})();
+</script>
+</body>
+</html>
