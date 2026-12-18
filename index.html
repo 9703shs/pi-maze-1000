@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<title>Pi Maze 1000</title>
+<title>Pi Maze · 시즌 1 (테스트)</title>
 <link rel="icon" type="image/png" href="logo.png" />
 <script src="help-i18n.js"></script>
 <script>
@@ -623,17 +623,10 @@
     100% { transform: scale(1) rotate(0deg); opacity: 1; }
   }
 
-  /* 🧪 지인 테스트 빌드: 세 가지 개발자용 장치는 함께 사라진다. 지우지 않고 숨기기만 하므로
-     FRIEND_TEST_MODE를 false로 되돌리면 그대로 복구된다(정식 해커톤 빌드용). */
-  html.friend-test #piLoginBtn,
-  html.friend-test #testerQuickBtn,
-  html.friend-test #devChk { display: none !important; }
-  /* 🧪 테스트 빌드에만 붙는 두 가지: 시작 화면의 자유 이동 안내, 단계 이동 카드의 빠른 점프 줄.
-     설명서의 언어 선택 줄(#helpLangRow)도 테스트 빌드에서 함께 보여, 지인이 ❓ 설명서에서
-     53개 언어 설명서를 자유롭게 골라 볼 수 있다(게임 화면의 UI 언어는 계속 한국어). */
+  /* 🧪 시즌 1 테스트 빌드: 1~500단계 자유 이동과 테스트·개발자 도구를 그대로 열어 둔다. */
   html.friend-test #testNotice { display: block !important; }
   html.friend-test #quickRow { display: grid; }
-  html.friend-test #helpLangRow { display: flex !important; }
+  html.friend-test #helpLangRow { display: none !important; }
   html.friend-test .stage-btn {
     box-shadow: inset 0 0 8px rgba(56, 189, 248, 0.18), 0 0 0 1px rgba(56, 189, 248, 0.34),
                 0 0 12px rgba(56, 189, 248, 0.28);
@@ -666,6 +659,64 @@
     background-image: linear-gradient(160deg, rgba(250, 204, 21, 0.34), rgba(250, 204, 21, 0.08));
     box-shadow: 0 0 12px rgba(250, 204, 21, 0.4), inset 0 0 10px rgba(250, 204, 21, 0.24);
   }
+
+  /* ── 시즌 1: 티어 뱃지 · 효과 바 · 상점/보관함 · 연승/부활 · 챕터 ─────────────── */
+  .rank-badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 2px 5px 3px; border-radius: 7px;
+    font-family: "JetBrains Mono", monospace; font-size: 9.5px; font-weight: 900;
+    line-height: 1.1; white-space: nowrap; flex-shrink: 0;
+    border: 1px solid var(--rank-c, #38bdf8); color: #fff;
+    background: linear-gradient(160deg, var(--rank-bg, rgba(56,189,248,0.35)), rgba(15,23,42,0.72));
+    box-shadow: 0 0 8px var(--rank-glow, rgba(56,189,248,0.3));
+    text-shadow: 0 1px 2px rgba(0,0,0,0.6);
+  }
+  #effectBar {
+    display: none; flex-shrink: 0; padding: 3px 8px; gap: 4px; flex-wrap: wrap;
+    background: rgba(8, 12, 24, 0.92); border-bottom: 1px solid rgba(250, 204, 21, 0.22);
+    font-size: 10px; font-weight: 800; color: #fde68a;
+  }
+  #effectBar .ef-pill {
+    display: inline-flex; align-items: center; gap: 2px; padding: 1px 6px 2px;
+    border-radius: 999px; border: 1px solid rgba(250, 204, 21, 0.45);
+    background: rgba(250, 204, 21, 0.12); white-space: nowrap;
+  }
+  #effectBar .ef-pill.freeze { border-color: rgba(56,189,248,0.55); background: rgba(56,189,248,0.14); color: #bae6fd; }
+  #effectBar .ef-pill.shield { border-color: rgba(52,211,153,0.55); background: rgba(52,211,153,0.14); color: #a7f3d0; }
+  #effectBar .ef-pill.lantern { border-color: rgba(251,191,36,0.6); background: rgba(251,191,36,0.14); color: #fde68a; }
+  #effectBar .ef-pill.wallLock { border-color: rgba(192,132,252,0.6); background: rgba(192,132,252,0.14); color: #e9d5ff; }
+  #streakBadge {
+    display: none; flex-shrink: 0; padding: 1px 6px; border-radius: 999px;
+    border: 1px solid rgba(251,146,60,0.6); background: rgba(251,146,60,0.18);
+    color: #fdba74; font-size: 10px; font-weight: 800; white-space: nowrap;
+  }
+  .shop-card { text-align: left; max-height: 84vh; overflow-y: auto; max-width: 360px; }
+  .shop-rate { font-size: 10.5px; font-weight: 700; color: #fde68a; line-height: 1.45; margin: 0 0 8px;
+    padding: 5px 8px; border-radius: 9px; background: rgba(250,204,21,0.1); border: 1px solid rgba(250,204,21,0.28); word-break: keep-all; }
+  .shop-sec-title { font-size: 11px; font-weight: 900; color: #94a3b8; letter-spacing: 0.2px; margin: 6px 0 4px; }
+  .shop-grid { display: grid; grid-template-columns: 1fr; gap: 6px; }
+  .shop-item { display: flex; gap: 8px; align-items: center; padding: 7px 8px; border-radius: 10px;
+    background: rgba(15,23,42,0.8); border: 1px solid rgba(148,163,184,0.22); }
+  .shop-item .si-icon { font-size: 20px; width: 26px; text-align: center; flex-shrink: 0; }
+  .shop-item .si-body { flex: 1; min-width: 0; }
+  .shop-item .si-name { font-size: 12.5px; font-weight: 800; color: #f8fafc; line-height: 1.3; }
+  .shop-item .si-desc { font-size: 10.5px; color: #94a3b8; line-height: 1.38; word-break: keep-all; margin-top: 1px; }
+  .shop-item .si-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px; margin-top: 2px;
+    font-family: "JetBrains Mono", monospace; line-height: 1.3; }
+  .si-old { color: #64748b; text-decoration: line-through; font-size: 9.5px; }
+  .si-sale { color: #fde047; font-size: 12px; font-weight: 900; }
+  .si-sale small { color: #cbd5e1; font-size: 9.5px; font-weight: 700; }
+  .si-tag { font-size: 8.5px; font-weight: 800; color: #fb7185; border: 1px solid rgba(251,113,133,0.55);
+    border-radius: 999px; padding: 0 4px; white-space: nowrap; }
+  .si-btn { min-width: 62px; padding: 7px 5px; border-radius: 9px; border: 1px solid rgba(250,204,21,0.55);
+    background: rgba(250,204,21,0.16); color: #fde047; font-size: 11px; font-weight: 800; cursor: pointer; flex-shrink: 0; }
+  .si-btn.use { border-color: rgba(52,211,153,0.6); background: rgba(16,185,129,0.18); color: #6ee7b7; }
+  .si-btn:disabled { opacity: 0.42; filter: grayscale(0.6); cursor: not-allowed; }
+  .si-btn:active:not(:disabled) { transform: scale(0.95); }
+  .shop-note { font-size: 10px; color: #94a3b8; line-height: 1.45; word-break: keep-all; margin: 8px 0 10px; }
+  .rw-split-f { border-left-color: rgba(52, 211, 153, 0.85); }
+  #resStreakBox { margin: 0 0 10px; padding: 8px 9px; border-radius: 11px; background: rgba(251,146,60,0.14);
+    border: 1px solid rgba(251,146,60,0.5); text-align: center; }
 </style>
 </head>
 <body>
@@ -673,10 +724,12 @@
   <header class="hud">
     <div class="hud-row1">
       <div class="hud-left">
-        <img src="logo.png" alt="Pi Maze 1000" style="width:32px;height:32px;border-radius:8px;object-fit:cover;flex-shrink:0;border:1px solid rgba(56,189,248,0.45);" />
-        <button class="stage-btn" id="stageBtn" title="단계 이동"><span class="stage-cur" id="stageCur">1</span><span class="stage-tot">/1000</span><span class="stage-caret">▾</span></button>
+        <img src="logo.png" alt="Pi Maze · 시즌 1" style="width:32px;height:32px;border-radius:8px;object-fit:cover;flex-shrink:0;border:1px solid rgba(56,189,248,0.45);" />
+        <button class="stage-btn" id="stageBtn" title="단계 이동"><span class="stage-cur" id="stageCur">1</span><span class="stage-tot">/500</span><span class="stage-caret">▾</span></button>
+        <span class="rank-badge" id="rankBadge" title="10티어 × I·II">T1·I</span>
       </div>
       <div class="hud-btns">
+        <button class="icon-btn" id="shopBtn" title="상점 · 보관함" style="border-color:rgba(250,204,21,0.5);background:rgba(250,204,21,0.12);">🛒</button>
         <button class="icon-btn" id="rewardBtn" title="이달의 상금 풀·랭킹" style="border-color:rgba(250,204,21,0.55);background:rgba(250,204,21,0.16);box-shadow:0 0 10px rgba(250,204,21,0.22);">🏆</button>
         <button class="icon-btn" id="checkinBtn" title="출석체크" style="position:relative;padding:4px 7px;">
           <span style="display:inline-flex;flex-direction:column;align-items:center;width:23px;border-radius:4px;overflow:hidden;border:1px solid #475569;background:#f8fafc;line-height:1;">
@@ -702,8 +755,10 @@
   <div class="infobar" style="gap:6px;">
     <span id="stageDesc" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">입문 · 9×9 미로</span>
     <span id="chaserStatus" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">추적자 없음</span>
+    <span id="streakBadge" title="세션 연승">🔥 0연승</span>
     <button class="hint-btn" id="piLoginBtn" style="flex-shrink:0;padding:2px 8px;font-size:10.5px;border-radius:999px;border-color:rgba(168,85,247,0.6);background:rgba(124,58,237,0.22);color:#e9d5ff;">🥧 Pi 로그인</button>
   </div>
+  <div id="effectBar" aria-live="polite"></div>
 
   <!-- Toast banner -->
   <div id="toast" style="position:fixed;top:100px;left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;text-align:center;line-height:1.35;background:rgba(250,204,21,0.95);color:#0f172a;padding:6px 14px;border-radius:999px;font-size:12px;font-weight:800;z-index:25;display:none;box-shadow:0 4px 16px rgba(0,0,0,0.4);pointer-events:none;"></div>
@@ -716,8 +771,10 @@
       <div style="background:rgba(17,24,39,0.88);border:1px solid rgba(56,189,248,0.4);border-radius:16px;padding:14px 22px;text-align:center;box-shadow:0 10px 28px rgba(0,0,0,0.6);max-width:270px;">
         <div id="startStageTitle" style="font-family:'JetBrains Mono',monospace;font-size:19px;font-weight:900;color:#fff;margin-bottom:4px;">STAGE 1</div>
         <div id="startStageSub" style="font-size:12px;color:#cbd5e1;">🐰 토끼 · 9×9 · ⏱️ 20s</div>
+        <div id="startRankLine" style="font-size:11px;color:#fde68a;font-weight:800;margin-top:3px;">Ch.1 고대 우주 돌벽돌 신전 · T1·I</div>
+        <div id="startBonusLine" style="display:none;font-size:11px;color:#fca5a5;font-weight:900;margin-top:2px;"></div>
         <div id="startTapHint" style="font-size:11px;color:#38bdf8;margin-top:6px;font-weight:700;">아래 ▶ START 버튼을 눌러 시작하세요</div>
-        <div id="testNotice">🧪 테스트 버전: 상단 <b>단계 배지</b>를 눌러 <b>1~1,000단계</b>를 자유롭게 선택할 수 있어요!<span class="tn-sub">❓ 사용 설명서에서 🌐 언어를 골라 53개 언어 설명서를 볼 수 있어요.</span></div>
+        <div id="testNotice">🧪 <b>시즌 1 테스트 빌드</b>: 상단 <b>단계 배지</b>를 눌러 <b>1~500단계</b>를 자유롭게 선택할 수 있어요!<span class="tn-sub">❓ 사용 설명서는 한국어로 제공됩니다 · 🔓 개발자 도구를 바로 쓸 수 있어요</span></div>
       </div>
     </div>
   </main>
@@ -735,16 +792,17 @@
         <button class="d-btn dir-down" data-dir="0,1">▼</button>
         <div></div>
       </div>
-      <button class="bomb-btn" id="bombBtn">💣 +2 (1π)</button>
+      <button class="bomb-btn" id="bombBtn">💣 +2</button>
     </div>
     <div class="mid-col">
       <button class="pause-center-btn" id="pauseBtn">▶ START</button>
       <button class="hint-btn" id="testerQuickBtn" style="padding:4px 8px;font-size:10.5px;border-radius:8px;border-color:rgba(148,163,184,0.45);background:rgba(148,163,184,0.14);color:#cbd5e1;">🔓 개발자 OFF</button>
+      <button class="hint-btn" id="bagBtn" style="padding:4px 8px;font-size:10.5px;border-radius:8px;border-color:rgba(250,204,21,0.5);background:rgba(250,204,21,0.14);color:#fde047;">🎒 아이템</button>
     </div>
     <div class="action-col">
       <button class="fire-btn" id="fireBtn" disabled>🔫 저격 (0)</button>
-      <button class="hint-btn" id="buyAmmoBtn" style="background:rgba(250,204,21,0.14);border-color:rgba(250,204,21,0.45);color:#fde047;">🔫 +10발 충전 (데모 0.1π)</button>
-      <button class="hint-btn" id="hintBtn">💡 힌트 10개 (0.1π)</button>
+      <button class="hint-btn" id="buyAmmoBtn" style="background:rgba(250,204,21,0.14);border-color:rgba(250,204,21,0.45);color:#fde047;">🔫 +10발</button>
+      <button class="hint-btn" id="hintBtn">💡 힌트 10개</button>
       <button class="hint-btn" id="fullPathBtn" style="display:none;background:rgba(16,185,129,0.18);border-color:rgba(16,185,129,0.55);color:#34d399;">🧭 전체 경로 OFF</button>
     </div>
   </footer>
@@ -761,11 +819,17 @@
     <div id="cosmicCert">
       <div class="cert-crown">👑</div>
       <div class="cert-title" id="certTitle">COSMIC MASTER</div>
-      <div class="cert-sub" id="certSub">1,000단계 완주 인증</div>
+      <div class="cert-sub" id="certSub">500단계 완주 인증</div>
     </div>
     <div id="resStars" style="font-size:26px;letter-spacing:4px;margin-bottom:4px;"></div>
     <h2 id="resTitle">🎉 STAGE CLEAR!</h2>
     <p id="resDesc">-</p>
+    <div id="resExtra" style="display:none;margin:-6px 0 10px;font-size:12px;line-height:1.5;color:#fde68a;font-weight:800;text-align:center;word-break:keep-all;overflow-wrap:anywhere;"></div>
+    <div id="resStreakBox" style="display:none;">
+      <div id="resStreakText" style="font-size:12px;color:#fdba74;font-weight:800;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere;"></div>
+      <button class="icon-btn" id="resAdDoubleBtn" style="margin-top:6px;padding:6px 10px;font-size:11.5px;border-color:rgba(250,204,21,0.6);background:rgba(250,204,21,0.16);color:#fde047;">📺 광고 보고 2배 (테스트 시뮬레이션)</button>
+    </div>
+    <button class="btn-primary" id="resReviveBtn" style="display:none;width:100%;margin:0 0 10px;background:linear-gradient(150deg,#fb923c,#f43f5e);box-shadow:0 4px 14px rgba(244,63,94,0.35);">⚡ 긴급 부활</button>
     <p id="resFailNote" style="display:none;margin:-6px 0 14px;font-size:11.5px;line-height:1.5;color:#fca5a5;font-weight:700;text-align:center;word-break:keep-all;overflow-wrap:anywhere;max-width:100%;"></p>
     <div class="btn-row">
       <button class="icon-btn" id="resRetryBtn">다시 하기</button>
@@ -778,7 +842,7 @@
 <div class="overlay" id="helpModal">
   <div class="card" style="text-align:left;max-height:82vh;overflow-y:auto;">
     <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:6px;">
-      <img src="logo.png" alt="Pi Maze 1000" style="width:34px;height:34px;border-radius:9px;object-fit:cover;" />
+      <img src="logo.png" alt="Pi Maze · 시즌 1" style="width:34px;height:34px;border-radius:9px;object-fit:cover;" />
       <h2 id="helpTitle" style="text-align:center;margin:0;">Pi Maze 1000 사용 설명서</h2>
     </div>
     <div id="helpLangRow" style="display:flex;align-items:center;justify-content:center;gap:6px;margin:4px 0 8px;">
@@ -840,6 +904,15 @@
       <div><strong id="helpS3t" style="color:#a855f7;">5. 자유 확대·축소 &amp; 전체 길 힌트</strong><br/><span id="helpS3b">두 손가락 <b>핀치 줌</b>과 상단 <b>🔍/🗺️</b> 버튼으로 화면 크기를 자유롭게 조절하세요. <b>[💡 힌트]</b>를 누르면 안개가 걷히면서 <b>π 출구까지 전체 경로</b>가 진화 단계에 따라 <b>1~3초</b>간 환하게 표시됩니다.<br/>• 힌트는 <b>10개 팩(0.1π)</b> 단위로 충전되고, 누를 때마다 1개씩 차감됩니다.<br/>• 남은 힌트가 0개일 때 누르면 <b>0.1π로 10개를 충전(데모)</b>한 뒤 바로 1개를 사용합니다.</span></div>
       <div><strong id="helpS4t" style="color:#34d399;">6. 진화(5단계) · ⭐ 3개 별점 총알 보상 · 단계 잠금</strong><br/><span id="helpS4b">토끼→고양이→여우→판다→드래곤, <b>5단계로 진화</b>하며 남은 시간에 따라 <b>최대 3개(⭐×3)</b> 별점을 받습니다.<br/>• ⭐⭐⭐: 35% 이상 남김 · ⭐⭐: 20% 이상 · ⭐: 5% 이상 (5% 미만은 0개)<br/>• <b>별 10개를 모을 때마다 보너스 총알(+1발)</b>이 지급됩니다.<br/>• <b>한 번 클리어해 다음 단계로 넘어가면 이전 단계로 되돌아갈 수 없습니다.</b><br/>• 별은 단계별 최고 기록만 반영되어, 같은 단계를 다시 클리어해도 추가 별은 지급되지 않습니다.</span></div>
       <div><strong style="color:#f472b6;display:inline-flex;align-items:center;gap:5px;vertical-align:middle;"><span id="helpS5num">7.</span> <span style="display:inline-flex;flex-direction:column;align-items:center;width:20px;border-radius:3px;overflow:hidden;border:1px solid #475569;background:#f8fafc;line-height:1;vertical-align:middle;"><span style="width:100%;background:#ef4444;color:#fff;font-size:5px;font-weight:800;padding:1px 0;text-align:center;letter-spacing:0;white-space:nowrap;">-SEP</span><span style="color:#0f172a;font-size:8.5px;font-weight:900;padding:0.5px 0;">26</span></span> <span id="helpS5t">월간 달력 출석 체크</span></strong><br/><span id="helpS5b">상단 달력 아이콘을 누르면 실제 월간 달력 출석판이 열립니다. 매일 출석 체크 시 <b>🕒 총알 +2발</b>과 <b>💣 폭탄 +1개</b>가 지급됩니다.<br/>• 지급분은 <b>받은 시각부터 24시간 동안만</b> 쓸 수 있고, 24시간이 지나면 <b>소멸</b>합니다(새로 출석하면 이전 남은 분량은 갱신됩니다 · 구매·보상 총알은 그대로 유지).<br/>• 쓸 때는 <b>출석분부터 먼저 차감</b>되고, 남은 당일분은 <b>단계에 실패해도 사라지지 않습니다.</b></span></div>
+      <div id="helpRetBlock">
+        <strong id="helpRetT" style="color:#fb923c;">8. 🎁 보너스 판 · 🔥 세션 연승 보너스 · ⚡ 긴급 부활</strong><br/><span id="helpRetB"></span>
+      </div>
+      <div id="helpChapterBlock">
+        <strong id="helpChapterT" style="color:#fbbf24;">9. 🗺️ 5개 챕터 비주얼 &amp; 안개 시야</strong><br/><span id="helpChapterB"></span>
+      </div>
+      <div id="helpShopBlock">
+        <strong id="helpShopT" style="color:#fde047;">10. 🛒 상점 · 🎒 아이템 효과 &amp; 파이 시세</strong><br/><span id="helpShopB"></span>
+      </div>
       <div id="helpFailBlock">
         <strong id="helpFailT" style="color:#fca5a5;">8. 실패했을 때 — 아이템 보존 규칙</strong><br/><span id="helpFailB"><b>시간 초과 · 추적자에게 잡힘 · 다시 시작 · 단계 이동</b>으로 단계를 마치면 <b>바닥에서 주운 총알과 그 단계에서 얻은 점수는 되돌아갑니다.</b><br/>• <b>이미 사용한 아이템(저격 · 폭탄 · 힌트)은 복구되지 않습니다.</b><br/>• <b>사용하지 않은 구매분(총알 · 폭탄 · 힌트)과 출석 보너스 총알은 그대로 유지</b>됩니다.<br/>• 단계를 <b>클리어</b>하면 그 단계에서 주운 총알과 점수가 확정되어 다음 단계로 이어집니다.</span>
       </div>
@@ -902,17 +975,31 @@
   </div>
 </div>
 
+<!-- 🛒 상점 & 🎒 보관함 (시즌 1) -->
+<div class="overlay" id="shopModal" style="z-index:38;">
+  <div class="card shop-card">
+    <h2 id="shopTitle" style="text-align:center;font-size:18px;">🛒 상점 &amp; 🎒 보관함</h2>
+    <div class="shop-rate" id="shopRate">📈 OKX PI-USDT 시세 불러오는 중…</div>
+    <div class="shop-sec-title" id="bagTitle">🎒 내 아이템 (보관함)</div>
+    <div id="bagList" class="shop-grid"></div>
+    <div class="shop-sec-title" id="shopListTitle" style="margin-top:10px;">🛒 상점 (9종 · 오픈 50% 반값)</div>
+    <div id="shopList" class="shop-grid"></div>
+    <div class="shop-note" id="shopNote"></div>
+    <div class="btn-row"><button class="icon-btn" id="shopCloseBtn">닫기</button></div>
+  </div>
+</div>
+
 <!-- Stage Jump Modal -->
 <div class="overlay" id="jumpModal">
   <div class="card">
     <h2><span id="jumpTitleText">단계 이동</span> (<span id="jumpMaxLabel">1 ~ 1</span>)</h2>
     <p id="jumpDesc">클리어해서 해금한 단계까지만 이동할 수 있어요.</p>
-    <input type="number" class="stage-input" id="jumpInput" min="1" max="1000" value="1" />
+    <input type="number" class="stage-input" id="jumpInput" min="1" max="500" value="1" />
     <div id="quickRow"></div>
     <div class="preset-row" id="presetRow"></div>
     <label id="devChk" style="display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px;color:#94a3b8;margin:4px 0 12px;cursor:pointer;">
       <input type="checkbox" id="testerUnlockChk" />
-      <span id="devChkLabel">🔓 개발자 모드 (1~1000 전체 열기)</span>
+      <span id="devChkLabel">🔓 개발자 모드 (1~500 전체 열기)</span>
     </label>
     <div class="btn-row">
       <button class="icon-btn" id="jumpCancelBtn">취소</button>
@@ -925,23 +1012,27 @@
 <div class="overlay" id="rewardModal" style="z-index:40;">
   <div class="card">
     <div class="rw-head">
-      <h2 id="rwTitle">🏆 이달의 상금 풀 &amp; 랭킹</h2>
+      <h2 id="rwTitle">🏆 커뮤니티 시즌 이벤트 보상 &amp; 랭킹</h2>
       <span class="rw-demo" id="rwDemoTag">시연용 데모</span>
     </div>
     <div class="rw-pool">
-      <div class="rw-pool-label" id="rwPoolLabel">이달의 총 상금 풀 (35%)</div>
+      <div class="rw-pool-label" id="rwPoolLabel">커뮤니티 시즌 이벤트 보상 풀 (35%)</div>
       <div class="rw-pool-amt"><span id="rwPoolAmt">350.00</span> <span class="rw-pi">π</span></div>
-      <div class="rw-pool-note" id="rwPoolNote">아이템 결제 수익의 35% 실시간 적립 (월간 20% · 주간 15%)</div>
+      <div class="rw-pool-note" id="rwPoolNote">운영·광고 예산 기반 커뮤니티 시즌 이벤트 보상 · 주간 15% + 월간 15% + 500단계 완주 5%</div>
     </div>
     <div class="rw-sec">
-      <div class="rw-sec-title" id="rwDistTitle">상금 배분 (총 풀 35% 기준)</div>
+      <div class="rw-sec-title" id="rwDistTitle">보상 배분 (총 풀 35% 기준)</div>
       <div class="rw-split rw-split-m">
-        <div class="rw-dist-row"><span class="rw-dist-k" id="rwD1">월간 상금 (20% · 매월 1일)</span><span class="rw-dist-v" id="rwV1">200.00 π</span></div>
-        <div class="rw-dist-sub" id="rwV1sub">1,000단계 TOP 3 40% · 월간 TOP 10 40% · 완주 추첨 20%</div>
+        <div class="rw-dist-row"><span class="rw-dist-k" id="rwD1">주간 보상 (15% · 매주 일요일)</span><span class="rw-dist-v" id="rwV1">150.00 π</span></div>
+        <div class="rw-dist-sub" id="rwV1sub">1~5등 80% (30·20·15·10·5%) · 5명 추첨 20% (추첨 1인당 &lt; 5등)</div>
       </div>
       <div class="rw-split rw-split-w">
-        <div class="rw-dist-row"><span class="rw-dist-k" id="rwD2">주간 상금 (15% · 전달 이월, 매주 일)</span><span class="rw-dist-v" id="rwV2">150.00 π</span></div>
-        <div class="rw-dist-sub" id="rwV2sub">주당 37.50 π</div>
+        <div class="rw-dist-row"><span class="rw-dist-k" id="rwD2">월간 보상 (15% · 매월 1일)</span><span class="rw-dist-v" id="rwV2">150.00 π</span></div>
+        <div class="rw-dist-sub" id="rwV2sub">1~5등 80% (30·20·15·10·5%) · 5명 추첨 20% (추첨 1인당 &lt; 5등)</div>
+      </div>
+      <div class="rw-split rw-split-f">
+        <div class="rw-dist-row"><span class="rw-dist-k" id="rwD3">500단계 완주 풀 (5%)</span><span class="rw-dist-v" id="rwV3">50.00 π</span></div>
+        <div class="rw-dist-sub" id="rwV3sub">500단계 완주자 전원 분배</div>
       </div>
     </div>
     <div class="rw-sec">
@@ -954,11 +1045,11 @@
     </div>
     <div class="rw-next">
       <span id="rwNextK">다음 정산일</span>
-      <b id="rwNextV">매월 1일 00:00 (월간 20% 지급 · 주간 15% 이월)</b>
+      <b id="rwNextV">매월 1일 00:00 (월간 15% 지급 · 주간 15% · 완주 풀 5%)</b>
       <span class="rw-count" id="rwCount">D-14 23:59:12</span>
     </div>
     <div class="rw-lb-head">
-      <span class="rw-lb-title" id="rwLbTitle">월간 랭킹 TOP 10</span>
+      <span class="rw-lb-title" id="rwLbTitle">시즌 랭킹 TOP 10</span>
       <span class="rw-myrank" id="rwMyRank">내 순위 #10</span>
     </div>
     <div class="rw-table-wrap">
@@ -997,13 +1088,15 @@
 
 <script>
 (() => {
-  const SAVE_KEY = "pi_maze_1000_living_save_v1";
+  const SAVE_KEY = "piMazeS1Test_save_v1";
+  // 🆕 시즌 1: 전체 단계 수 (1~500)
+  const MAX_STAGE = 500;
   // ── 💾 저장 방식 (같은 핸드폰에서 계속 이어서 하기) ────────────────────────────
   //  · localStorage가 1순위 저장소다. Pickle 앱은 이 값을 그대로 보관·동기화한다.
   //  · 그 뒤에 IndexedDB 사본을 하나 더 둔다. 외부 브라우저(보기 전용 링크)에서 폰을
   //    껐다 켜 localStorage가 비어서 시작해도, 이 사본에서 점수·단계·아이템을 되살린다.
   //  · indexedDB가 없거나 거부되면 조용히 넘어간다. 게임은 localStorage만으로 그대로 돈다.
-  const IDB_NAME = "piMaze1000Living_state";
+  const IDB_NAME = "piMazeS1Test_state";
   const IDB_STORE = "kv";
   let idbPromise = null;
   let mirrorArmed = false;   // 부팅 때 사본을 읽기 전에는 사본을 덮어쓰지 않는다
@@ -1089,6 +1182,19 @@
   let dailyExpiresAt = 0;
   let stageStars = {};
   let hintCount = 0;
+  // 🎒 시즌 1: 효과 아이템 보관함(5종)과 진행 중 효과 남은 시간(활성 플레이 ms 기준)
+  let itemInv = { timeAdd: 0, freeze: 0, shield: 0, lantern: 0, wallLock: 0 };
+  let effects = { freeze: 0, shield: 0, lantern: 0, wallLock: 0 };
+  let effectTickAt = 0;
+  // ⚡ 긴급 부활 · 진행률 · 세션 연승(저장하지 않음 → 페이지를 새로 열면 초기화)
+  let reviveUsedThisStage = false;
+  let lastFailProgress = 0;
+  let lastFailKind = "";
+  let stageStartPathLen = 1;
+  let sessionStreak = 0;
+  let streakNextStage = 0;
+  let streakAdPending = false;
+  let lastStreakBonus = null;
   // 💫 Floor pickups taken during the current stage. They are reverted when the stage
   // is failed or restarted and only committed to the save when the stage is cleared.
   let stagePickedAmmo = 0;
@@ -1102,7 +1208,8 @@
   let bombMilestones = [];    // milestone stages (100/300/600/900) already rewarded
   let bombArmed = false;
   let bombUsedThisStage = false;
-  let testerMode = !FRIEND_TEST_MODE && storeGet("piMaze1000Living_tester") === "1";
+  // 🧪 시즌 1 테스트 빌드: 개발자 모드는 저장값이 없으면 기본 ON(바로 사용), OFF로 바꾼 값은 기억한다.
+  let testerMode = storeGet("piMazeS1Test_tester") === null ? true : storeGet("piMazeS1Test_tester") === "1";
   // 🤖 Anti-macro guard state. Everything here belongs to one stage attempt and is
   // reset in generateMaze(): a quiet monitor of the raw manual input pattern, the human
   // check it can raise, and whether this attempt's record has been voided.
@@ -1121,7 +1228,7 @@
     // 정식 빌드(FRIEND_TEST_MODE = false)는 예전처럼 기기 언어를 따라간다.
     if (FRIEND_TEST_MODE) return "ko";
     const dict = window.HELP_I18N || {};
-    const saved = storeGet("piMaze1000Living_helpLang");
+    const saved = storeGet("piMazeS1Test_helpLang");
     if (saved && dict[saved]) return saved;
     const nav = (navigator.language || "ko").trim();
     if (dict[nav]) return nav;
@@ -1163,9 +1270,9 @@
   // updated all at once at the end; any language missing below falls back to English.
   const BOMB_MILESTONES = [100, 300, 600, 900];
   const BOMB_I18N = {
-    ko: { ready: "💣 폭탄 ×{n}", armed: "💣 방향 선택 ({n})", done: "💣 1회 완료", buy: "💣 +2 (1π)",
+    ko: { ready: "💣 폭탄 ×{n}", armed: "💣 방향 선택 ({n})", done: "💣 1회 완료", buy: "💣 +2",
           armOn: "뚫을 방향(상하좌우)을 누르세요", armOff: "폭탄 해제했어요", boom: "💥 벽을 뚫었어요!",
-          border: "외곽 벽은 부술 수 없어요", open: "이미 열린 길이에요", bought: "💣 폭탄 2개 충전 (데모 1π)",
+          border: "외곽 벽은 부술 수 없어요", open: "이미 열린 길이에요", bought: "💣 폭탄 2개 충전 (데모)",
           milestone: "💣 보너스 폭탄 +1!" },
     en: { ready: "💣 Bomb ×{n}", armed: "💣 Pick direction ({n})", done: "💣 Used this stage", buy: "💣 +2 (1π)",
           armOn: "Tap a direction (up/down/left/right)", armOff: "Bomb disarmed", boom: "💥 Wall blasted open!",
@@ -1435,13 +1542,21 @@
   let bootHadLocalSave = false;
   function applySave(s) {
     if (!s || typeof s !== "object") return false;
-    stage = Math.max(1, Math.min(1000, s.stage || 1));
+    stage = Math.max(1, Math.min(MAX_STAGE, s.stage || 1));
     score = Math.max(0, Number(s.score) || 0);
-    bestStage = Math.max(1, Math.min(1000, Number(s.bestStage) || 1));
+    bestStage = Math.max(1, Math.min(MAX_STAGE, Number(s.bestStage) || 1));
     totalStars = Math.max(0, Number(s.totalStars) || 0);
     ammo = Math.max(0, Number(s.ammo) || 0) + Math.max(0, Number(s.bonusAmmo) || 0);
     stageStars = (s.stageStars && typeof s.stageStars === "object") ? s.stageStars : {};
     hintCount = Math.max(0, Math.floor(Number(s.hintCount) || 0));
+    const si = (s.inv && typeof s.inv === "object") ? s.inv : {};
+    itemInv = {
+      timeAdd: Math.max(0, Math.floor(Number(si.timeAdd) || 0)),
+      freeze: Math.max(0, Math.floor(Number(si.freeze) || 0)),
+      shield: Math.max(0, Math.floor(Number(si.shield) || 0)),
+      lantern: Math.max(0, Math.floor(Number(si.lantern) || 0)),
+      wallLock: Math.max(0, Math.floor(Number(si.wallLock) || 0))
+    };
     // 💣 Wall Bomb: a save without the field (older save) gets 1 starter bomb once.
     bombs = s.bombs === undefined ? 1 : Math.max(0, Math.floor(Number(s.bombs) || 0));
     // 🕒 Daily check-in part of the bag (older saves have none).
@@ -1513,6 +1628,7 @@
       const payload = {
         stage, score, bestStage, totalStars, ammo, stageStars, hintCount, bombs,
         bombMilestones, dailyAmmo, dailyBombs, dailyDate, dailyExpiresAt,
+        inv: itemInv,
         taken: { stage: stageTakenStage, cells: stageTaken }
       };
       storeSet(SAVE_KEY, JSON.stringify(payload));
@@ -1583,24 +1699,43 @@
     };
   }
 
-  // Maze size & time limit brackets (1..1000): approved 15-bracket table
+  // ── 🆕 시즌 1 (1~500) 구간 표 · 5개 챕터 · 10티어 × I·II ───────────────────
+  // 1~500단계를 15개 구간으로 압축했다. 100단계마다 챕터(신전 → 정거장 → 크리스탈 → 마그마 → 황금)가
+  // 바뀌고, 챕터마다 3개 구간(최대 31×31)이 들어간다.
   const SIZE_BRACKETS = [
-    { from: 1,   to: 50,   size: 9,  timeLimitSec: 20  },
-    { from: 51,  to: 120,  size: 11, timeLimitSec: 30  },
-    { from: 121, to: 200,  size: 13, timeLimitSec: 30  },
-    { from: 201, to: 270,  size: 15, timeLimitSec: 45  },
-    { from: 271, to: 340,  size: 17, timeLimitSec: 60  },
-    { from: 341, to: 400,  size: 19, timeLimitSec: 75  },
-    { from: 401, to: 450,  size: 21, timeLimitSec: 85  },
-    { from: 451, to: 500,  size: 23, timeLimitSec: 95  },
-    { from: 501, to: 570,  size: 25, timeLimitSec: 105 },
-    { from: 571, to: 640,  size: 26, timeLimitSec: 112 },
-    { from: 641, to: 710,  size: 27, timeLimitSec: 118 },
-    { from: 711, to: 780,  size: 28, timeLimitSec: 124 },
-    { from: 781, to: 850,  size: 29, timeLimitSec: 130 },
-    { from: 851, to: 920,  size: 30, timeLimitSec: 136 },
-    { from: 921, to: 1000, size: 31, timeLimitSec: 142 }
+    { from: 1,   to: 35,  size: 9,  timeLimitSec: 20  },
+    { from: 36,  to: 70,  size: 11, timeLimitSec: 28  },
+    { from: 71,  to: 100, size: 13, timeLimitSec: 34  },
+    { from: 101, to: 135, size: 15, timeLimitSec: 45  },
+    { from: 136, to: 170, size: 17, timeLimitSec: 58  },
+    { from: 171, to: 200, size: 19, timeLimitSec: 70  },
+    { from: 201, to: 235, size: 21, timeLimitSec: 82  },
+    { from: 236, to: 270, size: 23, timeLimitSec: 94  },
+    { from: 271, to: 300, size: 25, timeLimitSec: 106 },
+    { from: 301, to: 335, size: 26, timeLimitSec: 114 },
+    { from: 336, to: 370, size: 27, timeLimitSec: 120 },
+    { from: 371, to: 400, size: 28, timeLimitSec: 126 },
+    { from: 401, to: 435, size: 29, timeLimitSec: 130 },
+    { from: 436, to: 470, size: 30, timeLimitSec: 135 },
+    { from: 471, to: 500, size: 31, timeLimitSec: 140 }
   ];
+  // 🗺️ 100단계마다 변신하는 5개 챕터 (벽·바닥 스타일 + 티어 뱃지 색 통일)
+  const CHAPTERS = [
+    { idx: 0, id: "temple",  num: 1, name: "고대 우주 돌벽돌 신전", short: "고대 신전",   color: "#f59e0b", color2: "#fbbf24", bg: "rgba(245,158,11,0.05)" },
+    { idx: 1, id: "station", num: 2, name: "우주 정거장 네온 메탈", short: "네온 정거장", color: "#22d3ee", color2: "#94a3b8", bg: "rgba(34,211,238,0.045)" },
+    { idx: 2, id: "crystal", num: 3, name: "에메랄드 크리스탈",     short: "에메랄드 크리스탈", color: "#34d399", color2: "#6ee7b7", bg: "rgba(52,211,153,0.05)" },
+    { idx: 3, id: "magma",   num: 4, name: "흑요석 마그마",         short: "흑요석 마그마", color: "#ff5a1f", color2: "#f43f5e", bg: "rgba(255,90,31,0.05)" },
+    { idx: 4, id: "gold",    num: 5, name: "황금 우주 성전",        short: "황금 성전",   color: "#facc15", color2: "#fef3c7", bg: "rgba(250,204,21,0.05)" }
+  ];
+  function chapterOf(st) { return CHAPTERS[Math.max(0, Math.min(4, Math.floor((Math.max(1, st) - 1) / 100)))]; }
+  // 🎖️ 10티어 × I·II: 50단계마다 티어 승급(1~50 = T1 … 451~500 = T10), 각 티어 25단계씩 I → II.
+  function getRankInfo(st) {
+    const s = Math.max(1, Math.min(MAX_STAGE, Math.round(Number(st) || 1)));
+    const tier = Math.min(10, Math.floor((s - 1) / 50) + 1);
+    const part = ((s - 1) % 50) < 25 ? "I" : "II";
+    const ch = chapterOf(s);
+    return { tier, part, label: "T" + tier + "·" + part, tierLabel: tier + "티어 " + part, chapter: ch };
+  }
   function getSizeBracket(st) {
     for (const b of SIZE_BRACKETS) if (st <= b.to) return b;
     return SIZE_BRACKETS[SIZE_BRACKETS.length - 1];
@@ -1610,28 +1745,50 @@
     if (b.to <= b.from) return 0;
     return Math.min(1, Math.max(0, (st - b.from) / Math.max(1, b.to - b.from)));
   }
-  // Stage config (1..1000)
+  // Stage config (1..500): 압축 구간 · 10/50 보너스 판 · 안개 1/4 시야 · 살아있는 벽 일정
   function getStageConfig(st) {
     const bracket = getSizeBracket(st);
-    const size = bracket.size;
-    const t = bracketProgress(st, bracket); // difficulty ramp inside the bracket
-    const hasChaser = st >= 51;
-    const chaserCount = st >= 501 ? 2 : (hasChaser ? 1 : 0);
-    const chaserMs = Math.max(240, 720 - Math.floor(st * 0.45));
-    const hasFog = st >= 201;
-    const fogRadius = hasFog ? Math.max(13.0, 18.0 - (st - 201) * 0.006) : 99;
-    const weaponCount = !hasChaser ? 0 : st <= 250 ? 2 : st <= 500 ? 3 : st <= 800 ? 4 : 5;
-    // Braid (wall removals that make shortcuts): most at the start of a bracket,
-    // almost none at its end → fewer loops, longer detours, more dead ends as the stage rises.
-    const braidRate = Math.round((0.18 - 0.14 * t) * 1000) / 1000;
-    const timeLimitSec = bracket.timeLimitSec;
+    const chapter = chapterOf(st);
+    const chapterIdx = chapter.idx;
+    const tierIdx = chapterIdx; // 캐릭터·추적자 5단계 진화는 챕터와 함께 바뀐다
+    const isBonus = st % 10 === 0;
+    const isBigBonus = st % 50 === 0;
     const hue = (st * 37) % 360;
-    const tierIdx = st <= 100 ? 0 : st <= 300 ? 1 : st <= 600 ? 2 : st <= 900 ? 3 : 4;
     const hintSec = [1.0, 1.5, 2.0, 2.5, 3.0][tierIdx];
     const ui = getUI();
     const tierNames = ui.tierNames || ui.pNames || ["🐰 Bunny", "🐱 Cat", "🦊 Fox", "🐼 Panda", "🐉 Dragon"];
     const tierName = tierNames[tierIdx] || tierNames[0] || "";
-    return { size, braidRate, hasChaser, chaserCount, chaserMs, hasFog, fogRadius, weaponCount, timeLimitSec, hue, tierIdx, hintSec, tierName };
+    if (isBonus) {
+      // 🎁 매 10단계(매 50단계는 빅 보너스): 작고 단순하고 안전한 무조건 클리어 보너스 판
+      const size = Math.min(bracket.size, isBigBonus ? 13 : 11);
+      const timeLimitSec = isBigBonus ? 60 : 45;
+      return {
+        size, braidRate: 0.36, hasChaser: false, chaserCount: 0, chaserMs: 99999,
+        hasFog: false, fogRadius: 99, fogRadiusWide: 99, weaponCount: 0,
+        timeLimitSec, hue, tierIdx, hintSec, tierName, chapterIdx, chapter,
+        isBonus: true, isBigBonus
+      };
+    }
+    const size = bracket.size;
+    const t = bracketProgress(st, bracket); // difficulty ramp inside the bracket
+    const hasChaser = st >= 51;
+    const chaserCount = st >= 301 ? 2 : (hasChaser ? 1 : 0);
+    // 추격자 속도: 500단계 안에 압축 (51단계 ~660ms → 500단계 300ms)
+    const chaserMs = Math.max(260, Math.round(700 - st * 0.8));
+    const hasFog = st >= 151;
+    // 🌫️ 기본 안개 시야 = 판 면적의 약 1/4, 확장(랜턴·힌트) = 약 3/4
+    const fogRadius = size * Math.sqrt(0.25 / Math.PI);
+    const fogRadiusWide = size * Math.sqrt(0.75 / Math.PI);
+    const weaponCount = !hasChaser ? 0 : st <= 150 ? 2 : st <= 300 ? 3 : st <= 400 ? 4 : 5;
+    const braidRate = Math.round((0.18 - 0.14 * t) * 1000) / 1000;
+    let timeLimitSec = bracket.timeLimitSec;
+    // 🍬 새 규칙 첫 판 맛보기: 51단계(살아있는 미로) · 151단계(안개)는 +8초
+    if (st === 51 || st === 151) timeLimitSec += 8;
+    return {
+      size, braidRate, hasChaser, chaserCount, chaserMs, hasFog, fogRadius, fogRadiusWide,
+      weaponCount, timeLimitSec, hue, tierIdx, hintSec, tierName, chapterIdx, chapter,
+      isBonus: false, isBigBonus: false
+    };
   }
 
   // Maze state
@@ -1714,6 +1871,17 @@
     stageGainedScore = 0;
     // A fresh attempt starts with a clean anti-macro sample and no sanctions.
     resetMacroGuard();
+    // 🆕 시즌 1: 새 판에는 효과·긴급 부활 상태를 초기화한다(보관함 itemInv는 유지).
+    effects = { freeze: 0, shield: 0, lantern: 0, wallLock: 0 };
+    effectTickAt = 0;
+    reviveUsedThisStage = false;
+    lastFailProgress = 0;
+    lastFailKind = "";
+    lastStreakBonus = null;
+    streakAdPending = false;
+    const rvb0 = document.getElementById("resReviveBtn"); if (rvb0) rvb0.style.display = "none";
+    const rsb0 = document.getElementById("resStreakBox"); if (rsb0) rsb0.style.display = "none";
+    const rex0 = document.getElementById("resExtra"); if (rex0) { rex0.style.display = "none"; rex0.textContent = ""; }
     const rng = mulberry32(st * 9973 + 17);
 
     // Each cell: walls [N, E, S, W]
@@ -1798,6 +1966,8 @@
     exit = farCandidates.length
       ? farCandidates[Math.floor(rng() * farCandidates.length)]
       : { x: cols - 1, y: rows - 1 };
+    // ⚡ 긴급 부활 진행률 계산 기준: 입구(0,0) → 출구 최단 경로 길이
+    stageStartPathLen = Math.max(1, bfsPath(0, 0, exit.x, exit.y).length);
     trailPts = [{ x: 0, y: 0, life: 1 }];
     hintPath = [];
     // Ammo (purchased/bonus + field pickups) carries over across stages and is persisted.
@@ -1972,10 +2142,10 @@
   }
 
   // ══════════════════════════════════════════════════════════════════
-  // 🌀 살아있는 미로 (Living Maze) — 51단계부터
-  //  · 하는 일: 플레이 중 일정 시간마다 안쪽 벽 N개(가로 칸 수 = N)가 바뀐다.
-  //    11×11 → 11개, 15×15 → 15개, 21×21 → 21개, 31×31 → 31개.
-  //  · 언제: 51~200단계는 정확히 10.0초마다, 201~500단계는 8~12초 사이, 501단계부터는
+  // 🌀 살아있는 미로 (Living Maze) — 51단계부터, 시즌 1(1~500) 압축 일정
+  //  · 하는 일: 플레이 중 일정 시간마다 안쪽 벽 N개(가로·세로 구분 없이 N×N 미로의 N)가 바뀐다.
+  //    11×11 → 11개, 15×15 → 15개, 21×21 → 21개, 31×31 → 31개. 보드 전체에 고르게 배치.
+  //  · 언제: 51~150단계는 정확히 10.0초마다, 151~300단계는 8~12초 사이, 301~500단계는
   //    7~15초 사이에서 매번 새로 뽑은 간격으로 바뀐다(뒤로 갈수록 예측할 수 없어 긴장감이 커진다).
   //  · 지키는 규칙: 외곽 벽은 절대 건드리지 않고, 폭탄으로 뚫은 벽은 다시 막지 않으며,
   //    어떤 벽을 막더라도 내 칸 → π 출구(그리고 살아 있는 추적자)로 가는 길이 반드시
@@ -1988,9 +2158,9 @@
   const LIVING_PERIOD_MS = 10000;   // 51~200단계: 늘 10.0초
   // 201단계부터는 간격이 매번 새로 뽑힌다: 201~500단계 8~12초, 501단계부터 7~15초.
   function livingIntervalMs(st) {
-    if (st <= 200) return LIVING_PERIOD_MS;
-    if (st <= 500) return 8000 + Math.random() * 4000;
-    return 7000 + Math.random() * 8000;
+    if (st <= 150) return LIVING_PERIOD_MS;                  // 51~150: 항상 10초
+    if (st <= 300) return 8000 + Math.random() * 4000;       // 151~300: 8~12초
+    return 7000 + Math.random() * 8000;                      // 301~500: 7~15초
   }
   const LIVING_STEP_MAX_MS = 250; // a frame that took longer never dumps a burst of pulses
   const LIVING_FLARE_MS = 900;    // how long the walls that just moved keep glowing
@@ -2602,8 +2772,8 @@
       updateHUD();
     }
 
-    // Hit by chaser?
-    if (chasers.some(c => c.alive && c.x === player.x && c.y === player.y)) {
+    // Hit by chaser? (🛡️ 무적 방패 · ❄️ 빙결 중에는 잡히지 않는다)
+    if (effects.shield <= 0 && effects.freeze <= 0 && chasers.some(c => c.alive && c.x === player.x && c.y === player.y)) {
       triggerGameOver();
       return;
     }
@@ -2637,7 +2807,7 @@
     const tb = totalBombs();
     if (tb <= 0) {
       btn.classList.remove("stacked");
-      btn.textContent = bt("buy");
+      btn.textContent = `${bt("buy")} · ${fmtPiAmt(piFromUsd(itemSaleUsd(SHOP_BY_ID.bomb)))}π`;
       btn.disabled = false;
       return;
     }
@@ -2832,15 +3002,11 @@
   function triggerClear() {
     gameOver = true;
     showFailNote(false);
-    // 🤖 Sanction: an attempt whose human check was failed / dismissed / raised twice
-    // keeps no record — no stars, no score, no bonus, no unlock — but the stage can
-    // still be replayed.
     const voided = macroInvalidated;
     if (!voided) sfx("clear");
     const elapsed = ((performance.now() - stageStartTime) / 1000).toFixed(1);
     const remRatio = Math.max(0, (stageEndTime - performance.now()) / (cfg.timeLimitSec * 1000));
     const stars = voided ? 0 : (remRatio >= 0.35 ? 3 : remRatio >= 0.20 ? 2 : remRatio >= 0.05 ? 1 : 0);
-    // Only the positive delta over this stage's best star rating is counted (blocks star farming).
     const prevBestStars = Math.max(0, Number(stageStars[stage]) || 0);
     const gainedStars = Math.max(0, stars - prevBestStars);
     if (!voided && stars > prevBestStars) stageStars[stage] = stars;
@@ -2850,7 +3016,7 @@
     const earnedBullets = newMilestones - prevMilestones;
     if (earnedBullets > 0) ammo += earnedBullets;
 
-    // 💣 One bonus bomb per major evolution milestone (100 / 300 / 600 / 900), once ever.
+    // 💣 One bonus bomb per milestone (100/200/300/400), once ever.
     let bombReward = 0;
     if (!voided && BOMB_MILESTONES.indexOf(stage) !== -1 && bombMilestones.indexOf(stage) === -1) {
       bombMilestones.push(stage);
@@ -2858,13 +3024,37 @@
       bombReward = 1;
     }
 
+    // 🎁 보너스 판 클리어 선물 (10단계: +2발/+1개/+1힌트, 50단계 빅 보너스: +5발/+2개/+3힌트)
+    let bonusText = "";
+    if (!voided && cfg.isBonus) {
+      const bb = cfg.isBigBonus ? { ammo: 5, bomb: 2, hint: 3 } : { ammo: 2, bomb: 1, hint: 1 };
+      ammo += bb.ammo; bombs += bb.bomb; hintCount += bb.hint;
+      bonusText = cfg.isBigBonus
+        ? `🎁 50단계 빅 보너스! 🔫 +${bb.ammo}발 · 💣 +${bb.bomb}개 · 💡 +${bb.hint}개`
+        : `🎁 보너스 판 선물! 🔫 +${bb.ammo}발 · 💣 +${bb.bomb}개 · 💡 +${bb.hint}개`;
+    }
+
+    // 🔥 세션 연승 보너스 (51단계 이상, 같은 세션에서 끊지 않고 연속 클리어할 때만)
+    let streakInfo = null;
     if (voided) {
-      // The floor pickups of an unrecorded stage are taken back, like a failed stage.
+      sessionStreak = 0; streakNextStage = 0;
+    } else if (stage >= STREAK_FROM_STAGE) {
+      if (streakNextStage === stage) sessionStreak += 1; else sessionStreak = 1;
+      streakNextStage = stage + 1;
+      if (sessionStreak >= 2) {
+        const mult = (sessionStreak % 5 === 0) ? 2 : 1;
+        const addAmmo = 1 * mult, addBomb = 1 * mult;
+        ammo += addAmmo; bombs += addBomb;
+        streakInfo = { streak: sessionStreak, baseAmmo: addAmmo, baseBomb: addBomb, doubled: false };
+        lastStreakBonus = streakInfo;
+      }
+    }
+
+    if (voided) {
       revertStagePickups();
     } else {
       score += 100 + stage * 5 + stars * 50;
-      if (!testerMode && stage >= bestStage) bestStage = Math.min(1000, stage + 1);
-      // Stage cleared: commit the floor pickups (ammo & score) so they carry over.
+      if (!testerMode && stage >= bestStage) bestStage = Math.min(MAX_STAGE, stage + 1);
       stagePickedAmmo = 0;
       stageGainedScore = 0;
     }
@@ -2875,6 +3065,9 @@
       launchFireworks(cfg.tierIdx, stage);
     }
 
+    const rankNow = getRankInfo(stage);
+    const isFinal = stage >= MAX_STAGE;
+
     setTimeout(() => {
       const ui = getUI();
       document.getElementById("resStars").textContent = "⭐".repeat(stars) + "☆".repeat(3 - stars);
@@ -2884,10 +3077,49 @@
       const rewardMsg = voided ? "" : (earnedBullets > 0 ? fmt(ui.rewardGot, { n: earnedBullets }) : fmt(ui.rewardLeft, { n: 10 - (totalStars % 10) }));
       document.getElementById("resDesc").textContent = fmt(ui.clearDesc, { t: (ui.tierTitles || [])[cfg.tierIdx] || "", sec: elapsed, rew: rewardMsg })
         + (bombReward ? " · " + bt("milestone") : "");
-      // 👑 Stage 1,000 cleared: the golden COSMIC MASTER certificate rides on top of the
-      // clear card. A voided (macro-sanctioned) attempt earns no record, so no certificate.
+
+      // 🏅 티어 승급 · 챕터 전환 · 보너스 선물 안내
+      const extras = [];
+      const nextRank = stage < MAX_STAGE ? getRankInfo(stage + 1) : null;
+      if (!voided && stage % 50 === 0) {
+        if (isFinal) extras.push(`👑 시즌 1 완주! ${rankNow.label} · 500단계 클리어!`);
+        else extras.push(`🎖️ 티어 승급! ${rankNow.label} → ${nextRank.label}` + (nextRank.chapter.idx !== rankNow.chapter.idx ? ` · Ch.${nextRank.chapter.num} ${nextRank.chapter.name}` : ""));
+      } else if (!voided && stage % 100 === 0 && stage < MAX_STAGE) {
+        const nxt = chapterOf(stage + 1);
+        extras.push(`🗺️ 다음 챕터: Ch.${nxt.num} ${nxt.name}`);
+      }
+      if (bonusText) extras.push(bonusText);
+      const extraEl = document.getElementById("resExtra");
+      if (extraEl) {
+        extraEl.textContent = extras.join("\n");
+        extraEl.style.whiteSpace = "pre-line";
+        extraEl.style.display = extras.length ? "block" : "none";
+      }
+
+      // 🔥 연승 보너스 박스 + 광고 2배 버튼
+      const sb = document.getElementById("resStreakBox");
+      const stText = document.getElementById("resStreakText");
+      const adBtn = document.getElementById("resAdDoubleBtn");
+      if (sb && stText && adBtn) {
+        if (streakInfo) {
+          sb.style.display = "block";
+          streakAdPending = false;
+          adBtn.disabled = false;
+          adBtn.style.display = "inline-flex";
+          adBtn.textContent = `📺 광고 보고 2배 (+🔫${streakInfo.baseAmmo} · +💣${streakInfo.baseBomb}) · 테스트 시뮬레이션`;
+          stText.textContent = `🔥 ${streakInfo.streak}연승 보너스 무료 지급! 🔫 +${streakInfo.baseAmmo}발 · 💣 +${streakInfo.baseBomb}개` + (streakInfo.streak % 5 === 0 ? " (5연승 2배!)" : "");
+        } else {
+          sb.style.display = "none";
+        }
+      }
+
+      // ⚡ 긴급 부활 버튼은 실패 화면에서만 보여 준다(성공 화면에선 숨김)
+      const reviveBtn = document.getElementById("resReviveBtn");
+      if (reviveBtn) reviveBtn.style.display = "none";
+
+      // 👑 Stage 500 cleared: the golden SEASON 1 MASTER certificate rides on top.
       const certEl = document.getElementById("cosmicCert");
-      if (!voided && stage === 1000) {
+      if (!voided && isFinal) {
         document.getElementById("certTitle").textContent = rt("certTitle");
         document.getElementById("certSub").textContent = rt("certSub");
         certEl.style.display = "block";
@@ -2898,12 +3130,11 @@
       const nextBtn = document.getElementById("resNextBtn");
       const note = document.getElementById("resFailNote");
       if (voided) {
-        // No record, no unlock: the only way on is to replay this stage.
         retryBtn.style.display = "inline-flex";
         nextBtn.style.display = "none";
         note.textContent = mc("voided");
         note.style.display = "block";
-      } else if (stage >= 1000) {
+      } else if (isFinal) {
         retryBtn.style.display = "inline-flex";
         nextBtn.style.display = "inline-flex";
         nextBtn.textContent = ui.goStage1;
@@ -2916,10 +3147,40 @@
     }, 650);
   }
 
+  // ⚡ 진행률: 입구→출구 최단 경로 대비 지금 플레이어→출구 최단 경로의 감소 비율
+  function computeStageProgress() {
+    try {
+      const remain = bfsPath(player.x, player.y, exit.x, exit.y).length;
+      const startLen = Math.max(1, stageStartPathLen || remain || 1);
+      return Math.max(0, Math.min(1, 1 - remain / startLen));
+    } catch (_) { return 0; }
+  }
+  function resetSessionStreak() { sessionStreak = 0; streakNextStage = 0; }
+  function prepareFailModal(kind) {
+    lastFailKind = kind;
+    lastFailProgress = computeStageProgress();
+    resetSessionStreak();
+    const extraEl = document.getElementById("resExtra");
+    if (extraEl) { extraEl.style.display = "none"; extraEl.textContent = ""; }
+    const sb = document.getElementById("resStreakBox");
+    if (sb) sb.style.display = "none";
+    const certEl = document.getElementById("cosmicCert");
+    if (certEl) certEl.style.display = "none";
+    const reviveBtn = document.getElementById("resReviveBtn");
+    if (reviveBtn) {
+      const can = lastFailProgress >= 0.5 && !reviveUsedThisStage && !macroInvalidated;
+      reviveBtn.style.display = can ? "inline-flex" : "none";
+      if (can) {
+        const it = SHOP_BY_ID.revive;
+        reviveBtn.textContent = `⚡ 긴급 부활 · ${priceShort(it)} · 진행률 ${Math.round(lastFailProgress * 100)}%`;
+      }
+    }
+  }
+
   function triggerTimeOut() {
     if (gameOver) return;
     gameOver = true;
-    document.getElementById("cosmicCert").style.display = "none";
+    prepareFailModal("time");
     // Stage failed: the bullets and points picked up on the floor are lost.
     revertStagePickups();
     saveProgress();
@@ -2944,7 +3205,7 @@
   function triggerGameOver() {
     if (gameOver) return;
     gameOver = true;
-    document.getElementById("cosmicCert").style.display = "none";
+    prepareFailModal("caught");
     // Stage failed: the bullets and points picked up on the floor are lost.
     revertStagePickups();
     saveProgress();
@@ -2969,6 +3230,46 @@
     }, 560);
   }
 
+  // ⚡ 긴급 부활: 상점 결제 전용(데모 결제). 보유 아이템으로는 쓸 수 없다.
+  function payAndRevive() {
+    if (!gameOver || lastFailProgress < 0.5 || reviveUsedThisStage) return false;
+    const it = SHOP_BY_ID.revive;
+    const usd = itemSaleUsd(it);
+    fundPoolUsd(usd);
+    reviveUsedThisStage = true;
+    gameOver = false;
+    hideDeathFx();
+    document.getElementById("resultModal").classList.remove("show");
+    document.getElementById("resReviveBtn").style.display = "none";
+    const t = performance.now();
+    // 잡힌 경우: 추적자를 출발점으로 돌리고 3초간 움직이지 않게 한다.
+    if (lastFailKind === "caught") {
+      chasers.forEach((c, i) => {
+        c.alive = true; c.doomed = false; c.respawnAt = 0;
+        c.x = i === 0 ? cols - 1 : 0; c.y = i === 0 ? 0 : rows - 1;
+        if (c.x === player.x && c.y === player.y) { c.x = 0; c.y = 0; }
+        c.rx = c.x; c.ry = c.y;
+      });
+    }
+    chasersActiveAt = t + 3000;
+    lastChaserTick = t;
+    // 남은 시간이 있으면 그 위에 +20초, 시간 초과로 실패했다면 지금부터 20초.
+    const base = Math.max(stageEndTime, t);
+    stageEndTime = base + 20000;
+    lastShownSec = Math.max(1, Math.ceil((stageEndTime - t) / 1000));
+    waitingStart = false;
+    paused = false;
+    effectTickAt = t;
+    lastFailKind = "";
+    boardFadeAt = t;
+    saveProgress();
+    updateHUD();
+    sfx("clear");
+    haptic(25);
+    showToast("⚡ 긴급 부활! 그 자리에서 이어서 계속하세요 (+20초 · 추적자 3초 정지)");
+    return true;
+  }
+
   function updateHUD() {
     expireDailyIfNeeded();
     if (!cfg) return;
@@ -2990,6 +3291,18 @@
       dailyPill.textContent = `+${dailyAmmo} 🕒${dailyHourTag()}`;
     }
     document.getElementById("scoreBadge").textContent = `${score.toLocaleString()} pts`;
+
+    // 🎖️ 10티어 × I·II 뱃지 (챕터 색 통일)
+    const rankNow = getRankInfo(stage);
+    const rb = document.getElementById("rankBadge");
+    if (rb) {
+      rb.textContent = rankNow.label;
+      rb.title = `${rankNow.tierLabel} · Ch.${rankNow.chapter.num} ${rankNow.chapter.name}`;
+      rb.style.setProperty("--rank-c", rankNow.chapter.color);
+      rb.style.setProperty("--rank-bg", hexToRgba(rankNow.chapter.color, 0.36));
+      rb.style.setProperty("--rank-glow", hexToRgba(rankNow.chapter.color, 0.35));
+    }
+
     const fireBtn = document.getElementById("fireBtn");
     const hasAlive = chasers.some(c => c.alive);
     // 🎯 The button is live only when a shot would actually land: ammo in the bag AND a
@@ -3001,13 +3314,15 @@
       ? `<span class="fire-label">${fmt(ui.snipe, { n: ta })}</span><span class="fire-daily">+${dailyAmmo} 🕒${dailyHourTag()}</span>`
       : `<span class="fire-label">${fmt(ui.snipe, { n: ta })}</span>`;
 
+    // 🛒 하단 버튼: 상점 가격(50% 반값 이벤트 · π 환산)을 짧게 표시
+    const ammoIt = SHOP_BY_ID.ammo, hintIt = SHOP_BY_ID.hint;
     const buyBtn = document.getElementById("buyAmmoBtn");
-    if (buyBtn) buyBtn.textContent = ui.buyAmmo;
+    if (buyBtn) buyBtn.textContent = `🔫 +10발 · ${fmtPiAmt(piFromUsd(itemSaleUsd(ammoIt)))}π`;
     const hintEl = document.getElementById("hintBtn");
     if (hintEl) {
       hintEl.textContent = hintCount > 0
         ? fmt(ui.hintBtn, { s: cfg.hintSec, n: hintCount })
-        : fmt(ui.hintBtnBuy, { s: cfg.hintSec });
+        : `💡 힌트 10개 · ${fmtPiAmt(piFromUsd(itemSaleUsd(hintIt)))}π`;
     }
     const fpb = document.getElementById("fullPathBtn");
     if (fpb) {
@@ -3025,27 +3340,258 @@
     const tierNamesNow = ui.tierNames || ui.pNames || ["🐰 Bunny", "🐱 Cat", "🦊 Fox", "🐼 Panda", "🐉 Dragon"];
     cfg.tierName = tierNamesNow[cfg.tierIdx] || cfg.tierName || "";
     const cNames = ui.cNames || ["🐺", "🦇", "🤖", "👻", "😈"];
-    document.getElementById("stageDesc").textContent = `${cfg.tierName} · ${cols}×${rows}${cfg.hasFog ? ` · 🌫️ ${ui.fog || ""}` : ""}`;
+    document.getElementById("stageDesc").textContent =
+      `Ch.${cfg.chapter.num} ${cfg.chapter.short} · ${rankNow.label} · ${cols}×${rows}`
+      + (cfg.isBonus ? (cfg.isBigBonus ? " · 🎁 빅 보너스" : " · 🎁 보너스") : "")
+      + (cfg.hasFog ? ` · 🌫️ ${ui.fog || ""}` : "");
     if (waitingStart) {
       const ssub = document.getElementById("startStageSub");
-      if (ssub) ssub.textContent = `${cfg.tierName} · ${cols}×${rows} · ⏱️ ${cfg.timeLimitSec}s`;
+      if (ssub) ssub.textContent = `${cfg.tierName} · ${cols}×${rows} · ⏱️ ${cfg.timeLimitSec}s${cfg.isBonus ? " · 🎁 보너스" : ""}`;
+      const srl = document.getElementById("startRankLine");
+      if (srl) {
+        srl.textContent = `Ch.${cfg.chapter.num} ${cfg.chapter.name} · ${rankNow.label}`;
+        srl.style.color = cfg.chapter.color;
+      }
+      const sbl = document.getElementById("startBonusLine");
+      if (sbl) {
+        sbl.style.display = cfg.isBonus ? "block" : "none";
+        sbl.textContent = cfg.isBonus
+          ? (cfg.isBigBonus ? "🎁 빅 보너스 판 (50단계) · 🔫+5 💣+2 💡+3" : "🎁 보너스 판 (10단계) · 🔫+2 💣+1 💡+1")
+          : "";
+      }
     }
     const cs = document.getElementById("chaserStatus");
     if (!cfg.hasChaser) {
-      cs.textContent = ui.noChaser; cs.className = "";
+      cs.textContent = cfg.isBonus ? "🎁 보너스 판 · 추적자 없음" : ui.noChaser; cs.className = "";
+    } else if (hasAlive && effects.freeze > 0) {
+      cs.textContent = `❄️ 추적자 빙결 중 (${(effects.freeze / 1000).toFixed(1)}s)`;
+      cs.className = "";
     } else if (hasAlive) {
       cs.textContent = fmt(ui.chasing, { c: cNames[cfg.tierIdx], n: chasers.filter(c => c.alive).length });
       cs.className = "warn-text";
     } else {
       cs.textContent = fmt(ui.defeated, { c: cNames[cfg.tierIdx] }); cs.className = "";
     }
+    // 🔥 세션 연승 뱃지 · ⏱️ 효과 바
+    const sbEl = document.getElementById("streakBadge");
+    if (sbEl) {
+      if (sessionStreak > 0) { sbEl.style.display = "inline-flex"; sbEl.textContent = `🔥 ${sessionStreak}연승`; }
+      else sbEl.style.display = "none";
+    }
+    updateEffectBar();
     const sth = document.getElementById("startTapHint");
     if (sth) sth.textContent = ui.tapStart;
     const rrb = document.getElementById("resRetryBtn");
     if (rrb) rrb.textContent = ui.retry;
     const rnb = document.getElementById("resNextBtn");
-    if (rnb) rnb.textContent = (gameOver && stage >= 1000) ? (ui.goStage1 || ui.next) : ui.next;
+    if (rnb) rnb.textContent = (gameOver && stage >= MAX_STAGE) ? (ui.goStage1 || ui.next) : ui.next;
     updateBombBtn();
+  }
+
+  function updateEffectBar() {
+    const bar = document.getElementById("effectBar");
+    if (!bar) return;
+    const pills = [];
+    if (effects.freeze > 0) pills.push(`<span class="ef-pill freeze">❄️ 빙결 ${(effects.freeze / 1000).toFixed(1)}s</span>`);
+    if (effects.shield > 0) pills.push(`<span class="ef-pill shield">🛡️ 무적 ${(effects.shield / 1000).toFixed(1)}s</span>`);
+    if (effects.lantern > 0) pills.push(`<span class="ef-pill lantern">🔦 랜턴 ${(effects.lantern / 1000).toFixed(1)}s</span>`);
+    if (effects.wallLock > 0) pills.push(`<span class="ef-pill wallLock">🔒 벽 잠금 ${(effects.wallLock / 1000).toFixed(1)}s</span>`);
+    if (pills.length) { bar.innerHTML = pills.join(""); bar.style.display = "flex"; }
+    else { bar.innerHTML = ""; bar.style.display = "none"; }
+  }
+
+  // ══════════════════════════════════════════════════════════════════
+  // 🆕 시즌 1: 상점 가격 · 아이템 효과 · 세션 연승 · 긴급 부활 · OKX 시세
+  // ══════════════════════════════════════════════════════════════════
+  const STREAK_FROM_STAGE = 51;
+  // 💵 정가 $0.10 / $0.20 기준, 오픈 50% 반값 이벤트($0.05 / $0.10) — 결제는 테스트 빌드에서 데모 처리.
+  const OPEN_SALE_ACTIVE = true;
+  const SHOP_ITEMS = [
+    { id: "ammo",    icon: "🔫", name: "총알 10발",            desc: "5칸 이내 추격자를 저격할 수 있는 총알 10발", usdRegular: 0.10, usdSale: 0.05 },
+    { id: "hint",    icon: "💡", name: "힌트 10개",            desc: "출구까지 경로 표시 · 안개 시야 3/4 확장 (10개 묶음)", usdRegular: 0.10, usdSale: 0.05 },
+    { id: "bomb",    icon: "💣", name: "폭탄 2개",              desc: "막힌 벽 1개 폭파 (판당 1회)", usdRegular: 0.20, usdSale: 0.10 },
+    { id: "revive",  icon: "⚡", name: "긴급 부활 (결제 전용)", desc: "진행률 50% 이상 실패 시 그 자리에서 이어하기 · 보유 아이템 사용 불가", usdRegular: 0.20, usdSale: 0.10, payOnly: true },
+    { id: "timeAdd", icon: "⏱️", name: "시간 추가 (+15초)",    desc: "남은 제한 시간에 15초를 바로 추가", usdRegular: 0.10, usdSale: 0.05 },
+    { id: "freeze",  icon: "❄️", name: "추격자 빙결 (8초)",    desc: "8초 동안 모든 추격자 정지", usdRegular: 0.20, usdSale: 0.10 },
+    { id: "shield",  icon: "🛡️", name: "무적 방패 (10초)",     desc: "10초 동안 추격자에게 잡히지 않음", usdRegular: 0.20, usdSale: 0.10 },
+    { id: "lantern", icon: "🔦", name: "안개 랜턴 (10초)",     desc: "10초 동안 안개 시야를 약 3/4까지 확장", usdRegular: 0.10, usdSale: 0.05 },
+    { id: "wallLock",icon: "🔒", name: "벽 잠금",              desc: "이번 판 제한 시간의 1/3 동안 살아있는 벽을 고정 (예: 140초 판 → 46.7초)", usdRegular: 0.20, usdSale: 0.10 }
+  ];
+  const SHOP_BY_ID = {};
+  SHOP_ITEMS.forEach(it => { SHOP_BY_ID[it.id] = it; });
+  const EFFECT_META = {
+    freeze:  { icon: "❄️", label: "추격자 빙결",  ms: 8000,  cls: "freeze",   name: "추격자 빙결" },
+    shield:  { icon: "🛡️", label: "무적 방패",    ms: 10000, cls: "shield",   name: "무적 방패" },
+    lantern: { icon: "🔦", label: "안개 랜턴",    ms: 10000, cls: "lantern",  name: "안개 랜턴" },
+    wallLock:{ icon: "🔒", label: "벽 잠금",      ms: null,  cls: "wallLock", name: "벽 잠금" }
+  };
+  function wallLockDurationMs() { return Math.round((cfg ? cfg.timeLimitSec * 1000 : 0) / 3); }
+
+  // 📈 OKX PI-USDT 매 정시(:00) 시세 — 실패하면 직전 저장 시세, 그마저 없으면 fallback.
+  const PI_PRICE_FALLBACK = 0.0532;   // USD per π (2026-12-18 OKX PI-USDT 기준 fallback)
+  const PI_PRICE_KEY = "piMazeS1Test_piPrice_v1";
+  let piUsd = PI_PRICE_FALLBACK, piUsdSrc = "fallback", piUsdAt = 0, piPriceLoading = false;
+  (function loadPiPrice() {
+    try {
+      const raw = storeGet(PI_PRICE_KEY);
+      if (raw) {
+        const o = JSON.parse(raw);
+        if (o && Number(o.price) > 0) { piUsd = Number(o.price); piUsdSrc = "cache"; piUsdAt = Number(o.at) || 0; }
+      }
+    } catch (_) {}
+  })();
+  function piFromUsd(usd) { return (Number(usd) || 0) / (Number(piUsd) > 0 ? Number(piUsd) : PI_PRICE_FALLBACK); }
+  function fmtPiAmt(v) {
+    const n = Number(v) || 0;
+    if (n >= 1) return n.toFixed(2);
+    if (n >= 0.1) return n.toFixed(2);
+    return n.toFixed(3);
+  }
+  function itemSaleUsd(it) { return OPEN_SALE_ACTIVE ? it.usdSale : it.usdRegular; }
+  function priceShort(it) {
+    const usd = itemSaleUsd(it);
+    return `${fmtPiAmt(piFromUsd(usd))} π ($${usd.toFixed(2)})`;
+  }
+  function priceHtml(it) {
+    const saleUsd = itemSaleUsd(it), regUsd = it.usdRegular;
+    const salePi = fmtPiAmt(piFromUsd(saleUsd)), regPi = fmtPiAmt(piFromUsd(regUsd));
+    const old = OPEN_SALE_ACTIVE ? `<span class="si-old">정가 ${regPi} π ($${regUsd.toFixed(2)})</span>` : "";
+    const tag = OPEN_SALE_ACTIVE ? `<span class="si-tag">오픈 50% 반값</span>` : "";
+    return `${old}<span class="si-sale">${salePi} π <small>($${saleUsd.toFixed(2)})</small></span>${tag}`;
+  }
+  let piHourTimer = null;
+  function scheduleHourlyPiPrice() {
+    if (piHourTimer) clearTimeout(piHourTimer);
+    const nowMs = Date.now();
+    const nextHour = (Math.floor(nowMs / 3600000) + 1) * 3600000 + 1500;
+    piHourTimer = setTimeout(() => { refreshPiPrice(true); }, Math.max(1000, nextHour - nowMs));
+  }
+  function refreshPiPrice(force) {
+    // file://(카톡 공유용 단일 HTML) 등 네트워크 밖에서는 조용히 저장/fallback 시세를 쓴다.
+    if (!/^https?:$/.test(location.protocol)) { if (!piUsdAt) piUsdSrc = "fallback"; return Promise.resolve(false); }
+    if (piPriceLoading) return Promise.resolve(false);
+    const nowMs = Date.now();
+    const hourSlot = Math.floor(nowMs / 3600000);
+    if (!force && piUsdAt && Math.floor(piUsdAt / 3600000) === hourSlot) return Promise.resolve(false);
+    piPriceLoading = true;
+    const ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+    const timer = setTimeout(() => { try { if (ctrl) ctrl.abort(); } catch (_) {} }, 4500);
+    return fetch("https://www.okx.com/api/v5/market/ticker?instId=PI-USDT", { cache: "no-store", signal: ctrl ? ctrl.signal : undefined })
+      .then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .then(j => {
+        const px = Number(j && j.data && j.data[0] && j.data[0].last);
+        if (!(px > 0)) throw new Error("bad price");
+        piUsd = px; piUsdSrc = "OKX"; piUsdAt = Date.now();
+        try { storeSet(PI_PRICE_KEY, JSON.stringify({ price: piUsd, at: piUsdAt, src: "OKX" })); } catch (_) {}
+        return true;
+      })
+      .catch(() => { piUsdSrc = piUsdAt ? "cache" : "fallback"; return false; })
+      .finally(() => { clearTimeout(timer); piPriceLoading = false; scheduleHourlyPiPrice(); renderShop(); updateHUD(); });
+  }
+  function piRateLabel() {
+    const srcKo = piUsdSrc === "OKX" ? "OKX 정시 시세" : (piUsdSrc === "cache" ? "직전 저장 시세" : "fallback 시세");
+    const t = piUsdAt ? new Date(piUsdAt) : null;
+    const when = t ? ` · ${String(t.getHours()).padStart(2, "0")}:00 기준` : "";
+    return `📈 PI-USDT 1π = $${piUsd.toFixed(5)} (${srcKo}${when}) · 매 정시 자동 갱신`;
+  }
+
+  // 🎒 효과 아이템 사용: START 후(일시정지 중에도 남은 시간은 흐르지 않음)에만 쓸 수 있다.
+  function canUseEffectItem() { return !!cfg && !gameOver && !waitingStart; }
+  function useItem(kind) {
+    if (gameOver || waitingStart) { showToast("▶ START 후에 사용할 수 있어요"); return false; }
+    if ((itemInv[kind] || 0) <= 0) { showToast("보관함에 없어요 — 상점에서 충전하세요"); return false; }
+    const t = performance.now();
+    if (kind === "timeAdd") {
+      if (paused) pausedRemMs += 15000; else stageEndTime += 15000;
+      lastShownSec = -1;
+      showToast("⏱️ 시간 +15초 추가!");
+    } else if (kind === "freeze" || kind === "shield" || kind === "lantern") {
+      const ms = EFFECT_META[kind].ms;
+      effects[kind] = Math.max(effects[kind] || 0, ms);
+      showToast(`${EFFECT_META[kind].icon} ${EFFECT_META[kind].name} ${ms / 1000}초 시작!`);
+    } else if (kind === "wallLock") {
+      const ms = wallLockDurationMs();
+      effects.wallLock = Math.max(effects.wallLock || 0, ms);
+      livingClockAt = 0; livingAccMs = 0;
+      showToast(`🔒 벽 잠금 ${(ms / 1000).toFixed(1)}초 — 살아있는 벽 고정!`);
+    } else {
+      return false;
+    }
+    itemInv[kind] -= 1;
+    effectTickAt = paused ? effectTickAt : t;
+    saveProgress();
+    updateHUD();
+    sfx("pickup");
+    return true;
+  }
+  // 💳 데모 결제: 상점 아이템 구매 (긴급 부활은 실패 화면 결제 전용)
+  function buyItem(id) {
+    const it = SHOP_BY_ID[id];
+    if (!it) return false;
+    if (it.payOnly) { showToast("⚡ 긴급 부활은 진행률 50% 이상 실패 화면에서만 결제할 수 있어요"); return false; }
+    const usd = itemSaleUsd(it);
+    if (id === "ammo") ammo += 10;
+    else if (id === "hint") hintCount += 10;
+    else if (id === "bomb") bombs += 2;
+    else if (id in itemInv) itemInv[id] += 1;
+    fundPoolUsd(usd);
+    saveProgress();
+    updateHUD();
+    sfx("pickup");
+    renderShop();
+    showToast(`✅ ${it.name} 구매 완료 · ${priceShort(it)} (데모)`);
+    return true;
+  }
+  function renderShop() {
+    const rate = document.getElementById("shopRate");
+    if (rate) rate.textContent = piRateLabel();
+    const bag = document.getElementById("bagList");
+    const list = document.getElementById("shopList");
+    const note = document.getElementById("shopNote");
+    if (note) note.textContent = "💡 테스트 빌드는 모든 결제를 데모(가상 결제)로 처리합니다. 정가는 $0.10 / $0.20이며 오픈 50% 반값 이벤트가 적용 중입니다. 효과 아이템은 보관함에 쌓이고, START 후 [사용]으로 꺼내 씁니다. 사용한 아이템은 실패해도 복구되지 않아요.";
+    if (bag) {
+      const rows = [];
+      const invRow = (icon, name, count, btns) => `<div class="shop-item"><div class="si-icon">${icon}</div><div class="si-body"><div class="si-name">${name} <span style="color:#fde047;">×${count}</span></div></div>${btns}</div>`;
+      rows.push(invRow("🔫", "총알", totalAmmo(), `<span class="si-old" style="text-decoration:none;color:#94a3b8;">저격 버튼</span>`));
+      rows.push(invRow("💣", "폭탄", totalBombs(), `<span class="si-old" style="text-decoration:none;color:#94a3b8;">💣 버튼</span>`));
+      rows.push(invRow("💡", "힌트", hintCount, `<span class="si-old" style="text-decoration:none;color:#94a3b8;">힌트 버튼</span>`));
+      for (const k of ["timeAdd", "freeze", "shield", "lantern", "wallLock"]) {
+        const meta = k === "timeAdd" ? { icon: "⏱️", name: "시간 추가 (+15초)" } : EFFECT_META[k];
+        const n = itemInv[k] || 0;
+        const active = (k in effects) && effects[k] > 0;
+        const activeTxt = active ? ` <span style="color:#6ee7b7;font-size:10px;">(${(effects[k] / 1000).toFixed(1)}s 진행 중)</span>` : "";
+        const disabled = n <= 0 || !canUseEffectItem();
+        rows.push(invRow(meta.icon, meta.name + activeTxt, n, `<button class="si-btn use" data-use="${k}" ${disabled ? "disabled" : ""}>${n > 0 ? "사용" : "없음"}</button>`));
+      }
+      rows.push(invRow("⚡", "긴급 부활 <span style=\"color:#fb7185;font-size:10px;\">결제 전용</span>", "실패 시", `<span class="si-old" style="text-decoration:none;color:#94a3b8;">결과 화면</span>`));
+      bag.innerHTML = rows.join("");
+      bag.querySelectorAll("[data-use]").forEach(b => b.addEventListener("click", () => { useItem(b.dataset.use); renderShop(); }));
+    }
+    if (list) {
+      list.innerHTML = SHOP_ITEMS.map(it => {
+        const btnLabel = it.payOnly ? "결제 전용" : "구매";
+        return `<div class="shop-item" data-shop="${it.id}">
+          <div class="si-icon">${it.icon}</div>
+          <div class="si-body">
+            <div class="si-name">${it.name}</div>
+            <div class="si-desc">${it.desc}</div>
+            <div class="si-price">${priceHtml(it)}</div>
+          </div>
+          <button class="si-btn" data-buy="${it.id}" ${it.payOnly ? "disabled" : ""}>${btnLabel}</button>
+        </div>`;
+      }).join("");
+      list.querySelectorAll("[data-buy]").forEach(b => b.addEventListener("click", () => { buyItem(b.dataset.buy); }));
+    }
+  }
+  function openShopModal() {
+    pauseGame();
+    renderShop();
+    document.getElementById("shopModal").classList.add("show");
+    const sc = document.querySelector("#shopModal .card");
+    if (sc) sc.scrollTop = 0;
+  }
+  function closeShopModal() {
+    document.getElementById("shopModal").classList.remove("show");
   }
 
   // Main game loop
@@ -3061,8 +3607,27 @@
       if (now >= stageEndTime) {
         triggerTimeOut();
       }
+      // ⏱️ 효과 아이템 남은 시간 표시도 1초 단위로 함께 갱신
+      if (effects.freeze > 0 || effects.shield > 0 || effects.lantern > 0 || effects.wallLock > 0) updateEffectBar();
     }
-    if (!gameOver && !waitingStart && !paused && cfg.hasChaser) {
+    const activePlay = !gameOver && !waitingStart && !paused;
+    // 🆕 효과 아이템 남은 시간(활성 플레이 중에만 흐른다 · 일시정지하면 멈춤)
+    if (activePlay) {
+      if (!effectTickAt) effectTickAt = now;
+      const edt = Math.min(120, Math.max(0, now - effectTickAt));
+      if (edt > 0) {
+        let ended = false;
+        for (const k of ["freeze", "shield", "lantern", "wallLock"]) {
+          if (effects[k] > 0) {
+            effects[k] = Math.max(0, effects[k] - edt);
+            if (effects[k] === 0) ended = true;
+          }
+        }
+        if (ended) updateHUD();
+      }
+    }
+    effectTickAt = now;
+    if (activePlay && cfg.hasChaser) {
       // Respawn dead chasers after 9s
       for (const c of chasers) {
         if (!c.alive && c.respawnAt && now >= c.respawnAt) {
@@ -3071,16 +3636,20 @@
           updateHUD();
         }
       }
-      if (now >= chasersActiveAt && now - lastChaserTick >= cfg.chaserMs) {
+      if (effects.freeze > 0) {
+        lastChaserTick = now; // ❄️ 빙결 중에는 추격자가 움직이지 않는다
+      } else if (now >= chasersActiveAt && now - lastChaserTick >= cfg.chaserMs) {
         lastChaserTick = now;
         let chaserMoved = false;
         for (const c of chasers) {
           if (!c.alive) continue;
           const p = bfsPath(c.x, c.y, player.x, player.y);
           if (p.length) {
+            // 🛡️ 무적 방패 중에는 추격자가 플레이어 칸으로 들어오지 못한다
+            if (effects.shield > 0 && p[0].x === player.x && p[0].y === player.y) continue;
             c.x = p[0].x; c.y = p[0].y;
             chaserMoved = true;
-            if (c.x === player.x && c.y === player.y) { triggerGameOver(); break; }
+            if (effects.shield <= 0 && c.x === player.x && c.y === player.y) { triggerGameOver(); break; }
           }
         }
         // A chaser stepping in or out of SNIPE_RANGE must flip the 🔫 button at once.
@@ -3089,7 +3658,8 @@
     }
     // 🌀 The living-maze clock runs only while the stage is actually being played:
     // pause and the start screen freeze it exactly like the stage timer.
-    if (!gameOver && !waitingStart && !paused && stage >= LIVING_FROM_STAGE) {
+    // 🔒 벽 잠금 효과가 남아 있는 동안에는 살아있는 벽의 시계가 멈춘다.
+    if (activePlay && stage >= LIVING_FROM_STAGE && effects.wallLock <= 0) {
       advanceLivingClock(now);
     } else {
       livingClockAt = now;   // frozen: the next play frame must not count the gap
@@ -3172,6 +3742,50 @@
     return Math.max(0.5, Math.min(dpr, 2048 / Math.max(w, h)));
   }
 
+  // 🧱 챕터별 벽 재질 스트로크 (한 번 만든 벽 경로를 겹겹이 발라 재질을 낸다)
+  function strokeWallsByChapter(c2, wallPath, cell, ch) {
+    const lw = Math.max(1.8, Math.min(5.2, cell * 0.16));
+    c2.save();
+    c2.lineCap = "round";
+    c2.lineJoin = "round";
+    c2.setLineDash([]);
+    if (ch === 0) {
+      // Ch.1 고대 우주 돌벽돌 신전 — 거친 석조 블록 + 횃불빛
+      c2.save(); c2.strokeStyle = "#2b1c0f"; c2.lineWidth = lw * 1.85; c2.shadowColor = "rgba(245,158,11,0.55)"; c2.shadowBlur = 8; c2.stroke(wallPath); c2.restore();
+      c2.save(); c2.strokeStyle = "#a98258"; c2.lineWidth = lw * 1.16; c2.stroke(wallPath); c2.restore();
+      c2.save(); c2.strokeStyle = "#e8c896"; c2.lineWidth = Math.max(1, lw * 0.42); c2.stroke(wallPath); c2.restore();
+      c2.save(); c2.strokeStyle = "rgba(255,236,200,0.55)"; c2.lineWidth = Math.max(0.7, lw * 0.16); c2.setLineDash([Math.max(2, cell * 0.2), Math.max(3, cell * 0.33)]); c2.stroke(wallPath); c2.restore();
+    } else if (ch === 1) {
+      // Ch.2 우주 정거장 네온 메탈 — 강철 패널 + 청록 네온
+      c2.save(); c2.strokeStyle = "#0f172a"; c2.lineWidth = lw * 1.95; c2.shadowColor = "rgba(34,211,238,0.5)"; c2.shadowBlur = 7; c2.stroke(wallPath); c2.restore();
+      c2.save(); c2.strokeStyle = "#64748b"; c2.lineWidth = lw * 1.12; c2.stroke(wallPath); c2.restore();
+      c2.save(); c2.strokeStyle = "#94a3b8"; c2.lineWidth = Math.max(0.8, lw * 0.3); c2.stroke(wallPath); c2.restore();
+      c2.save(); c2.strokeStyle = "#22d3ee"; c2.lineWidth = Math.max(1.1, lw * 0.4); c2.shadowColor = "#22d3ee"; c2.shadowBlur = 12; c2.stroke(wallPath); c2.restore();
+    } else if (ch === 2) {
+      // Ch.3 에메랄드 크리스탈 — 겹겹의 결정 + 유리 빛
+      c2.save(); c2.strokeStyle = "#022c22"; c2.lineWidth = lw * 2.05; c2.shadowColor = "rgba(52,211,153,0.65)"; c2.shadowBlur = 11; c2.stroke(wallPath); c2.restore();
+      c2.save(); c2.strokeStyle = "#0d9488"; c2.lineWidth = lw * 1.28; c2.stroke(wallPath); c2.restore();
+      c2.save(); c2.strokeStyle = "#34d399"; c2.lineWidth = lw * 0.72; c2.stroke(wallPath); c2.restore();
+      c2.save(); c2.strokeStyle = "#d1fae5"; c2.lineWidth = Math.max(0.8, lw * 0.24); c2.shadowColor = "#6ee7b7"; c2.shadowBlur = 9; c2.stroke(wallPath); c2.restore();
+    } else if (ch === 3) {
+      // Ch.4 흑요석 마그마 — 검은 흑요석 + 균열 사이 붉은 마그마
+      c2.save(); c2.strokeStyle = "#050505"; c2.lineWidth = lw * 2.15; c2.shadowColor = "rgba(255,90,31,0.5)"; c2.shadowBlur = 8; c2.stroke(wallPath); c2.restore();
+      c2.save(); c2.strokeStyle = "#3f3f46"; c2.lineWidth = lw * 1.15; c2.stroke(wallPath); c2.restore();
+      c2.save(); c2.strokeStyle = "#18181b"; c2.lineWidth = lw * 0.55; c2.stroke(wallPath); c2.restore();
+      c2.save(); c2.strokeStyle = "#ff5a1f"; c2.lineWidth = Math.max(1.2, lw * 0.42); c2.shadowColor = "#ff7a1a"; c2.shadowBlur = 14; c2.stroke(wallPath); c2.restore();
+      c2.save(); c2.strokeStyle = "#fde047"; c2.lineWidth = Math.max(0.7, lw * 0.16); c2.setLineDash([Math.max(2, cell * 0.14), Math.max(4, cell * 0.5)]); c2.stroke(wallPath); c2.restore();
+    } else {
+      // Ch.5 황금 우주 성전 — 금장 프레임 + 장식 하이라이트
+      c2.save(); c2.strokeStyle = "#4a2c00"; c2.lineWidth = lw * 2.15; c2.shadowColor = "rgba(250,204,21,0.65)"; c2.shadowBlur = 12; c2.stroke(wallPath); c2.restore();
+      c2.save(); c2.strokeStyle = "#b45309"; c2.lineWidth = lw * 1.28; c2.stroke(wallPath); c2.restore();
+      c2.save(); c2.strokeStyle = "#f59e0b"; c2.lineWidth = lw * 0.78; c2.stroke(wallPath); c2.restore();
+      c2.save(); c2.strokeStyle = "#fde047"; c2.lineWidth = Math.max(1, lw * 0.42); c2.shadowColor = "#fde047"; c2.shadowBlur = 10; c2.stroke(wallPath); c2.restore();
+      c2.save(); c2.strokeStyle = "#fffbeb"; c2.lineWidth = Math.max(0.7, lw * 0.16); c2.stroke(wallPath); c2.restore();
+      c2.save(); c2.strokeStyle = "rgba(255,247,204,0.75)"; c2.lineWidth = Math.max(0.7, lw * 0.2); c2.setLineDash([Math.max(1.5, cell * 0.08), Math.max(4, cell * 0.34)]); c2.stroke(wallPath); c2.restore();
+    }
+    c2.restore();
+  }
+
   function buildMazeCache(cell, s) {
     const cw = Math.max(1, Math.round(cell * cols)), chh = Math.max(1, Math.round(cell * rows));
     mazeCacheCanvas.width = Math.max(1, Math.round(cw * s));
@@ -3179,10 +3793,48 @@
     const c2 = mazeCacheCtx;
     c2.setTransform(s, 0, 0, s, 0, 0);
     c2.clearRect(0, 0, cw, chh);
+    const ch = cfg.chapterIdx || 0;
 
-    // Subtle floor glow inside maze
-    c2.fillStyle = "rgba(8, 12, 24, 0.65)";
-    c2.fillRect(0, 0, cw, chh);
+    // 🪟 반투명 바닥: 은하수 배경이 비치도록 챕터별 색·문양만 살짝 덮는다
+    if (ch === 0) {
+      c2.fillStyle = "rgba(42, 26, 12, 0.50)"; c2.fillRect(0, 0, cw, chh);
+      for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+        if ((x + y) % 2 === 0) { c2.fillStyle = "rgba(255, 186, 110, 0.045)"; c2.fillRect(x * cell, y * cell, cell, cell); }
+      }
+      c2.strokeStyle = "rgba(255, 205, 140, 0.07)"; c2.lineWidth = 1;
+      c2.beginPath(); for (let x = 1; x < cols; x++) { c2.moveTo(x * cell, 0); c2.lineTo(x * cell, chh); } for (let y = 1; y < rows; y++) { c2.moveTo(0, y * cell); c2.lineTo(cw, y * cell); } c2.stroke();
+    } else if (ch === 1) {
+      c2.fillStyle = "rgba(8, 22, 34, 0.54)"; c2.fillRect(0, 0, cw, chh);
+      c2.strokeStyle = "rgba(56, 189, 248, 0.10)"; c2.lineWidth = 1;
+      c2.beginPath(); for (let x = 1; x < cols; x++) { c2.moveTo(x * cell, 0); c2.lineTo(x * cell, chh); } for (let y = 1; y < rows; y++) { c2.moveTo(0, y * cell); c2.lineTo(cw, y * cell); } c2.stroke();
+      c2.fillStyle = "rgba(125, 211, 252, 0.16)";
+      for (let y = 0; y < rows; y += 2) for (let x = 0; x < cols; x += 2) { c2.beginPath(); c2.arc(x * cell + cell * 0.5, y * cell + cell * 0.5, Math.max(0.7, cell * 0.035), 0, Math.PI * 2); c2.fill(); }
+    } else if (ch === 2) {
+      c2.fillStyle = "rgba(3, 32, 27, 0.52)"; c2.fillRect(0, 0, cw, chh);
+      c2.fillStyle = "rgba(110, 231, 183, 0.055)";
+      for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+        if ((x * 3 + y * 5) % 7 === 0) {
+          const cx0 = x * cell + cell * 0.5, cy0 = y * cell + cell * 0.5, r = cell * 0.36;
+          c2.beginPath(); c2.moveTo(cx0, cy0 - r); c2.lineTo(cx0 + r * 0.8, cy0); c2.lineTo(cx0, cy0 + r); c2.lineTo(cx0 - r * 0.8, cy0); c2.closePath(); c2.fill();
+        }
+      }
+    } else if (ch === 3) {
+      c2.fillStyle = "rgba(20, 7, 5, 0.62)"; c2.fillRect(0, 0, cw, chh);
+      c2.strokeStyle = "rgba(255, 100, 30, 0.13)"; c2.lineWidth = Math.max(1, cell * 0.035);
+      for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+        if ((x * 7 + y * 11) % 5 === 0) {
+          const cx0 = x * cell, cy0 = y * cell;
+          c2.beginPath(); c2.moveTo(cx0 + cell * 0.15, cy0 + cell * 0.2); c2.lineTo(cx0 + cell * 0.45, cy0 + cell * 0.55); c2.lineTo(cx0 + cell * 0.3, cy0 + cell * 0.8); c2.lineTo(cx0 + cell * 0.75, cy0 + cell * 0.9); c2.stroke();
+        }
+      }
+    } else {
+      c2.fillStyle = "rgba(26, 17, 4, 0.50)"; c2.fillRect(0, 0, cw, chh);
+      for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+        if ((x + y) % 2 === 0) { c2.fillStyle = "rgba(250, 204, 21, 0.045)"; c2.fillRect(x * cell, y * cell, cell, cell); }
+      }
+      c2.strokeStyle = "rgba(250, 204, 21, 0.10)"; c2.lineWidth = 1;
+      c2.beginPath(); for (let x = 0; x < cols; x++) { c2.moveTo(x * cell, 0); c2.lineTo((x + 1) * cell, chh / Math.max(1, cols)); } c2.stroke();
+    }
 
     // Entrance Gate at (0,0)
     c2.save();
@@ -3215,28 +3867,41 @@
     c2.stroke();
     c2.restore();
 
-    // Maze Walls (Colorful neon gradient!)
-    const hue = cfg.hue;
-    c2.save();
-    c2.strokeStyle = `hsl(${(hue + 190) % 360}, 88%, 68%)`;
-    c2.shadowColor = `hsla(${(hue + 190) % 360}, 95%, 60%, 0.55)`;
-    c2.shadowBlur = 6;
-    c2.lineWidth = Math.max(1.5, Math.min(3.5, cell * 0.12));
-    c2.lineCap = "round";
-    c2.beginPath();
+    // 🧱 Maze walls — every wall segment once, stroked with this chapter's material
+    const wallPath = new Path2D();
     for (let y = 0; y < rows; y++) {
       for (let x = 0; x < cols; x++) {
         const x1 = x * cell, y1 = y * cell;
         const x2 = x1 + cell, y2 = y1 + cell;
         const w = grid[y][x].w;
-        if (w[0]) { c2.moveTo(x1, y1); c2.lineTo(x2, y1); }
-        if (w[1]) { c2.moveTo(x2, y1); c2.lineTo(x2, y2); }
-        if (w[2] && y === rows - 1) { c2.moveTo(x1, y2); c2.lineTo(x2, y2); }
-        if (w[3] && x === 0) { c2.moveTo(x1, y1); c2.lineTo(x1, y2); }
+        if (w[0]) { wallPath.moveTo(x1, y1); wallPath.lineTo(x2, y1); }
+        if (w[1]) { wallPath.moveTo(x2, y1); wallPath.lineTo(x2, y2); }
+        if (w[2] && y === rows - 1) { wallPath.moveTo(x1, y2); wallPath.lineTo(x2, y2); }
+        if (w[3] && x === 0) { wallPath.moveTo(x1, y1); wallPath.lineTo(x1, y2); }
       }
     }
-    c2.stroke();
-    c2.restore();
+    strokeWallsByChapter(c2, wallPath, cell, ch);
+
+    // Chapter decorative studs/glints at some wall intersections
+    if (ch === 4 || ch === 2) {
+      c2.save();
+      c2.fillStyle = ch === 4 ? "rgba(255,251,235,0.85)" : "rgba(209,250,229,0.8)";
+      for (let y = 0; y <= rows; y += 2) for (let x = 0; x <= cols; x += 2) {
+        if ((x * 5 + y * 3) % 4 !== 0) continue;
+        const vx = x * cell, vy = y * cell;
+        c2.beginPath(); c2.arc(vx, vy, Math.max(0.9, cell * 0.05), 0, Math.PI * 2); c2.fill();
+      }
+      c2.restore();
+    }
+    if (ch === 3) {
+      c2.save();
+      c2.fillStyle = "rgba(255,90,31,0.5)";
+      for (let y = 0; y <= rows; y += 3) for (let x = 0; x <= cols; x += 3) {
+        if ((x + y) % 2 !== 0) continue;
+        c2.beginPath(); c2.arc(x * cell, y * cell, Math.max(1, cell * 0.055), 0, Math.PI * 2); c2.fill();
+      }
+      c2.restore();
+    }
   }
 
   // Blit the cached board; re-rasterise only when the stage, board size, cell size, theme
@@ -3246,7 +3911,7 @@
   function blitMazeCache(ox, oy, cell, dpr) {
     const buildCell = Math.max(1, Math.round(cell));
     const s = mazeCacheScale(buildCell, dpr);
-    const key = `${stage}|${cols}x${rows}|${buildCell}|${Math.round(cfg.hue)}|${wallRevision}|${s.toFixed(3)}`;
+    const key = `${stage}|${cols}x${rows}|${buildCell}|${cfg.chapterIdx}|${cfg.isBonus ? 1 : 0}|${Math.round(cfg.hue)}|${wallRevision}|${s.toFixed(3)}`;
     if (key !== mazeCacheKey) {
       buildMazeCache(buildCell, s);
       mazeCacheKey = key;
@@ -3487,6 +4152,75 @@
     ctx.restore();
   }
 
+  // 🗺️ 챕터별 살아있는 분위기(매 프레임 조명 효과만 가볍게 그린다)
+  function drawChapterAmbience(ox, oy, cell, now) {
+    if (!cfg) return;
+    const bw = cell * cols, bh = cell * rows;
+    const ch = cfg.chapterIdx || 0;
+    ctx.save();
+    ctx.beginPath(); ctx.rect(ox, oy, bw, bh); ctx.clip();
+    if (ch === 0) {
+      // 고대 신전: 느리게 떠오르는 횃불 불씨
+      ctx.globalCompositeOperation = "lighter";
+      for (let i = 0; i < 6; i++) {
+        const ph = (now * 0.00018 + i * 0.37) % 1;
+        const ex = ox + bw * (0.1 + ((i * 0.173 + 0.07) % 0.8));
+        const ey = oy + bh * (0.95 - ph * 0.9);
+        ctx.globalAlpha = Math.sin(ph * Math.PI) * 0.55;
+        ctx.fillStyle = i % 2 ? "#fbbf24" : "#fb923c";
+        ctx.beginPath(); ctx.arc(ex + Math.sin(now * 0.002 + i) * cell * 0.25, ey, Math.max(1.2, cell * 0.06), 0, Math.PI * 2); ctx.fill();
+      }
+    } else if (ch === 1) {
+      // 우주 정거장: 청록 스캔라인이 위에서 아래로
+      const ph = (now % 2600) / 2600;
+      const y = oy + bh * ph;
+      const g = ctx.createLinearGradient(ox, 0, ox + bw, 0);
+      g.addColorStop(0, "rgba(34,211,238,0)");
+      g.addColorStop(0.5, "rgba(34,211,238,0.22)");
+      g.addColorStop(1, "rgba(34,211,238,0)");
+      ctx.fillStyle = g; ctx.fillRect(ox, y - 1.5, bw, 3);
+    } else if (ch === 2) {
+      // 에메랄드 크리스탈: 반짝이는 크리스탈 글린트
+      ctx.globalCompositeOperation = "lighter";
+      for (let i = 0; i < 8; i++) {
+        const gx = ox + bw * ((i * 0.117 + 0.05) % 0.92);
+        const gy = oy + bh * ((i * 0.231 + 0.11) % 0.9);
+        const tw = Math.max(0, Math.sin(now * 0.0026 + i * 1.7));
+        if (tw < 0.25) continue;
+        ctx.globalAlpha = (tw - 0.25) * 0.9;
+        ctx.strokeStyle = "#a7f3d0"; ctx.lineWidth = Math.max(1, cell * 0.045);
+        const r = cell * (0.18 + 0.22 * tw);
+        ctx.beginPath(); ctx.moveTo(gx - r, gy); ctx.lineTo(gx + r, gy); ctx.moveTo(gx, gy - r); ctx.lineTo(gx, gy + r); ctx.stroke();
+      }
+    } else if (ch === 3) {
+      // 흑요석 마그마: 붉은 열기 맥동 + 위로 피어오르는 불티
+      const pulse = 0.5 + 0.5 * Math.sin(now * 0.0022);
+      ctx.globalCompositeOperation = "lighter";
+      const vg = ctx.createRadialGradient(ox + bw / 2, oy + bh / 2, Math.min(bw, bh) * 0.15, ox + bw / 2, oy + bh / 2, Math.max(bw, bh) * 0.72);
+      vg.addColorStop(0, "rgba(255,90,31,0)");
+      vg.addColorStop(1, `rgba(255,60,10,${(0.07 + 0.05 * pulse).toFixed(3)})`);
+      ctx.fillStyle = vg; ctx.fillRect(ox, oy, bw, bh);
+      for (let i = 0; i < 7; i++) {
+        const ph = (now * 0.00028 + i * 0.29) % 1;
+        const ex = ox + bw * ((i * 0.157 + 0.08) % 0.88);
+        const ey = oy + bh * (1 - ph);
+        ctx.globalAlpha = Math.sin(ph * Math.PI) * 0.65;
+        ctx.fillStyle = i % 3 === 0 ? "#fde047" : "#fb923c";
+        ctx.beginPath(); ctx.arc(ex, ey, Math.max(1, cell * 0.05), 0, Math.PI * 2); ctx.fill();
+      }
+    } else {
+      // 황금 성전: 금빛 물결이 비스듬히 지나간다
+      const ph = (now % 4200) / 4200;
+      const x0 = ox - bw * 0.4 + bw * 1.8 * ph;
+      const g = ctx.createLinearGradient(x0 - bw * 0.16, oy, x0 + bw * 0.16, oy + bh);
+      g.addColorStop(0, "rgba(250,204,21,0)");
+      g.addColorStop(0.5, "rgba(254,243,199,0.16)");
+      g.addColorStop(1, "rgba(250,204,21,0)");
+      ctx.fillStyle = g; ctx.fillRect(ox, oy, bw, bh);
+    }
+    ctx.restore();
+  }
+
   function draw(now) {
     // Cap the backing store at 2×: an Android panel at DPR 3–3.5 rasterises 2–3× the
     // pixels for no visible gain, and that alone was costing frames.
@@ -3521,6 +4255,8 @@
       // Subtle dark veil so real spiral galaxy arms shine while maze walls stay crisp
       ctx.fillStyle = "rgba(4, 6, 16, 0.26)";
       ctx.fillRect(0, 0, W, H);
+      // 🗺️ 챕터별 은하수 위 옅은 색조(배경은 그대로 유지)
+      if (cfg && cfg.chapter) { ctx.fillStyle = cfg.chapter.bg; ctx.fillRect(0, 0, W, H); }
     } else {
       ctx.fillStyle = "#060812";
       ctx.fillRect(0, 0, W, H);
@@ -3620,6 +4356,7 @@
     }
     blitMazeCache(ox, oy, cell, dpr);
     drawLivingFlare(ox, oy, cell, now);
+    drawChapterAmbience(ox, oy, cell, now);
 
     // 🔍 Whole-maze view wears an even, uniform blind veil over the whole board: every
     // corridor stays visible at a glance, but the solution path no longer pops out. It is
@@ -3790,6 +4527,13 @@
           ctx.arc(cx + r * 0.32, cy - r * 0.1, Math.max(1.5, r * 0.19), 0, Math.PI * 2);
           ctx.fill();
         }
+        if (effects.freeze > 0) {
+          // ❄️ 빙결: 얼음 테두리
+          ctx.strokeStyle = "rgba(125, 211, 252, 0.95)";
+          ctx.lineWidth = Math.max(1.5, cell * 0.09);
+          ctx.shadowColor = "#38bdf8"; ctx.shadowBlur = 12;
+          ctx.beginPath(); ctx.arc(cx, cy, r * 1.28, 0, Math.PI * 2); ctx.stroke();
+        }
         ctx.restore();
       }
     };
@@ -3853,6 +4597,17 @@
       ctx.fill();
     }
     ctx.restore();
+
+    // 🛡️ 무적 방패: 플레이어를 두른 푸른 보호막 링
+    if (effects.shield > 0) {
+      ctx.save();
+      const sp = 0.84 + 0.16 * Math.sin(now * 0.01);
+      ctx.strokeStyle = "rgba(125, 211, 252, 0.95)";
+      ctx.shadowColor = "#38bdf8"; ctx.shadowBlur = 16;
+      ctx.lineWidth = Math.max(2, cell * 0.1) * sp;
+      ctx.beginPath(); ctx.arc(px, py, pr * 1.78, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    }
 
     // 🔫 Rounds in flight: a comet of light whose tail follows the open-corridor waypoints,
     // so the tracer is visibly never crossing a wall.
@@ -3940,12 +4695,18 @@
       ctx.restore();
     }
 
-    // Fog of War on Stage 201+
-    if (cfg.hasFog && now >= hintUntil) {
-      const rPx = cfg.fogRadius * cell;
-      const fog = ctx.createRadialGradient(px, py, rPx * 0.7, px, py, rPx);
+    // Fog of War — 151단계+: 기본 시야 = 판 면적의 약 1/4, 🔦 랜턴·💡 힌트 = 약 3/4
+    const hintFogWide = hintPath.length > 0 && now < hintUntil;
+    const wideSight = effects.lantern > 0 || hintFogWide;
+    if (cfg.hasFog) {
+      const rCells = wideSight ? cfg.fogRadiusWide : cfg.fogRadius;
+      const rPx = rCells * cell;
+      const outerPx = rPx * 1.18;
+      const fog = ctx.createRadialGradient(px, py, rPx * 0.55, px, py, outerPx);
       fog.addColorStop(0, "rgba(6, 8, 18, 0)");
-      fog.addColorStop(1, "rgba(6, 8, 18, 0.78)");
+      fog.addColorStop(0.55, "rgba(6, 8, 18, 0.06)");
+      fog.addColorStop(0.78, "rgba(6, 8, 18, 0.55)");
+      fog.addColorStop(1, "rgba(6, 8, 18, 0.88)");
       ctx.fillStyle = fog;
       ctx.fillRect(ox, oy, cell * cols, cell * rows);
 
@@ -3977,14 +4738,6 @@
     if (!gameOver) drawOpenDirections(px, py, pr, cell, now);
 
     if (transK < 1 || fadeK < 1) ctx.restore();
-
-    // Full-screen blind veil during 1s hint
-    if (hintPath.length && now < hintUntil) {
-      ctx.save();
-      ctx.fillStyle = "rgba(6, 8, 18, 0.62)";
-      ctx.fillRect(0, 0, W, H);
-      ctx.restore();
-    }
   }
 
   // ── 🤖 Anti-macro guard ───────────────────────────────────────────────────
@@ -4331,6 +5084,7 @@
     } else {
       return;
     }
+    effectTickAt = performance.now();
     const ov = document.getElementById("startOverlay");
     ov.style.background = "rgba(6,8,18,0.55)";
     ov.style.backdropFilter = "blur(3px)";
@@ -4386,12 +5140,8 @@
       return;
     }
     if (totalBombs() <= 0) {
-      // Demo purchase: 2 bombs for 1π (same pattern as the ammo and hint packs).
-      bombs += 2;
-      fundPool("bomb");   // 🏆 35% (0.35 π) of the 1π demo purchase joins the prize pool
-      saveProgress();
-      updateHUD();
-      sfx("pickup");
+      // 💣 부족하면 상점 가격(오픈 반값)으로 2개 충전 (데모 결제 → 상금 풀 적립)
+      buyItem("bomb");
       showToast(bt("bought") + " " + ft("buy"));
       return;
     }
@@ -4403,11 +5153,7 @@
   });
   document.getElementById("buyAmmoBtn").addEventListener("click", () => {
     ensureAudio();
-    ammo += 10;
-    fundPool("ammo");   // 🏆 35% (0.035 π) of the 0.1π demo purchase joins the pool
-    saveProgress();
-    updateHUD();
-    sfx("pickup");
+    buyItem("ammo");
     showToast(getUI().tBuyAmmo + " " + ft("buy"));
   });
   document.getElementById("hintBtn").addEventListener("click", () => {
@@ -4415,10 +5161,9 @@
     if (gameOver) return;
     let bought = false;
     if (hintCount <= 0) {
-      // 0.1π demo pack: top up +10 hints, then consume 1 for this use.
-      hintCount += 10;
+      // 힌트 10개 팩을 상점 가격으로 충전(데모 결제)한 뒤 바로 1개를 쓴다.
+      buyItem("hint");
       bought = true;
-      fundPool("hint");   // 🏆 35% (0.035 π) of the 0.1π demo purchase joins the pool
     }
     hintCount--;
     hintPath = bfsPath(player.x, player.y, exit.x, exit.y);
@@ -4440,7 +5185,8 @@
     else if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; }
   });
   document.getElementById("restartBtn").addEventListener("click", () => {
-    // Restarting without clearing loses this stage's floor pickups.
+    // Restarting without clearing loses this stage's floor pickups and breaks the streak.
+    resetSessionStreak();
     revertStagePickups();
     saveProgress();
     updateHUD();
@@ -4450,6 +5196,7 @@
   document.getElementById("resRetryBtn").addEventListener("click", () => {
     document.getElementById("resultModal").classList.remove("show");
     showFailNote(false);
+    resetSessionStreak();
     revertStagePickups();
     saveProgress();
     updateHUD();
@@ -4458,17 +5205,55 @@
   document.getElementById("resNextBtn").addEventListener("click", () => {
     document.getElementById("resultModal").classList.remove("show");
     showFailNote(false);
-    if (stage < 1000) stage++;
-    else stage = 1; // After clearing stage 1000, this button becomes "Go to Stage 1".
+    if (stage < MAX_STAGE) stage++;
+    else { stage = 1; resetSessionStreak(); } // After clearing stage 500, this button becomes "Go to Stage 1".
     saveProgress();
     generateMaze(stage);
     if (soundEnabled && audioCtx) startBGM();
   });
 
+  // 🔥 연승 2배(광고 시청 시뮬레이션) 버튼
+  document.getElementById("resAdDoubleBtn").addEventListener("click", () => {
+    if (!lastStreakBonus || lastStreakBonus.doubled || streakAdPending) return;
+    streakAdPending = true;
+    const b = document.getElementById("resAdDoubleBtn");
+    b.disabled = true;
+    b.textContent = "📺 광고 시청 중… (테스트 시뮬레이션)";
+    showToast("📺 광고 시청 중… (테스트 시뮬레이션)");
+    setTimeout(() => {
+      streakAdPending = false;
+      if (!lastStreakBonus || lastStreakBonus.doubled) return;
+      lastStreakBonus.doubled = true;
+      ammo += lastStreakBonus.baseAmmo;
+      bombs += lastStreakBonus.baseBomb;
+      saveProgress();
+      updateHUD();
+      sfx("pickup");
+      const st = document.getElementById("resStreakText");
+      if (st) st.textContent = `📺 광고 2배 적용! 🔥 ${lastStreakBonus.streak}연승 +🔫${lastStreakBonus.baseAmmo}발 · +💣${lastStreakBonus.baseBomb}개 추가`;
+      b.textContent = "✅ 2배 보너스 적용 완료";
+      showToast("📺 광고 2배 연승 보너스 지급 완료!");
+    }, 1200);
+  });
+
+  // ⚡ 긴급 부활 버튼 (실패 화면, 진행률 50% 이상)
+  document.getElementById("resReviveBtn").addEventListener("click", () => {
+    ensureAudio();
+    payAndRevive();
+  });
+
+  // 🛒 상점 · 🎒 보관함 버튼
+  document.getElementById("shopBtn").addEventListener("click", () => { ensureAudio(); openShopModal(); });
+  document.getElementById("bagBtn").addEventListener("click", () => { ensureAudio(); openShopModal(); });
+  document.getElementById("shopCloseBtn").addEventListener("click", closeShopModal);
+  document.getElementById("shopModal").addEventListener("click", (e) => {
+    if (e.target && e.target.id === "shopModal") closeShopModal();
+  });
+
   // ── Top stage chip: a badge, not a step control ─────────────────────────
   // The one-stage ▼ / ▲ arrows are gone: progression is forward-only in normal play.
 
-  // ── Jump modal presets: one button per size bracket start (+ 1000) ─────────
+  // ── Jump modal presets: one button per size bracket start (+ 500) ─────────
   // One colour per bracket, cyan → violet → rose → amber → gold so the tiers read
   // apart at a glance; the floor map size sits under the stage number.
   const PRESET_COLORS = [
@@ -4483,10 +5268,10 @@
     const row = document.getElementById("presetRow");
     if (!row || row.childElementCount) return;
     const items = SIZE_BRACKETS.map(b => ({ st: b.from, size: b.size }));
-    items.push({ st: 1000, size: SIZE_BRACKETS[SIZE_BRACKETS.length - 1].size });
+    items.push({ st: MAX_STAGE, size: SIZE_BRACKETS[SIZE_BRACKETS.length - 1].size });
     items.forEach((it, i) => {
       const c = PRESET_COLORS[i % PRESET_COLORS.length];
-      const finalOne = it.st === 1000;
+      const finalOne = it.st === MAX_STAGE;
       const btn = document.createElement("button");
       btn.className = "preset" + (finalOne ? " gold" : "");
       btn.dataset.st = String(it.st);
@@ -4508,13 +5293,13 @@
   }
   buildPresetButtons();
 
-  // 🧪 테스트 빌드 전용: 자주 확인하는 단계로 한 번에 점프하는 버튼 (1·100·300·500·700·1000)
+  // 🧪 테스트 빌드 전용: 자주 확인하는 단계로 한 번에 점프하는 버튼 (1·51·101·201·301·401·500)
   function buildQuickButtons() {
     const row = document.getElementById("quickRow");
     if (!row || row.childElementCount) return;
-    [1, 100, 300, 500, 700, 1000].forEach((st) => {
+    [1, 51, 101, 201, 301, 401, 450, 500].forEach((st) => {
       const btn = document.createElement("button");
-      btn.className = "quick-jump" + (st === 1000 ? " gold" : "");
+      btn.className = "quick-jump" + (st === MAX_STAGE ? " gold" : "");
       btn.dataset.st = String(st);
       btn.textContent = String(st);
       btn.addEventListener("click", () => { if (freeJumpOn()) jumpToStage(st); });
@@ -4525,12 +5310,12 @@
 
   // 🧪 자유 이동은 테스트 빌드(FREE_STAGE_JUMP)와 개발자 모드(testerMode)에서만 켜진다.
   function freeJumpOn() { return testerMode || FREE_STAGE_JUMP; }
-  const JUMP_FREE_DESC = "🧪 테스트 버전: 1단계부터 1,000단계까지 원하는 단계로 바로 이동할 수 있어요.";
+  const JUMP_FREE_DESC = "🧪 테스트 빌드: 1단계부터 500단계까지 원하는 단계로 바로 이동할 수 있어요.";
 
   // Jump stage modal (locked to bestStage unless free jumping is on)
   function renderJumpModal() {
     const free = freeJumpOn();
-    const maxAllowed = free ? 1000 : bestStage;
+    const maxAllowed = free ? MAX_STAGE : bestStage;
     document.getElementById("jumpMaxLabel").textContent = `1 ~ ${maxAllowed}`;
     const ui = getUI();
     document.getElementById("jumpDesc").textContent = testerMode
@@ -4552,8 +5337,8 @@
   // 타이머·보드·안개·추격자·아이템 배치를 새로 만들고, 미완료 단계의 바닥 획득은 되돌린 뒤 저장한다.
   function jumpToStage(raw) {
     const free = freeJumpOn();
-    const maxAllowed = free ? 1000 : bestStage;
-    const val = Math.max(1, Math.min(1000, Math.round(Number(raw) || 1)));
+    const maxAllowed = free ? MAX_STAGE : bestStage;
+    const val = Math.max(1, Math.min(MAX_STAGE, Math.round(Number(raw) || 1)));
     // Normal play never goes back: only free jumping can revisit an earlier stage.
     if (!free && val < stage) {
       showToast(nb("noBack", { st: stage }));
@@ -4565,7 +5350,8 @@
       document.getElementById("jumpInput").value = maxAllowed;
       return false;
     }
-    // Jumping away from an un-cleared stage loses its floor pickups.
+    // Jumping away from an un-cleared stage loses its floor pickups and breaks the streak.
+    resetSessionStreak();
     revertStagePickups();
     stage = val;
     saveProgress();
@@ -4586,7 +5372,7 @@
     renderJumpModal();
     document.getElementById("jumpModal").classList.add("show");
   });
-  let piUser = storeGet("piMaze1000Living_piUser") || "";
+  let piUser = storeGet("piMazeS1Test_piUser") || "";
   function renderPiLoginBtn() {
     const btn = document.getElementById("piLoginBtn");
     if (!btn) return;
@@ -4606,11 +5392,11 @@
     // Hackathon release hook: replace with Pi.authenticate(['username', 'payments'])
     if (piUser) {
       piUser = "";
-      storeRemove("piMaze1000Living_piUser");
+      storeRemove("piMazeS1Test_piUser");
       showToast(getUI().tPiOut);
     } else {
       piUser = "pi_player";
-      storeSet("piMaze1000Living_piUser", piUser);
+      storeSet("piMazeS1Test_piUser", piUser);
       showToast(getUI().tPiIn);
     }
     renderPiLoginBtn();
@@ -4618,60 +5404,61 @@
   renderPiLoginBtn();
 
   // ══════════════════════════════════════════════════════════════════
-  // 🏆 이달의 상금 풀 & 월간 랭킹 — 시연용 데모 화면
+  // 🏆 커뮤니티 시즌 이벤트 보상 (TOP 5) & 시즌 랭킹 — 시연용 데모 화면
   //  · 아이템 결제는 전부 데모이며 실제 Pi는 오가지 않습니다.
-  //  · 결제액의 35%가 이달의 상금 풀에 실시간으로 쌓입니다 (월간 20% · 주간 15%).
+  //  · 운영·광고 예산 기반 커뮤니티 시즌 이벤트 보상: 총 35% = 주간 15% + 월간 15% + 500단계 완주 5%.
+  //  · 주간·월간 15%는 각각 1~5등 80%(30·20·15·10·5%) + 5명 추첨 20%(1인당 4% < 5등 5%)로 지급.
   //  · 랭킹 참가자와 정산 결과도 시연용 샘플 데이터입니다.
-  //  · 문구는 이 파일 안에서 13개 언어로 번역되고, 그 밖의 언어는 영어를 씁니다.
   // ══════════════════════════════════════════════════════════════════
-  const POOL_KEY = "piMaze1000Living_demoPool_v1";
-  const POOL_PREV_KEY = "piMaze1000Living_demoPoolPrev_v1";
-  const POOL_SEED_PI = 350;          // 처음 열었을 때의 시연용 시작 상금 풀 (총 수익 1,000π의 35%)
-  // 시작 풀을 500.00 π → 350.00 π로 내린 것을 한 번만 반영하는 표식.
-  const POOL_SEED_MIGRATION_KEY = "piMaze1000Living_demoPool350_v1";
-  const POOL_RATE = 0.35;            // 결제액 중 상금 풀로 적립되는 비율 (35%)
-  // 적립액의 몫: 월간 20% · 주간 15% → 총 풀의 20/35, 15/35
-  const POOL_SPLIT = { month: 20 / 35, week: 15 / 35 };
+  const POOL_KEY = "piMazeS1Test_demoPool_v1";
+  const POOL_PREV_KEY = "piMazeS1Test_demoPoolPrev_v1";
+  const POOL_SEED_PI = 350;          // 시연용 시작 보상 풀 (월 순수익 1,000π의 35% 가정)
+  const POOL_SEED_MIGRATION_KEY = "piMazeS1Test_demoPool350_v1";
+  const POOL_RATE = 0.35;            // 운영·광고 예산 중 보상 풀로 배정하는 비율 (35%)
+  // 총 풀 35%의 몫: 주간 15% · 월간 15% · 500단계 완주 5%
+  const POOL_SPLIT = { week: 15 / 35, month: 15 / 35, finish: 5 / 35 };
   const POOL_MIN_PAYOUT = 1;         // 최소 지급 1π — 미달분은 다음 회차로 이월
   const POOL_GAS_FEE = 0.01;         // 실제 송금 시 제하는 네트워크 가스비
-  const PI_PRICE = { ammo: 0.1, hint: 0.1, bomb: 1 };
-  // 월간 상금(20%) 안에서: 1~3위가 20 / 12 / 8, 월간 TOP 10이 40%, 완주자 추첨이 20%.
-  const POOL_SHARE = { first: 0.20, second: 0.12, third: 0.08, top10: 0.40, draw: 0.20 };
+  // 주간·월간 15% 안에서: 1~5등 80%(30/20/15/10/5%) + 5명 추첨 20%(1인당 4% < 5등 5%)
+  const POOL_SHARE = { first: 0.30, second: 0.20, third: 0.15, fourth: 0.10, fifth: 0.05, draw: 0.20 };
   const REWARD_DEMO_PLAYERS = [
-    { handle: "@astro_kim",   score: 2148300, bestStage: 997, stars: 2951 },
-    { handle: "@pi_runner",   score: 1903700, bestStage: 964, stars: 2846 },
-    { handle: "@starfox_pi",  score: 1682400, bestStage: 921, stars: 2708 },
-    { handle: "@maze_master", score: 1451900, bestStage: 884, stars: 2574 },
-    { handle: "@luna_pioneer",score: 1214600, bestStage: 842, stars: 2409 },
-    { handle: "@pi_sniper",   score: 968200,  bestStage: 793, stars: 2216 },
-    { handle: "@cosmic_jin",  score: 742500,  bestStage: 731, stars: 1978 },
-    { handle: "@neon_hyun",   score: 526800,  bestStage: 655, stars: 1712 },
-    { handle: "@dawn_hanul",  score: 96400,   bestStage: 341, stars: 812 }
+    { handle: "@astro_kim",   score: 780400, bestStage: 499, stars: 1474 },
+    { handle: "@pi_runner",   score: 691200, bestStage: 487, stars: 1418 },
+    { handle: "@starfox_pi",  score: 611500, bestStage: 476, stars: 1362 },
+    { handle: "@maze_master", score: 528800, bestStage: 465, stars: 1304 },
+    { handle: "@luna_pioneer",score: 442300, bestStage: 452, stars: 1221 },
+    { handle: "@pi_sniper",   score: 350100, bestStage: 441, stars: 1108 },
+    { handle: "@cosmic_jin",  score: 271500, bestStage: 430, stars: 988 },
+    { handle: "@neon_hyun",   score: 186800, bestStage: 412, stars: 856 },
+    { handle: "@dawn_hanul",  score: 64200,  bestStage: 251, stars: 406 }
   ];
   const REWARD_I18N = {
-    ko: { title: "이달의 상금 풀 & 랭킹", demo: "시연용 데모", pool: "이달의 총 상금 풀 (35%)",
-          note: "아이템 결제 수익의 35% 실시간 적립 (월간 20% · 주간 15%)",
-          distTitle: "상금 배분 (총 풀 35% 기준)",
-          d1: "월간 상금 (20% · 매월 1일)", t1: "1,000단계 TOP 3 40% · 월간 TOP 10 40% · 완주 추첨 20%",
-          d2: "주간 상금 (15% · 전달 이월, 매주 일)", t2: "주당 {a} π",
+    ko: { title: "커뮤니티 시즌 이벤트 보상 & 랭킹", demo: "시연용 데모",
+          pool: "커뮤니티 시즌 이벤트 보상 풀 (35%)",
+          note: "운영·광고 예산 기반 커뮤니티 시즌 이벤트 보상 · 주간 15% + 월간 15% + 500단계 완주 5%",
+          distTitle: "보상 배분 (총 풀 35% 기준)",
+          d1: "주간 보상 (15% · 매주 일요일)", t1: "1~5등 80% (30·20·15·10·5%) · 5명 추첨 20% (추첨 1인당 < 5등)",
+          d2: "월간 보상 (15% · 매월 1일)", t2: "1~5등 80% (30·20·15·10·5%) · 5명 추첨 20% (추첨 1인당 < 5등)",
+          d3: "500단계 완주 풀 (5%)", t3: "500단계 완주자 전원 분배",
           rulesTitle: "지급 · 이월 규칙",
           r1: "최소 지급 1π 이상 (미만 시 다음 회차로 이월 합산)",
           r2: "실제 송금 시 네트워크 가스비({f}π) 제외 후 지급",
-          r3: "풀 규모가 최소 기준 미달 시 다음 달로 이월 누적 가능",
-          p1: "1위", p2: "2위", p3: "3위", next: "다음 정산일", nextVal: "매월 1일 00:00 (월간 20% 지급 · 주간 15% 이월)",
-          lbTitle: "월간 랭킹 TOP 10", myRank: "내 순위 #{r}", me: "나",
+          r3: "운영·광고 예산 기반 커뮤니티 시즌 이벤트 보상이며, 미달·잔여분은 다음 회차로 이월 누적됩니다",
+          p1: "1위", p2: "2위", p3: "3위", p4: "4위", p5: "5위", next: "다음 정산일",
+          nextVal: "매월 1일 00:00 (월간 15% 지급 · 주간 15% 누적 · 완주 풀 5%)",
+          lbTitle: "시즌 랭킹 TOP 10", myRank: "내 순위 #{r}", me: "나",
           colRank: "순위", colPlayer: "플레이어", colScore: "점수", colStage: "최고단계", colStars: "별",
           settle: "🔄 매월 1일 정산 시연", restore: "↺ 시연 데이터 복원", close: "닫기",
           poHead: "정산 완료 (시연)", poDate: "정산일 {d}", poWinner: "{r} {n} · {a} π",
-          poRest: "월간 TOP 10 40% = {a} π · 완주자 추첨 20% = {b} π도 함께 지급",
-          poCarry: "주간 15% = {c} π는 이월 — 다음 회차에 합산",
+          poRest: "5명 추첨 20% = {a} π (1인당 {b} π · 5등 {c} π보다 적음)",
+          poCarry: "주간 15% = {c} π · 완주 풀 5% = {d} π는 풀에 남아 다음 회차로 이어집니다",
           poHeld: "최소 지급(1π) 미달분 {a} π도 이월 합산",
-          poTotal: "월간 20% 중 {p} π 지급 · 풀에는 {c} π가 이월로 남아 있어요",
-          poHeldAll: "월간 20%({m} π)가 최소 지급 1π에 못 미쳐 전액 다음 회차로 이월했어요",
+          poTotal: "월간 15% 중 {p} π 지급 · 풀에는 {c} π가 다음 회차로 남아 있어요",
+          poHeldAll: "월간 15%({m} π)가 최소 지급 1π에 못 미쳐 전액 다음 회차로 이월했어요",
           held: "이월",
-          poEmpty: "정산할 상금 풀이 없어요 — 먼저 데모 결제로 풀을 채워 보세요",
-          restored: "시연 데이터를 복원했어요 (상금 풀 {a} π)",
-          certTitle: "COSMIC MASTER", certSub: "1,000단계 완주 인증" },
+          poEmpty: "정산할 보상 풀이 없어요 — 먼저 데모 결제로 풀을 채워 보세요",
+          restored: "시연 데이터를 복원했어요 (보상 풀 {a} π)",
+          certTitle: "SEASON 1 MASTER", certSub: "500단계 완주 인증" },
     en: { title: "This month's prize pool & ranking", demo: "DEMO", pool: "This month's total pool (35%)",
           note: "35% of item purchases added live (monthly 20% · weekly 15%)",
           distTitle: "Prize split (of the 35% pool)",
@@ -4989,16 +5776,15 @@
     demoPoolPi = pi3(demoPoolPi + pi);
     saveDemoPool();
   }
-  // 총 상금 풀을 월간(20%) · 주간(15%) 몫으로 나눕니다.
+  // 총 보상 풀을 주간(15%) · 월간(15%) · 500단계 완주(5%) 몫으로 나눕니다.
   function poolSplit(pool) {
     const p = Number(pool) || 0;
-    return { month: p * POOL_SPLIT.month, week: p * POOL_SPLIT.week };
+    return { week: p * POOL_SPLIT.week, month: p * POOL_SPLIT.month, finish: p * POOL_SPLIT.finish };
   }
-  // 데모 결제 한 건이 상금 풀에 35%를 적립합니다 (0.1π → 0.035π, 1π → 0.35π).
-  function fundPool(kind) {
-    const price = PI_PRICE[kind];
-    if (!price) return;
-    addToDemoPool(pi3(price * POOL_RATE));
+  // 데모 결제 한 건(달러 기준가)이 보상 풀에 35%를 적립합니다 (π 환산 금액 기준).
+  function fundPoolUsd(usd) {
+    if (!(usd > 0)) return;
+    addToDemoPool(pi3(piFromUsd(usd) * POOL_RATE));
     const rw = document.getElementById("rewardModal");
     if (rw && rw.classList.contains("show")) renderReward();
   }
@@ -5017,7 +5803,7 @@
     rows.push({
       handle: "@" + (piUser || "dd_player"),
       score: Math.max(0, Math.round(score)),
-      bestStage: Math.max(1, Math.min(1000, Math.round(bestStage || 1))),
+      bestStage: Math.max(1, Math.min(MAX_STAGE, Math.round(bestStage || 1))),
       stars: Math.max(0, Math.round(totalStars || 0)),
       me: true
     });
@@ -5043,7 +5829,7 @@
   let rwLastSettlement = null;   // 이번 페이지 세션에서 방금 돌린 정산 시연 결과
   let rwTickTimer = null;
 
-  // 정산 결과 배너: 월간 20% 지급액 · 주간 15% 이월 · 최소 지급 미달분을 함께 보여 줍니다.
+  // 정산 결과 배너: 월간 15% 1~5등 + 5명 추첨 + 이월/완주 풀 안내
   function renderPayout() {
     const el = document.getElementById("rwPayout");
     if (!el) return;
@@ -5056,10 +5842,12 @@
       + line("🥇", s.winners[0], s.amt[0])
       + line("🥈", s.winners[1], s.amt[1])
       + line("🥉", s.winners[2], s.amt[2])
-      + (s.top10 > 0 || s.draw > 0
-          ? '<div class="rw-po-sub">' + esc(rt("poRest", { a: pi2(s.top10), b: pi2(s.draw) })) + "</div>" : "")
+      + line("4️⃣", s.winners[3], s.amt[3])
+      + line("5️⃣", s.winners[4], s.amt[4])
+      + (s.drawTotal > 0
+          ? '<div class="rw-po-sub">' + esc(rt("poRest", { a: pi2(s.drawTotal), b: pi2(s.drawEach), c: pi2(s.amt[4]) })) + "</div>" : "")
       + (s.held >= 0.005 ? '<div class="rw-po-sub">' + esc(rt("poHeld", { a: pi2(s.held) })) + "</div>" : "")
-      + '<div class="rw-po-sub">' + esc(rt("poCarry", { c: pi2(s.carry15) })) + "</div>"
+      + '<div class="rw-po-sub">' + esc(rt("poCarry", { c: pi2(s.carryWeek), d: pi2(s.finish) })) + "</div>"
       + '<div class="rw-po-sub">' + (s.paid > 0
           ? esc(rt("poTotal", { p: pi2(s.paid), c: pi2(s.carry) }))
           : esc(rt("poHeldAll", { m: pi2(s.monthly) }))) + "</div>";
@@ -5075,11 +5863,13 @@
     setT("rwPoolAmt", pi2(demoPoolPi));
     setT("rwPoolNote", rt("note"));
     setT("rwDistTitle", rt("distTitle"));
-    setT("rwD1", rt("d1")); setT("rwD2", rt("d2"));
-    setT("rwV1", pi2(split.month) + " π");
-    setT("rwV2", pi2(split.week) + " π");
+    setT("rwD1", rt("d1")); setT("rwD2", rt("d2")); setT("rwD3", rt("d3"));
+    setT("rwV1", pi2(split.week) + " π");
+    setT("rwV2", pi2(split.month) + " π");
+    setT("rwV3", pi2(split.finish) + " π");
     setT("rwV1sub", rt("t1"));
-    setT("rwV2sub", rt("t2", { a: pi2(split.week / 4) }));
+    setT("rwV2sub", rt("t2"));
+    setT("rwV3sub", rt("t3"));
     setT("rwRulesTitle", rt("rulesTitle"));
     setT("rwR1", rt("r1")); setT("rwR2", rt("r2", { f: String(POOL_GAS_FEE) })); setT("rwR3", rt("r3"));
     setT("rwNextK", rt("next"));
@@ -5122,39 +5912,46 @@
     }
   }
 
-  // "🔄 매월 1일 정산 시연": 총 풀의 월간 20%를 지급하고, 주간 15%(+ 최소 지급 미달분)는
-  // 다음 회차로 이월해 풀에 남깁니다. 실제 송금에서는 0.01π 가스비가 차감됩니다.
+  // "🔄 매월 1일 정산 시연": 월간 15%를 1~5등(80%) + 5명 추첨(20%)으로 지급하고,
+  // 주간 15%·완주 풀 5%(+ 최소 지급 미달분)는 풀에 남아 다음 회차로 이어집니다.
   function simulateSettlement() {
     const pool = demoPoolPi;
     if (pool <= 0) { showToast(rt("poEmpty")); return; }
     const rows = rewardStanding();
     const d = nextSettleDate();
-    const monthly = pi3(poolSplit(pool).month);
+    const sp = poolSplit(pool);
+    const monthly = pi3(sp.month);
     const bucket = (share) => pi3(monthly * share);
     // 최소 지급 1π 미만은 지급하지 않고 이월에 합산합니다.
     const pay = (amt) => (amt >= POOL_MIN_PAYOUT ? amt : 0);
-    const amt = [pay(bucket(POOL_SHARE.first)), pay(bucket(POOL_SHARE.second)), pay(bucket(POOL_SHARE.third))];
-    const top10 = pay(bucket(POOL_SHARE.top10));
-    const draw = pay(bucket(POOL_SHARE.draw));
-    const paid = pi3(amt[0] + amt[1] + amt[2] + top10 + draw);
-    const held = pi3(Math.max(0, monthly - paid)); // 최소 지급 미달로 남은 월간 몫
-    const carry15 = pi3(Math.max(0, pool - monthly)); // 주간 15%
-    const carry = pi3(Math.max(0, pool - paid));      // + 최소 지급 미달분 → 다음 회차 이월
+    const amt = [
+      pay(bucket(POOL_SHARE.first)), pay(bucket(POOL_SHARE.second)), pay(bucket(POOL_SHARE.third)),
+      pay(bucket(POOL_SHARE.fourth)), pay(bucket(POOL_SHARE.fifth))
+    ];
+    const drawTotal = pay(bucket(POOL_SHARE.draw));
+    const drawEach = pi3(drawTotal / 5);
+    const paid = pi3(amt.reduce((a, b) => a + b, 0) + drawTotal);
+    const held = pi3(Math.max(0, monthly - paid));
+    const carryWeek = pi3(sp.week);
+    const finish = pi3(sp.finish);
+    const carry = pi3(Math.max(0, pool - paid));
     rwLastSettlement = {
       pool: pool,
       monthly: monthly,
       paid: paid,
       date: d.getFullYear() + "." + String(d.getMonth() + 1).padStart(2, "0") + "." + String(d.getDate()).padStart(2, "0"),
-      winners: [rows[0].handle, rows[1].handle, rows[2].handle],
+      winners: [rows[0].handle, rows[1].handle, rows[2].handle, rows[3].handle, rows[4].handle],
       amt: amt,
-      top10: top10,
-      draw: draw,
+      drawTotal: drawTotal,
+      drawEach: drawEach,
+      drawNames: rows.slice(5, 10).map(r => r.handle),
       held: held,
-      carry15: carry15,
+      carryWeek: carryWeek,
+      finish: finish,
       carry: carry
     };
     try { storeSet(POOL_PREV_KEY, pi3s(pool)); } catch (_) {}
-    demoPoolPi = carry;          // 월간 20%만 지급되고 15%는 풀에 이월로 남습니다.
+    demoPoolPi = carry;          // 월간 15%만 지급되고 주간 15%·완주 5%는 풀에 남습니다.
     saveDemoPool();
     sfx("clear");
     renderReward();
@@ -5201,10 +5998,9 @@
 
 
   document.getElementById("testerQuickBtn").addEventListener("click", () => {
-    // 🧪 지인 테스트 빌드에서는 개발자 모드를 켤 수 없다(버튼도 숨겨져 있다).
-    if (FRIEND_TEST_MODE) return;
+    // 🧪 시즌 1 테스트 빌드: 개발자 모드 토글을 그대로 쓸 수 있다.
     testerMode = !testerMode;
-    storeSet("piMaze1000Living_tester", testerMode ? "1" : "0");
+    storeSet("piMazeS1Test_tester", testerMode ? "1" : "0");
     if (!testerMode) {
       showFullPath = false;
       if (stage > bestStage) {
@@ -5226,9 +6022,8 @@
   });
 
   document.getElementById("testerUnlockChk").addEventListener("change", (e) => {
-    if (FRIEND_TEST_MODE) { e.target.checked = false; return; }
     testerMode = e.target.checked;
-    storeSet("piMaze1000Living_tester", testerMode ? "1" : "0");
+    storeSet("piMazeS1Test_tester", testerMode ? "1" : "0");
     if (!testerMode) {
       showFullPath = false;
       if (stage > bestStage) {
@@ -5253,7 +6048,7 @@
     // 🧪 지인 테스트 빌드: 설명서는 한국어로 열리지만, ❓ 설명서의 언어 선택 줄에서 53개 언어를
     // 자유롭게 골라 볼 수 있다(고른 언어는 기억했다가 다음에 그 언어로 다시 연다).
     const dict = window.HELP_I18N || {};
-    const saved = storeGet("piMaze1000Living_helpLang");
+    const saved = storeGet("piMazeS1Test_helpLang");
     if (FRIEND_TEST_MODE) return (saved && dict[saved]) ? saved : "ko";
     if (saved && dict[saved]) return saved;
     const nav = (navigator.language || "ko").trim();
@@ -5316,6 +6111,9 @@
     };
     optSection("helpSizeBlock", "helpSizeT", "helpSizeB", "sizeT", "sizeB");
     optSection("helpBombBlock", "helpBombT", "helpBombB", "bombT", "bombB");
+    optSection("helpRetBlock", "helpRetT", "helpRetB", "retT", "retB");
+    optSection("helpChapterBlock", "helpChapterT", "helpChapterB", "chapterT", "chapterB");
+    optSection("helpShopBlock", "helpShopT", "helpShopB", "shopT", "shopB");
     optSection("helpFailBlock", "helpFailT", "helpFailB", "failT", "failB");
     optSection("helpMacroBlock", "helpMacroT", "helpMacroB", "macroT", "macroB");
     optSection("helpPoolBlock", "helpPoolT", "helpPoolB", "poolT", "poolB");
@@ -5418,8 +6216,8 @@
   }
   function getCheckedDays() {
     try {
-      const arr = JSON.parse(storeGet("piMaze1000Living_checkin_days") || "[]");
-      const last = storeGet("piMaze1000Living_checkin_date");
+      const arr = JSON.parse(storeGet("piMazeS1Test_checkin_days") || "[]");
+      const last = storeGet("piMazeS1Test_checkin_date");
       if (last && !arr.includes(last)) arr.push(last);
       return arr;
     } catch (_) { return []; }
@@ -5435,7 +6233,7 @@
     const checkedDays = getCheckedDays();
     const doneToday = checkedDays.includes(todayKey());
     const monthCount = checkedDays.filter(d => d.startsWith(ymPrefix)).length;
-    const streak = Number(storeGet("piMaze1000Living_streak") || "0");
+    const streak = Number(storeGet("piMazeS1Test_streak") || "0");
 
     const ui = getUI();
     // The mini calendar badge in the title already shows the date, so drop the 📅 emoji
@@ -5513,11 +6311,11 @@
     dailyAmmo = 2;
     dailyBombs = 1;
     dailyExpiresAt = Date.now() + 24 * 60 * 60 * 1000;
-    const streak = Number(storeGet("piMaze1000Living_streak") || "0") + 1;
+    const streak = Number(storeGet("piMazeS1Test_streak") || "0") + 1;
     days.push(tk);
-    storeSet("piMaze1000Living_checkin_days", JSON.stringify(days));
-    storeSet("piMaze1000Living_checkin_date", tk);
-    storeSet("piMaze1000Living_streak", String(streak));
+    storeSet("piMazeS1Test_checkin_days", JSON.stringify(days));
+    storeSet("piMazeS1Test_checkin_date", tk);
+    storeSet("piMazeS1Test_streak", String(streak));
     saveProgress();
     updateHUD();
     renderCheckinUI();
@@ -5585,11 +6383,15 @@
     applyHelpLang(initLang);
     sel.addEventListener("change", (e) => {
       const v = e.target.value;
-      storeSet("piMaze1000Living_helpLang", v);
+      storeSet("piMazeS1Test_helpLang", v);
       applyHelpLang(v);
     });
   })();
   renderCheckinUI();
+  // 🛒 상점 첫 렌더 + OKX PI-USDT 매 정시 시세 갱신(실패 시 저장/직전 시세 → fallback)
+  renderShop();
+  scheduleHourlyPiPrice();
+  refreshPiPrice(false);
   // The 24-hour clock keeps running while the page stays open: every half minute a
   // passed deadline drops the 🕒 part at once, and an open calendar keeps counting down.
   setInterval(() => {
@@ -5661,11 +6463,48 @@
           openSidesExit: livingOpenSides(exit.x, exit.y)
         },
         transK: transStartAt ? Math.min(1, Math.max(0, (performance.now() - transStartAt) / TRANSITION_MS)) : 1,
-        cacheSize: [mazeCacheCanvas.width, mazeCacheCanvas.height]
+        cacheSize: [mazeCacheCanvas.width, mazeCacheCanvas.height],
+        chapter: { idx: cfg.chapterIdx, id: cfg.chapter.id, num: cfg.chapter.num, name: cfg.chapter.name, color: cfg.chapter.color },
+        rank: (() => { const rk = getRankInfo(stage); return { tier: rk.tier, part: rk.part, label: rk.label, tierLabel: rk.tierLabel, color: rk.chapter.color, badge: document.getElementById("rankBadge") ? document.getElementById("rankBadge").textContent : "" }; })(),
+        bonus: { isBonus: cfg.isBonus, isBigBonus: cfg.isBigBonus },
+        fog: {
+          hasFog: cfg.hasFog,
+          radius: Math.round(cfg.fogRadius * 100) / 100,
+          radiusWide: Math.round(cfg.fogRadiusWide * 100) / 100,
+          areaRatio: cfg.hasFog ? Math.round((Math.PI * cfg.fogRadius * cfg.fogRadius / (cols * rows)) * 1000) / 1000 : 0,
+          wideRatio: cfg.hasFog ? Math.round((Math.PI * cfg.fogRadiusWide * cfg.fogRadiusWide / (cols * rows)) * 1000) / 1000 : 0,
+          wideActive: effects.lantern > 0 || (hintPath.length > 0 && performance.now() < hintUntil)
+        },
+        effects: { freeze: Math.round(effects.freeze), shield: Math.round(effects.shield), lantern: Math.round(effects.lantern), wallLock: Math.round(effects.wallLock) },
+        wallLockDurationMs: wallLockDurationMs(),
+        inv: { timeAdd: itemInv.timeAdd, freeze: itemInv.freeze, shield: itemInv.shield, lantern: itemInv.lantern, wallLock: itemInv.wallLock },
+        streak: sessionStreak, streakNextStage, lastStreakBonus: lastStreakBonus ? Object.assign({}, lastStreakBonus) : null,
+        revive: { used: reviveUsedThisStage, progress: Math.round(lastFailProgress * 1000) / 1000, kind: lastFailKind, buttonVisible: document.getElementById("resReviveBtn").style.display !== "none", affordable: lastFailProgress >= 0.5 },
+        price: { piUsd, src: piUsdSrc, at: piUsdAt, fallback: PI_PRICE_FALLBACK },
+        shop: SHOP_ITEMS.map(it => ({ id: it.id, name: it.name, usdRegular: it.usdRegular, usdSale: itemSaleUsd(it), pi: Math.round(piFromUsd(itemSaleUsd(it)) * 1000) / 1000, payOnly: !!it.payOnly })),
+        livingPeriod: livingIntervalMs(stage),
+        timeLimitSec: cfg.timeLimitSec, chaserCount: cfg.chaserCount, chaserMs: cfg.chaserMs,
+        weaponCount: cfg.weaponCount, hintCount, timeLeftMs: Math.max(0, Math.round(stageEndTime - performance.now())),
+        startPathLen: stageStartPathLen
       };
     },
     walls() { return grid.map(row => row.map(c => c.w.slice())); },
-    setStage(n) { stage = Math.max(1, Math.min(1000, n | 0)); generateMaze(stage); },
+    setStage(n) { stage = Math.max(1, Math.min(MAX_STAGE, n | 0)); generateMaze(stage); },
+    useItem(kind) { return useItem(kind); },
+    buyItem(id) { return buyItem(id); },
+    setInv(kind, n) { if (kind in itemInv) { itemInv[kind] = Math.max(0, n | 0); updateHUD(); return true; } return false; },
+    setStreak(n, next) { sessionStreak = Math.max(0, n | 0); streakNextStage = next || 0; updateHUD(); },
+    setEffects(o) { if (o) { for (const k of Object.keys(effects)) if (k in o) effects[k] = Math.max(0, o[k] | 0); updateHUD(); } },
+    payRevive() { return payAndRevive(); },
+    setTimeLeft(ms) { stageEndTime = performance.now() + Math.max(0, ms | 0); },
+    clearStage() { triggerClear(); },
+    failStage(kind) { if (kind === "time") triggerTimeOut(); else triggerGameOver(); },
+    openShop() { openShopModal(); },
+    closeShop() { closeShopModal(); },
+    renderShop() { renderShop(); return document.getElementById("shopList") ? document.getElementById("shopList").innerText : ""; },
+    refreshPrice(force) { return refreshPiPrice(force !== false); },
+    pool() { return { pool: demoPoolPi, split: poolSplit(demoPoolPi), shares: POOL_SHARE, seed: POOL_SEED_PI }; },
+    simulateSettlement() { simulateSettlement(); return rwLastSettlement; },
     start() { startOrResume(); },
     pause() { pauseGame(); },
     move(dx, dy) { movePlayer(dx, dy); },
