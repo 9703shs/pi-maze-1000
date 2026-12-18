@@ -50,9 +50,11 @@
     position: relative;
   }
 
-  /* Top HUD — 2 clean rows (v2):
-     row 1 = title · stage · core stats · timer   |   row 2 = 🛒 상점 · 🏆 보상 · ❓ 설명서 · tool icons
-     Everything is nowrap + shrink-safe so nothing can overlap at 360px~412px wide phones. */
+  /* Top HUD — 2 clean rows (v3):
+     row 1 = title · core stats · timer   |   row 2 = 🛒 상점 · 🏆 보상 · ❓ 설명서 · tool icons
+     v3: the stage number moved to the info bar right above the maze (#stageBtn) and the
+     24h check-in ammo moved to the bottom item bar (#dailyAmmoBadge), so the title has room
+     to show every letter from 360px wide phones up. */
   .hud {
     display: flex; flex-direction: column;
     gap: 5px; padding: 7px 10px 7px;
@@ -68,8 +70,8 @@
     border: 1px solid rgba(56, 189, 248, 0.45);
   }
   .hud-title {
-    font-size: 11.5px; font-weight: 900; letter-spacing: -0.2px; color: #f8fafc; line-height: 1.1;
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
+    font-size: 12.5px; font-weight: 900; letter-spacing: -0.2px; color: #f8fafc; line-height: 1.1;
+    white-space: nowrap; flex-shrink: 0;
     text-shadow: 0 0 10px rgba(56, 189, 248, 0.35);
   }
   .stage-btn {
@@ -84,14 +86,15 @@
   .stage-btn .stage-tot { font-size: 8.5px; font-weight: 700; color: #7dd3fc; opacity: .95; }
   .stage-btn .stage-caret { font-size: 8.5px; color: #7dd3fc; margin-left: 1px; }
   .hud-stats {
-    display: flex; align-items: center; gap: 5px; flex: 0 0 auto;
-    font-family: "JetBrains Mono", monospace; font-size: 11.5px; font-weight: 800; min-width: 0;
+    display: flex; align-items: center; justify-content: flex-end; gap: 5px; flex: 1 1 auto;
+    font-family: "JetBrains Mono", monospace; font-size: 11px; font-weight: 800; min-width: 0;
+    overflow: hidden;
   }
-  .hud-stat { white-space: nowrap; line-height: 1; }
+  .hud-stat { white-space: nowrap; line-height: 1; flex-shrink: 0; }
   .hud-star { color: #fde047; }
-  .hud-timer { color: #38bdf8; font-size: 13px; }
+  .hud-timer { color: #38bdf8; font-size: 12.5px; }
   .stat-ammo { color: var(--gold); }
-  .stat-score { color: #a7f3d0; }
+  .stat-score { color: #a7f3d0; flex-shrink: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   /* 🔫 total + "+2🕒" pill for the check-in bullets that die at midnight */
   .ammo-group { display: inline-flex; align-items: center; gap: 3px; flex-shrink: 0; }
   .daily-pill {
@@ -101,6 +104,15 @@
     color: #fde047; font-size: 9.5px; font-weight: 800; letter-spacing: -0.2px;
     line-height: 1.15; white-space: nowrap; flex-shrink: 0;
   }
+  /* v3: the 24h check-in ammo pill lives in the bottom item bar (action column) and
+     shows the remaining time (🕒23:59). It opens the monthly check-in calendar on tap. */
+  .daily-pill-bar {
+    padding: 3px 8px 4px; font-size: 10.5px; letter-spacing: 0;
+    border-radius: 8px; cursor: pointer; max-width: 100%; overflow: hidden; text-overflow: ellipsis;
+    min-height: 22px; font-family: "JetBrains Mono", Pretendard, sans-serif;
+    box-shadow: 0 0 10px rgba(251, 191, 36, 0.22);
+  }
+  .daily-pill-bar:active { transform: scale(0.95); filter: brightness(1.2); }
   .hud-menu { gap: 4px; }
   .hud-menu-main { display: flex; align-items: center; gap: 5px; min-width: 0; flex: 0 1 auto; }
   .hud-pill {
@@ -131,13 +143,32 @@
     display: inline-flex; align-items: center; justify-content: center;
   }
 
-  /* Info Strip */
+  /* Info Strip — right above the maze. v3: the stage number button (#stageBtn) lives here,
+     big and prominent; the chapter · size line and chaser status stack beside it. */
   .infobar {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 5px 12px; font-size: 11px; color: var(--muted);
+    display: flex; align-items: center; gap: 8px;
+    padding: 4px 10px; min-height: 46px; font-size: 11px; color: var(--muted);
     background: rgba(10, 14, 26, 0.8); border-bottom: 1px solid var(--border);
-    flex-shrink: 0;
+    flex-shrink: 0; min-width: 0;
   }
+  .infobar .stage-btn {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 10px 13px; min-height: 44px; border-radius: 12px; flex-shrink: 0;
+    background: linear-gradient(160deg, rgba(56, 189, 248, 0.30), rgba(56, 189, 248, 0.10));
+    border: 1.5px solid rgba(56, 189, 248, 0.7);
+    box-shadow: inset 0 0 12px rgba(56, 189, 248, 0.22), 0 2px 10px rgba(56, 189, 248, 0.25);
+    align-items: center;
+  }
+  .infobar .stage-btn .stage-cur { font-size: 22px; font-weight: 900; letter-spacing: -0.5px; line-height: 1; color: #fff; }
+  .infobar .stage-btn .stage-tot { font-size: 12px; font-weight: 800; color: #7dd3fc; opacity: 1; }
+  .infobar .stage-btn .stage-caret { font-size: 12px; color: #7dd3fc; margin-left: 0; }
+  .infobar .stage-btn:active { transform: scale(0.96); filter: brightness(1.15); }
+  .infobar-info {
+    display: flex; flex-direction: column; justify-content: center; gap: 2px;
+    flex: 1 1 auto; min-width: 0; overflow: hidden;
+  }
+  .infobar-info > span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.25; }
+  .infobar #streakBadge { flex-shrink: 0; }
   .warn-text { color: var(--danger); font-weight: 700; }
 
   /* Maze Canvas Stage */
@@ -663,9 +694,9 @@
   html.friend-test #testerQuickBtn,
   html.friend-test #devChk,
   html.friend-test #fullPathBtn { display: none !important; }
-  html.friend-test .stage-btn {
-    box-shadow: inset 0 0 8px rgba(56, 189, 248, 0.18), 0 0 0 1px rgba(56, 189, 248, 0.34),
-                0 0 12px rgba(56, 189, 248, 0.28);
+  html.friend-test .infobar .stage-btn {
+    box-shadow: inset 0 0 12px rgba(56, 189, 248, 0.22), 0 0 0 1px rgba(56, 189, 248, 0.34),
+                0 0 14px rgba(56, 189, 248, 0.32);
   }
   /* 시작 화면 안내 문구 (테스트 빌드에서만 보인다) */
   #testNotice {
@@ -763,11 +794,10 @@
         <img src="logo.png" alt="Pi Maze · 시즌 1" class="hud-logo" />
         <span class="hud-title" id="hudTitle">Pi Maze · 시즌 1</span>
       </div>
-      <button class="stage-btn" id="stageBtn" title="단계 이동"><span class="stage-cur" id="stageCur">1</span><span class="stage-tot">/500</span><span class="stage-caret">▾</span></button>
       <span class="hud-grow"></span>
       <div class="hud-stats">
         <span class="hud-stat hud-star" id="starBadge">⭐ 0</span>
-        <span class="ammo-group"><span class="hud-stat stat-ammo" id="ammoBadge">🔫 0</span><span class="daily-pill" id="dailyAmmoBadge" style="display:none;">+0🕒</span></span>
+        <span class="hud-stat stat-ammo" id="ammoBadge">🔫 0</span>
         <span class="hud-stat stat-score" id="scoreBadge">0 pts</span>
         <span class="hud-stat hud-timer" id="timerBadge">⏱️ --s</span>
       </div>
@@ -794,9 +824,12 @@
     </div>
   </header>
 
-  <div class="infobar" style="gap:6px;">
-    <span id="stageDesc" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Ch.1 고대 신전 · 9×9</span>
-    <span id="chaserStatus" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">추적자 없음</span>
+  <div class="infobar">
+    <button class="stage-btn" id="stageBtn" title="단계 이동"><span class="stage-cur" id="stageCur">1</span><span class="stage-tot">/ 500 단계</span><span class="stage-caret">▾</span></button>
+    <div class="infobar-info">
+      <span id="stageDesc">Ch.1 고대 신전 · 9×9</span>
+      <span id="chaserStatus">추적자 없음</span>
+    </div>
     <span id="streakBadge" title="세션 연승">🔥 0연승</span>
     <button class="hint-btn" id="piLoginBtn" style="flex-shrink:0;padding:2px 8px;font-size:10.5px;border-radius:999px;border-color:rgba(168,85,247,0.6);background:rgba(124,58,237,0.22);color:#e9d5ff;">🥧 Pi 로그인</button>
   </div>
@@ -816,7 +849,7 @@
         <div id="startRankLine" style="font-size:11px;color:#fde68a;font-weight:800;margin-top:3px;">Ch.1 고대 우주 돌벽돌 신전 · T1·I</div>
         <div id="startBonusLine" style="display:none;font-size:11px;color:#fca5a5;font-weight:900;margin-top:2px;"></div>
         <div id="startTapHint" style="font-size:11px;color:#38bdf8;margin-top:6px;font-weight:700;">아래 ▶ START 버튼을 눌러 시작하세요</div>
-        <div id="testNotice">🧪 <b>시즌 1 테스트 빌드</b>: 상단 <b>단계 배지</b>를 눌러 <b>1~500단계</b>를 자유롭게 선택할 수 있어요!<span class="tn-sub">❓ 사용 설명서는 한국어로 제공됩니다 · 🛒 상점 결제는 테스트용(데모)입니다</span></div>
+        <div id="testNotice">🧪 <b>시즌 1 테스트 빌드</b>: 미로 위 <b>단계 버튼</b>을 눌러 <b>1~500단계</b>를 자유롭게 선택할 수 있어요!<span class="tn-sub">❓ 사용 설명서는 한국어로 제공됩니다 · 🛒 상점 결제는 테스트용(데모)입니다</span></div>
       </div>
     </div>
   </main>
@@ -846,6 +879,7 @@
       <button class="hint-btn" id="buyAmmoBtn" style="background:rgba(250,204,21,0.14);border-color:rgba(250,204,21,0.45);color:#fde047;">🔫 +10발</button>
       <button class="hint-btn" id="hintBtn">💡 힌트 10개</button>
       <button class="hint-btn" id="fullPathBtn" style="display:none;background:rgba(16,185,129,0.18);border-color:rgba(16,185,129,0.55);color:#34d399;">🧭 전체 경로 OFF</button>
+      <button class="daily-pill daily-pill-bar" id="dailyAmmoBadge" style="display:none;" title="24시간 출석 총알 (누르면 출석 달력)">🕒 23:59 · +2발</button>
     </div>
   </footer>
 </div>
@@ -867,6 +901,10 @@
     <h2 id="resTitle">🎉 STAGE CLEAR!</h2>
     <p id="resDesc">-</p>
     <div id="resExtra" style="display:none;margin:-6px 0 10px;font-size:12px;line-height:1.5;color:#fde68a;font-weight:800;text-align:center;word-break:keep-all;overflow-wrap:anywhere;"></div>
+    <div id="resBonusRetryBox" style="display:none;margin:0 0 10px;padding:8px 9px;border-radius:11px;background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.5);text-align:center;">
+      <button class="icon-btn" id="resBonusRetryBtn" style="padding:7px 10px;font-size:12px;font-weight:800;border-color:rgba(56,189,248,0.65);background:rgba(56,189,248,0.2);color:#7dd3fc;">⚡ 2배 재도전 · $0.05</button>
+      <div id="resBonusRetryNote" style="font-size:10.5px;color:#94a3b8;font-weight:700;margin-top:6px;line-height:1.4;word-break:keep-all;overflow-wrap:anywhere;">※ 재도전 시 미로 길은 새로 배치됩니다 (1회 한정)</div>
+    </div>
     <div id="resStreakBox" style="display:none;">
       <div id="resStreakText" style="font-size:12px;color:#fdba74;font-weight:800;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere;"></div>
       <button class="icon-btn" id="resAdDoubleBtn" style="margin-top:6px;padding:6px 10px;font-size:11.5px;border-color:rgba(250,204,21,0.6);background:rgba(250,204,21,0.16);color:#fde047;">📺 광고 보고 2배 (테스트 시뮬레이션)</button>
@@ -885,16 +923,16 @@
   <div class="card" style="text-align:left;max-height:82vh;overflow-y:auto;">
     <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:6px;">
       <img src="logo.png" alt="Pi Maze · 시즌 1" style="width:34px;height:34px;border-radius:9px;object-fit:cover;" />
-      <h2 id="helpTitle" style="text-align:center;margin:0;">Pi Maze 1000 사용 설명서</h2>
+      <h2 id="helpTitle" style="text-align:center;margin:0;">Pi Maze · 시즌 1 (500단계) 사용 설명서</h2>
     </div>
     <div id="helpLangRow" style="display:flex;align-items:center;justify-content:center;gap:6px;margin:4px 0 8px;">
       <span style="font-size:13px;">🌐</span>
       <select id="helpLangSelect" aria-label="Language" style="max-width:230px;padding:5px 8px;border-radius:8px;border:1px solid rgba(56,189,248,0.45);background:#0f172a;color:#f8fafc;font-size:12px;font-weight:700;outline:none;"></select>
     </div>
     <div id="helpBody" style="font-size:13px;line-height:1.6;color:#cbd5e1;display:flex;flex-direction:column;gap:8px;margin:6px 0 10px;">
-      <div><strong id="helpS1t" style="color:#38bdf8;">1. 시작 · 일시정지 · π 출구 탈출</strong><br/><span id="helpS1b">가운데 <b>[▶ START]</b>로 시작하고, <b>[⏸ PAUSE]</b>를 누르면 미로가 블라인드 처리되며 멈춥니다. 초록 입구에서 출발해 <b>한 칸씩 터치·드래그</b> 또는 <b>방향키</b>로 움직여 보라·황금빛 <b>π 출구</b>(안개 구간에서도 등대처럼 빛남)로 탈출하세요!</span></div>
+      <div><strong id="helpS1t" style="color:#38bdf8;">1. 시작 · 일시정지 · π 출구 탈출</strong><br/><span id="helpS1b">가운데 <b>[▶ START]</b>를 누르면 시작되고, <b>[⏸ PAUSE]</b>를 누르면 미로가 가려지면서 잠시 멈춰요. 초록 입구에서 출발해 보라·금빛 <b>π 출구</b>로 빠져나가면 끝! 출구는 안개 속에서도 등대처럼 빛나서 찾기 쉬워요.<br/>• <b>이동</b>: 바로 <b>한 칸 옆 칸을 톡 누르면 한 칸</b> 움직여요. 갈 길을 따라 <b>손가락(또는 펜)으로 쓱 그으면 그 길을 따라 한 칸씩</b> 따라가고, <b>방향키·WASD</b>도 그대로 쓸 수 있어요.<br/>• <b>두 칸 이상 떨어진 곳을 눌러도 움직이지 않아요.</b> 손가락을 대고 <b>가만히 있어도 저절로 걷지 않아요</b> — 내가 직접 움직인 만큼만 이동해요.<br/>• 내 칸 둘레의 <b>금빛 화살표</b>는 지금 열려 있는 방향을 알려 주고, <b>π 출구 코인 둘레의 빨간 삼각형</b>은 출구로 들어가는 열린 쪽을 알려 줘요.<br/>• <b>내 단계 번호</b>는 <b>미로 바로 위 정보 줄 왼쪽의 큰 [1 / 500 단계 ▾] 칸</b>에 있어요. 이 칸을 누르면 단계 이동 카드가 열려요. (테스트 빌드에서는 1~500단계를 마음대로 오갈 수 있어요.)</span></div>
       <div id="helpSizeBlock">
-        <strong id="helpSizeT" style="color:#22d3ee;">2. 미로 크기 &amp; 제한 시간 (15개 구간)</strong><br/><span id="helpSizeB">1~500단계는 <b>15개 구간</b>으로 나뉘고 미로 크기는 <b>9×9에서 최대 21×21</b>까지 넓어집니다. 구간이 올라갈수록 제한 시간이 길어지고 같은 구간 안에서도 <b>지름길이 줄어</b> 길이 더 꼬입니다. <b>151단계부터는 안개</b>가 껴서 내 주변만 보입니다.</span>
+        <strong id="helpSizeT" style="color:#22d3ee;">2. 미로 크기 & 제한 시간 (15개 구간 · 500단계)</strong><br/><span id="helpSizeB">1~500단계는 <b>15개 구간</b>으로 나뉘고, 미로는 <b>9×9에서 최대 21×21</b>까지 커져요. 구간이 올라갈수록 제한 시간은 길어지지만 예전보다 <b>25~30% 더 빠듯하게</b> 줄어서, 길을 외우고 빠르게 빠져나와야 해요. 같은 구간 안에서도 단계가 오를수록 <b>지름길은 줄고 길은 더 꼬이며, 추적자도 조금씩 빨라집니다.</b><br/>🌫️ <b>151단계부터는 안개</b>가 끼어요. 기본 시야는 판 전체 면적의 <b>3/4(75%)</b>이 밝게 보이고, <b>🔦 안개 랜턴</b>이나 <b>💡 힌트</b>가 켜져 있는 동안에는 <b>안개가 완전히 사라져 미로 전체(100%)</b>가 환하게 보여요.<br/>🎁 <b>매 10단계(10·20·30…490)</b>는 추적자·안개·살아있는 벽 없이 진행하는 <b>보너스 판</b>(11×11 · <b>22초</b>), <b>매 50단계(50·100…450)</b>는 조금 더 큰 <b>빅 보너스 판</b>(13×13 · <b>25초</b>)이에요. 보너스 판은 <b>제한 시간의 절반 이상을 남기고</b> 깨면 보상이 <b>2배</b>가 돼요(8번 항목 참고).<br/>🌀 <b>51단계부터는 미로가 살아 있어요.</b> 플레이하는 동안 벽이 한 번에 <b>N×N 미로의 N × 1.5개</b>씩 (10×10이면 15개, 15×15이면 23개, 21×21이면 32개) 바뀌어요. 내 주변과 출구로 가는 최단 경로 쪽 벽을 먼저 바꿔서 <b>자연스럽게 돌아가는 길</b>로 이끌어요.<br/>• <b>51~150단계는 10초마다</b>, <b>151~300단계는 8~12초</b>, <b>301~500단계는 7~15초</b> 사이에서 매번 새로 정해진 간격으로 바뀌어요. 일시정지하면 이 시계도 함께 멈춥니다.<br/>• <b>π 출구로 가는 길은 언제나 남아 있고</b>, <b>폭탄(💣)으로 뚫은 벽은 다시 막히지 않아요.</b> 벽이 움직이면 그 자리에 잠깐 빛이 번쩍이고 <b>🌀 미로 변화!</b> 안내가 떠요.<br/>• 새 규칙이 처음 나오는 <b>51단계(살아있는 미로)</b>와 <b>151단계(안개)</b>는 맛보기로 시간이 <b>+6초</b> 더 주어져요.</span>
         <table id="helpSizeTable" style="width:100%;margin-top:6px;border-collapse:collapse;font-size:11.5px;text-align:center;background:rgba(15,23,42,0.75);border:1px solid rgba(34,211,238,0.28);border-radius:8px;overflow:hidden;">
           <thead>
             <tr style="background:rgba(34,211,238,0.14);color:#a5f3fc;">
@@ -904,11 +942,12 @@
             </tr>
           </thead>
           <tbody id="helpSizeTableBody">
-            <tr><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">1 ~ 35</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">9×9</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">20초</td></tr><tr><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">36 ~ 70</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">10×10</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">24초</td></tr><tr><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">71 ~ 100</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">11×11</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">28초</td></tr><tr><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">101 ~ 135</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">12×12</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">32초</td></tr><tr><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">136 ~ 170</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">13×13</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">38초</td></tr><tr><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">171 ~ 200</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">14×14</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">44초</td></tr><tr><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">201 ~ 235</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">15×15</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">52초</td></tr><tr><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">236 ~ 270</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">16×16</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">58초</td></tr><tr><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">271 ~ 300</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">17×17</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">64초</td></tr><tr><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">301 ~ 335</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">18×18</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">72초</td></tr><tr><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">336 ~ 370</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">19×19</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">78초</td></tr><tr><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">371 ~ 400</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">20×20</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">84초</td></tr><tr><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">401 ~ 435</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">21×21</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">92초</td></tr><tr><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">436 ~ 470</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">21×21</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">96초</td></tr><tr><td style="padding:3px 4px;font-size:11px;">471 ~ 500</td><td style="padding:3px 4px;font-size:11px;">21×21</td><td style="padding:3px 4px;font-size:11px;">100초</td></tr>
+            <tr><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">1 ~ 35</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">9×9</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">15초</td></tr><tr><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">36 ~ 70</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">10×10</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">18초</td></tr><tr><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">71 ~ 100</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">11×11</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">21초</td></tr><tr><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">101 ~ 135</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">12×12</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">24초</td></tr><tr><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">136 ~ 170</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">13×13</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">28초</td></tr><tr><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">171 ~ 200</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">14×14</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">32초</td></tr><tr><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">201 ~ 235</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">15×15</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">36초</td></tr><tr><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">236 ~ 270</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">16×16</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">41초</td></tr><tr><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">271 ~ 300</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">17×17</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">45초</td></tr><tr><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">301 ~ 335</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">18×18</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">51초</td></tr><tr><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">336 ~ 370</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">19×19</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">55초</td></tr><tr><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">371 ~ 400</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">20×20</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">59초</td></tr><tr><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">401 ~ 435</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">21×21</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">65초</td></tr><tr><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">436 ~ 470</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">21×21</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">68초</td></tr><tr><td style="padding:3px 4px;font-size:11px;">471 ~ 500</td><td style="padding:3px 4px;font-size:11px;">21×21</td><td style="padding:3px 4px;font-size:11px;">70초</td></tr>
+          
           </tbody>
         </table>
       </div>
-      <div><strong id="helpS2t" style="color:#facc15;">3. 총알 &amp; 저격 (51단계~)</strong><br/><span id="helpS2b">51단계부터 미로 곳곳에 황금 총알이 배치되며, <b>한 칸 옆만 스쳐도 쉽게 획득</b>됩니다. 내 캐릭터 가운데에 남은 탄환이 표시됩니다. 추적자 처치는 두 가지 방법 — <b>[🔫 저격]</b> 버튼, 또는 <b>내 캐릭터 칸을 두 번 연속 터치(더블탭)</b>.<br/>• <b>추적자가 5칸 이내로 들어왔을 때만</b> 발사됩니다.<br/>• 5칸보다 멀면 <b>총알을 쓰지 않고</b> "가까운 추적자가 없어요 (5칸 이내)" 안내만 뜨고, 🔫 버튼도 켜지지 않습니다.<br/>• 사거리에 들어오면 🔫 버튼이 켜지고, 누르면 <b>가장 가까운 추적자</b>를 처치합니다(처치된 추적자는 9초 뒤 다시 나타남).<br/>• <b>총알은 단계를 클리어해도 사라지지 않고 그대로 이어지며 저장</b>됩니다.<br/>• 부족할 땐 <b>[🔫 +10발 충전 (데모 0.1π)]</b>.</span>
+      <div><strong id="helpS2t" style="color:#facc15;">3. 총알 & 저격 (51단계부터)</strong><br/><span id="helpS2b">51단계부터 미로 곳곳에 황금 총알이 놓이고, <b>한 칸 옆으로 지나가기만 해도 주워져요.</b> 남은 총알은 내 캐릭터 가운데에 표시됩니다. 추적자를 처리하는 방법은 두 가지 — <b>[🔫 저격]</b> 버튼, 또는 <b>내 캐릭터 칸을 두 번 연속 터치(더블탭 · 0.42초 이내)</b>.<br/>• <b>추적자가 5칸 이내로 들어왔을 때만</b> 발사돼요.<br/>• 5칸보다 멀면 <b>총알을 쓰지 않고</b> “가까운 추적자가 없어요 (5칸 이내)” 안내만 뜨고, 🔫 버튼도 켜지지 않아요.<br/>• 사거리에 들어오면 🔫 버튼이 켜지고, 누르면 <b>가장 가까운 추적자</b>를 처치해요(처치된 추적자는 9초 뒤에 다시 나옴).<br/>• <b>총알은 단계를 깨도 사라지지 않고 그대로 이어지며 저장</b>돼요. 부족하면 상점(🛒) 또는 <b>[🔫 +10발]</b> 버튼으로 충전하세요.</span>
         <table style="width:100%;margin-top:6px;border-collapse:collapse;font-size:11.5px;text-align:center;background:rgba(15,23,42,0.75);border:1px solid rgba(250,204,21,0.28);border-radius:8px;overflow:hidden;">
           <thead>
             <tr style="background:rgba(250,204,21,0.14);color:#fde047;">
@@ -927,28 +966,28 @@
         </table>
       </div>
       <div id="helpBombBlock">
-        <strong id="helpBombT" style="color:#fb923c;">4. 💣 벽 폭탄 — 막힌 벽 뚫기</strong><br/><span id="helpBombB">D-패드 아래 <b>[💣]</b> 버튼을 누른 뒤 <b>뚫을 방향(상·하·좌·우)</b>을 고르면 그 벽이 부서져 새 길이 열립니다.<br/>• 시작할 때 <b>1개</b> 지급, 진화 마일스톤(<b>100 · 300 · 600 · 900단계</b>)을 클리어할 때마다 <b>+1개</b>(각 마일스톤 1회).<br/>• 부족할 땐 <b>[💣 +2 (데모 1π)]</b>로 충전.<br/>• <b>한 단계에서 1번만</b> 사용할 수 있습니다.<br/>• 외곽 벽이나 이미 열린 길을 고르면 <b>폭탄을 쓰지 않고</b> 안내만 뜹니다(다른 방향을 다시 고르면 됨).</span>
+        <strong id="helpBombT" style="color:#fb923c;">4. 💣 벽 폭탄 — 막힌 벽 뚫기</strong><br/><span id="helpBombB">십자 키패드 아래 <b>[💣]</b> 버튼을 누르고 <b>뚫을 방향(상·하·좌·우)</b>을 고르면, 그 벽이 부서지면서 새 길이 열려요.<br/>• 시작할 때 <b>1개</b>를 주고, 마일스톤(<b>100 · 300단계</b>)을 깰 때마다 <b>+1개</b>씩 더 줍니다(마일스톤마다 1번).<br/>• 부족하면 <b>[💣]</b> 버튼 또는 상점(🛒)에서 충전하세요(정가 $0.20 · 오픈 반값 $0.10 상당).<br/>• <b>한 단계에서는 딱 1번만</b> 쓸 수 있어요.<br/>• 외곽 벽이나 이미 열린 길을 고르면 <b>폭탄을 쓰지 않고</b> 안내만 뜨니, 다른 방향을 다시 고르면 됩니다.</span>
       </div>
-      <div><strong id="helpS3t" style="color:#a855f7;">5. 자유 확대·축소 &amp; 전체 길 힌트</strong><br/><span id="helpS3b">두 손가락 <b>핀치 줌</b>과 상단 <b>🔍/🗺️</b> 버튼으로 화면 크기를 자유롭게 조절하세요. <b>[💡 힌트]</b>를 누르면 안개가 걷히면서 <b>π 출구까지 전체 경로</b>가 진화 단계에 따라 <b>1~3초</b>간 환하게 표시됩니다.<br/>• 힌트는 <b>10개 팩(0.1π)</b> 단위로 충전되고, 누를 때마다 1개씩 차감됩니다.<br/>• 남은 힌트가 0개일 때 누르면 <b>0.1π로 10개를 충전(데모)</b>한 뒤 바로 1개를 사용합니다.</span></div>
-      <div><strong id="helpS4t" style="color:#34d399;">6. 진화(5단계) · ⭐ 3개 별점 총알 보상 · 단계 잠금</strong><br/><span id="helpS4b">토끼→고양이→여우→판다→드래곤, <b>5단계로 진화</b>하며 남은 시간에 따라 <b>최대 3개(⭐×3)</b> 별점을 받습니다.<br/>• ⭐⭐⭐: 35% 이상 남김 · ⭐⭐: 20% 이상 · ⭐: 5% 이상 (5% 미만은 0개)<br/>• <b>별 10개를 모을 때마다 보너스 총알(+1발)</b>이 지급됩니다.<br/>• <b>한 번 클리어해 다음 단계로 넘어가면 이전 단계로 되돌아갈 수 없습니다.</b><br/>• 별은 단계별 최고 기록만 반영되어, 같은 단계를 다시 클리어해도 추가 별은 지급되지 않습니다.</span></div>
-      <div><strong style="color:#f472b6;display:inline-flex;align-items:center;gap:5px;vertical-align:middle;"><span id="helpS5num">7.</span> <span style="display:inline-flex;flex-direction:column;align-items:center;width:20px;border-radius:3px;overflow:hidden;border:1px solid #475569;background:#f8fafc;line-height:1;vertical-align:middle;"><span style="width:100%;background:#ef4444;color:#fff;font-size:5px;font-weight:800;padding:1px 0;text-align:center;letter-spacing:0;white-space:nowrap;">-SEP</span><span style="color:#0f172a;font-size:8.5px;font-weight:900;padding:0.5px 0;">26</span></span> <span id="helpS5t">월간 달력 출석 체크</span></strong><br/><span id="helpS5b">상단 달력 아이콘을 누르면 실제 월간 달력 출석판이 열립니다. 매일 출석 체크 시 <b>🕒 총알 +2발</b>과 <b>💣 폭탄 +1개</b>가 지급됩니다.<br/>• 지급분은 <b>받은 시각부터 24시간 동안만</b> 쓸 수 있고, 24시간이 지나면 <b>소멸</b>합니다(새로 출석하면 이전 남은 분량은 갱신됩니다 · 구매·보상 총알은 그대로 유지).<br/>• 쓸 때는 <b>출석분부터 먼저 차감</b>되고, 남은 당일분은 <b>단계에 실패해도 사라지지 않습니다.</b></span></div>
+      <div><strong id="helpS3t" style="color:#a855f7;">5. 자유 확대·축소 & 전체 길 힌트</strong><br/><span id="helpS3b">두 손가락 <b>핀치 줌</b>이나 화면 위쪽 <b>🔍/🗺️</b> 버튼으로 보기를 마음대로 키우고 줄일 수 있어요. <b>[💡 힌트]</b>를 누르면 <b>안개가 완전히 걷혀</b> 미로 전체가 환하게 보이면서 <b>π 출구까지 가는 전체 경로</b>가 진화 단계에 따라 <b>1~3초</b> 동안 표시됩니다.<br/>• 힌트는 <b>10개 팩</b>으로 충전되고, 누를 때마다 1개씩 줄어요. 남은 힌트가 0개일 때 누르면 상점 가격으로 10개를 충전(데모)한 다음 바로 1개를 씁니다.</span></div>
+      <div><strong id="helpS4t" style="color:#34d399;">6. 진화(5단계) · ⭐ 별점 3개 · 10티어 × I·II</strong><br/><span id="helpS4b">토끼→고양이→여우→판다→드래곤, <b>챕터마다 5단계로 진화</b>하고 남은 시간에 따라 <b>최대 3개(⭐×3)</b> 별점을 받아요.<br/>• ⭐⭐⭐: 남은 시간 <b>45% 이상</b> · ⭐⭐: <b>30% 이상</b> · ⭐: <b>15% 이상</b> · 15% 미만은 별 0개(클리어만 인정)<br/>• <b>별 10개를 모을 때마다 보너스 총알 +1발</b>을 줍니다.<br/>• <b>한 번 깨고 다음 단계로 넘어가면 이전 단계로는 돌아갈 수 없어요.</b> 별은 단계별 최고 기록만 인정됩니다.<br/>🎖️ <b>10티어 × I·II</b>: <b>50단계마다</b> 티어가 하나 승급하고(1~50 = T1 … 451~500 = T10), 각 티어는 앞 25단계가 <b>I</b>, 뒤 25단계가 <b>II</b>예요. 뱃지 색은 그 단계가 속한 <b>챕터 색</b>과 같아요(예: T1·I = 1~25단계, T2·I = 51~75단계, T10·II = 476~500단계). 시작 화면과 50단계 승급 축하 결과에 지금 티어가 표시되고, 50단계를 깰 때마다 승급 안내가 떠요.</span></div>
+      <div><strong style="color:#f472b6;display:inline-flex;align-items:center;gap:5px;vertical-align:middle;"><span id="helpS5num">7.</span> <span style="display:inline-flex;flex-direction:column;align-items:center;width:20px;border-radius:3px;overflow:hidden;border:1px solid #475569;background:#f8fafc;line-height:1;vertical-align:middle;"><span style="width:100%;background:#ef4444;color:#fff;font-size:5px;font-weight:800;padding:1px 0;text-align:center;letter-spacing:0;white-space:nowrap;">-SEP</span><span style="color:#0f172a;font-size:8.5px;font-weight:900;padding:0.5px 0;">26</span></span> <span id="helpS5t">월간 달력 출석 체크</span></strong><br/><span id="helpS5b"><b>상단 2번째 줄의 달력 아이콘</b>을 누르면 실제 월간 달력 출석판이 열려요. 하루 한 번 출석 체크하면 <b>🕒 총알 +2발</b>과 <b>💣 폭탄 +1개</b>를 받습니다.<br/>• 받은 시각부터 <b>24시간 동안만</b> 쓸 수 있고, 시간이 다 되면 사라져요(다시 출석하면 남은 분량이 새로 갱신되고, 구매·보상 총알은 그대로 남습니다).<br/>• 남은 사용 시간은 <b>아래쪽 아이템 조작 바의 🕒 표시</b>(예: <b>🕒 23:59 · +2발</b>)에 함께 나와요. 이 표시를 눌러도 출석 달력이 열립니다.<br/>• 쓸 때는 <b>출석으로 받은 것부터 먼저</b> 차감되고, 남은 당일분은 <b>단계에 실패해도 사라지지 않아요.</b></span></div>
       <div id="helpRetBlock">
-        <strong id="helpRetT" style="color:#fb923c;">8. 🎁 보너스 판 · 🔥 세션 연승 보너스 · ⚡ 긴급 부활</strong><br/><span id="helpRetB"></span>
+        <strong id="helpRetT" style="color:#fb923c;">8. 🎁 보너스 판 타임어택 · 🔥 3·7·10연승 보너스 · ⚡ 긴급 부활</strong><br/><span id="helpRetB">🎁 <b>보너스 판</b>: <b>매 10단계(10·20·30…490)</b>는 추적자·안개·살아있는 벽 없이 진행하는 11×11 보너스 판(<b>22초</b>), <b>매 50단계(50·100…450)</b>는 13×13 빅 보너스 판(<b>25초</b>)이에요. 두 보너스 판의 기본 선물은 같아요 — <b>🔫 +2발 · 💣 +1개 · 💡 +1개</b>.<br/>⚡ <b>절반 시간 타임어택</b>: 제한 시간의 <b>절반 이상을 남기고</b> 클리어하면(22초 판은 11초 안에, 25초 판은 12.5초 안에) 보상이 <b>2배(🔫 +4발 · 💣 +2개 · 💡 +2개)</b>가 돼요.<br/>💳 <b>2배 재도전 · $0.05(판당 1회)</b>: 보너스 판을 깼는데 절반 시간 안에 못 들어와 2배를 놓쳤다면, 결과 화면의 <b>[⚡ 2배 재도전 · $0.05]</b> 버튼으로 <b>새 랜덤 미로</b>에 한 번 더 도전할 수 있어요(결제 전용 · 보유 아이템 사용 불가). 이번에는 절반 시간 안에 깨면 <b>추가 보상(🔫 +2발 · 💣 +1개 · 💡 +1개)</b>을 받아 <b>총 2배</b>가 완성돼요. <b>※ 재도전하면 미로 길은 새로 배치돼요 (1회 한정)</b>.<br/>🏁 <b>500단계 최종 결승전</b>: 시즌 1의 마지막 <b>500단계</b>는 보너스 판이 아니라 <b>21×21 최종 결승판</b>이에요. 클리어하면 시즌 1 완주 인증과 함께 <b>🔫 +5발 · 💣 +2개 · 💡 +3개</b>를 선물로 받아요.<br/>🔥 <b>세션 연승 보너스(3·7·10연승 사이클)</b>: <b>51단계 이상</b>에서 한 번 접속(같은 세션) 안에 <b>끊지 않고 연속으로 클리어</b>할 때만 연승이 쌓여요. 이제 매 판 주지 않고 <b>딱 3연승·7연승·10연승</b>에서만 선물을 줘요.<br/>• <b>3연승</b>: 🔫 +1발<br/>• <b>7연승</b>: 🔫 +1발 · 💣 +1개<br/>• <b>10연승</b>: 🔫 +2발 · 💣 +2개 · 💡 +1개<br/>• 10연승을 달성하면 연승 카운터는 <b>다시 0부터 새 사이클</b>이 시작돼요(13번째 → 3연승, 17번째 → 7연승, 20번째 → 10연승이 반복). 실패·다시 하기·단계 이동을 하거나 페이지를 새로 열면 연승이 초기화됩니다. 클리어 화면의 <b>[📺 광고 보고 2배]</b> 버튼을 누르면(테스트 빌드는 시뮬레이션) 그 연승 보너스를 한 번 더 받아요.<br/>⚡ <b>긴급 부활(판당 최대 2회)</b>: 실패했을 때 <b>진행률 50% 이상</b>이면 결과 화면에 <b>[⚡ 긴급 부활]</b> 버튼이 나타나요(버튼에 <b>남은 횟수 2/2 → 1/2</b> 표시). <b>무료로 모은 아이템으로는 쓸 수 없고 오직 상점 결제(정가 $0.20 · 오픈 반값 $0.10 상당)로만</b> 그 자리에서 이어할 수 있어요. <b>한 판에 최대 2번</b>까지 가능하고, 3번째 실패부터는 버튼이 사라져요. 부활하면 남은 시간이 <b>+20초</b> 늘고, 잡힌 경우 추적자가 출발점으로 돌아가 <b>3초간 움직이지 않아요.</b></span>
       </div>
       <div id="helpChapterBlock">
-        <strong id="helpChapterT" style="color:#fbbf24;">9. 🗺️ 5개 챕터 비주얼 &amp; 안개 시야</strong><br/><span id="helpChapterB"></span>
+        <strong id="helpChapterT" style="color:#fbbf24;">9. 🗺️ 5개 챕터 비주얼 & 안개 시야</strong><br/><span id="helpChapterB">은하수 배경 위에서 <b>100단계마다</b> 벽과 바닥 스타일이 5개 챕터로 변신해요(반투명 바닥이라 은하수는 그대로 비쳐요).<br/>• <b>Ch.1 (1~100) 고대 우주 돌벽돌 신전</b> — 따뜻한 횃불빛 석조 벽돌과 신전 바닥<br/>• <b>Ch.2 (101~200) 우주 정거장 네온 메탈</b> — 강철 패널과 청록 네온 라인<br/>• <b>Ch.3 (201~300) 에메랄드 크리스탈</b> — 청록빛 크리스탈 벽과 유리 바닥<br/>• <b>Ch.4 (301~400) 흑요석 마그마</b> — 검은 흑요석 틈에서 붉은 마그마 빛<br/>• <b>Ch.5 (401~500) 황금 우주 성전</b> — 금장 프레임과 장식 격자, 황금빛 은하<br/>🌫️ <b>안개 시야</b>: 151단계부터 안개가 껴요. 기본 시야는 판 전체 면적의 <b>3/4(75%)</b>이 밝게 보이고, 🔦 <b>안개 랜턴(10초)</b> 또는 💡 <b>힌트</b>가 켜져 있는 동안에는 <b>안개가 사라져 미로 전체(100%)</b>가 환하게 보여요. π 출구 · 열린 방향 화살표 · 총알 · 추적자는 안개 위에서도 빛나서 보여요.</span>
       </div>
       <div id="helpShopBlock">
-        <strong id="helpShopT" style="color:#fde047;">10. 🛒 상점 · 🎒 아이템 효과 &amp; 파이 시세</strong><br/><span id="helpShopB"></span>
+        <strong id="helpShopT" style="color:#fde047;">10. 🛒 상점 · 🎒 아이템 효과 & 파이 시세</strong><br/><span id="helpShopB">상단 2번째 줄의 <b>[🛒 상점]</b> 또는 아래 <b>[🎒 아이템]</b> 버튼으로 상점과 보관함을 열어요(둘 다 같은 화면). 결제는 테스트 빌드에서 <b>데모(가상 결제)</b>로 처리돼요.<br/>• <b>가격 표기</b>: 정가 <b>$0.10 / $0.20</b> 기준에 <b>오픈 50% 반값 이벤트($0.05 / $0.10)</b>가 취소선과 할인가로 함께 표시돼요. 파이(π) 금액은 <b>OKX PI-USDT 매 정시(:00) 시세</b>(조회 실패 시 직전 시세 → 준비된 fallback 시세)로 환산해 <b>π를 크게, ($)를 괄호로 작게</b> 병기해요.<br/>• <b>상점 9종</b>: 🔫 총알 10발 · 💡 힌트 10개 · 💣 폭탄 2개 · ⚡ 긴급 부활(결제 전용) · ⏱️ 시간 추가(+15초) · ❄️ 추격자 빙결(8초) · 🛡️ 무적 방패(10초) · 🔦 안개 랜턴(10초) · 🔒 벽 잠금<br/>• <b>⏱️ 시간 추가</b>: 남은 제한 시간에 15초를 바로 더해요.<br/>• <b>❄️ 추격자 빙결(8초)</b>: 8초 동안 모든 추적자가 얼어붙어 움직이지 못해요.<br/>• <b>🛡️ 무적 방패(10초)</b>: 10초 동안 추적자에게 잡히지 않아요.<br/>• <b>🔦 안개 랜턴(10초)</b>: 10초 동안 <b>안개가 완전히 걷혀</b> 미로 전체(100%)가 환하게 보여요.<br/>• <b>🔒 벽 잠금</b>: 지속 시간은 <b>그 판 제한 시간의 1/3 고정</b>이에요(예: 70초 판 → 23.3초). 그동안 살아있는 미로의 벽이 바뀌지 않아요.<br/>• 산 아이템은 보관함에 쌓이고, 진행 중(<b>START 후</b>) <b>[사용]</b> 버튼으로 꺼내 써요. 사용한 아이템은 실패해도 복구되지 않아요.</span>
       </div>
       <div id="helpFailBlock">
-        <strong id="helpFailT" style="color:#fca5a5;">8. 실패했을 때 — 아이템 보존 규칙</strong><br/><span id="helpFailB"><b>시간 초과 · 추적자에게 잡힘 · 다시 시작 · 단계 이동</b>으로 단계를 마치면 <b>바닥에서 주운 총알과 그 단계에서 얻은 점수는 되돌아갑니다.</b><br/>• <b>이미 사용한 아이템(저격 · 폭탄 · 힌트)은 복구되지 않습니다.</b><br/>• <b>사용하지 않은 구매분(총알 · 폭탄 · 힌트)과 출석 보너스 총알은 그대로 유지</b>됩니다.<br/>• 단계를 <b>클리어</b>하면 그 단계에서 주운 총알과 점수가 확정되어 다음 단계로 이어집니다.</span>
+        <strong id="helpFailT" style="color:#fca5a5;">11. 실패했을 때 — 아이템 보존 규칙</strong><br/><span id="helpFailB"><b>시간 초과 · 추적자에게 잡힘 · 다시 시작 · 단계 이동</b>으로 단계를 마치면, <b>바닥에서 주운 총알과 그 단계에서 얻은 점수는 되돌아갑니다.</b><br/>• <b>이미 쓴 아이템(저격 · 폭탄 · 힌트 · 효과 아이템)은 돌려받지 못해요.</b><br/>• <b>사서 아직 쓰지 않은 아이템과 출석 보너스 총알은 그대로 남습니다.</b><br/>• 단계를 <b>깨면</b> 그 단계에서 주운 총알과 점수가 확정되어 다음 단계로 이어져요.<br/>• 진행률 50% 이상에서 실패했다면 결과 화면의 <b>[⚡ 긴급 부활]</b>로 결제(데모) 후 그 자리에서 이어할 수 있어요. <b>한 판에 최대 2번</b>까지 가능하고, 버튼에 남은 횟수(<b>2/2 → 1/2</b>)가 표시돼요.</span>
       </div>
       <div id="helpMacroBlock">
-        <strong id="helpMacroT" style="color:#c4b5fd;">9. 🤖 기계 같은 입력 확인 &amp; 페널티</strong><br/><span id="helpMacroB">게임은 터치와 키 입력을 조용히 지켜봐요. 사람이 낼 수 없을 만큼 빠른 연속 이동이나, 간격이 정확히 똑같은 입력이 이어지면 <b>게임이 잠시 멈추고 사람 확인 창이 뜹니다.</b><br/>• 창 안 <b>무작위 위치</b>에 나타나는 <b>[사람 확인 (계속하기)]</b> 버튼을 누르면 멈춘 그 자리에서 그대로 이어져요.<br/>• 그냥 닫아 버리거나, 같은 판에서 이 확인이 두 번 뜨면 <b>그 판의 별·점수·단계 해금은 인정되지 않습니다</b>(플레이는 계속할 수 있어요).</span>
+        <strong id="helpMacroT" style="color:#c4b5fd;">12. 🤖 기계 같은 입력 확인 & 페널티</strong><br/><span id="helpMacroB">게임은 터치와 키 입력을 조용히 지켜봐요. 사람이 낼 수 없을 만큼 빠른 연속 이동이나, 간격이 정확히 똑같은 입력이 이어지면 <b>게임이 잠시 멈추고 사람 확인 창이 뜹니다.</b><br/>• 창 안 <b>무작위 위치</b>에 나타나는 <b>[사람 확인 (계속하기)]</b> 버튼을 누르면 멈춘 그 자리에서 그대로 이어져요.<br/>• 그냥 닫아 버리거나, 같은 판에서 이 확인이 두 번 뜨면 <b>그 판의 별·점수·단계 해금은 인정되지 않습니다</b>(플레이는 계속할 수 있어요).</span>
       </div>
       <div id="helpPoolBlock">
-        <strong id="helpPoolT" style="color:#fcd34d;">10. 🏆 이달의 상금 풀 &amp; 랭킹 (시연)</strong><br/><span id="helpPoolB">시즌 보상이 어떻게 나뉘는지 보여 주는 <b>시연용 데모</b> 화면이에요.<br/>• <b>운영·광고 예산 기반 커뮤니티 시즌 이벤트 보상</b>입니다. 월 순수익의 <b>35%</b>를 재원으로 삼아 시연 풀은 <b>350.00 π</b>에서 시작해요.<br/>• 총 풀 35%는 <b>주간 15%</b>, <b>월간 15%</b>, <b>500단계 완주 풀 5%</b>로 나뉘어요.<br/>• <b>주간 15%(매주 일요일)</b>와 <b>월간 15%(매월 1일)</b>은 각각 <b>1~5등 80%</b>(30·20·15·10·5%)와 <b>5명 추첨 20%</b>(5명 각 4%)로 지급돼요. 추첨 1인당 금액은 5등 상금보다 적어요.<br/>• <b>500단계 완주 풀 5%</b>는 500단계를 완주한 분들에게 나누어 드려요.<br/>• <b>상금은 1π 이상일 때만 지급</b>되고, 모자라면 다음 회차로 넘겨 합산해요. 실제 송금 시에는 네트워크 가스비 0.01π를 빼고 보내요.</span>
+        <strong id="helpPoolT" style="color:#fcd34d;">13. 🏆 커뮤니티 시즌 이벤트 보상 & 랭킹 (시연)</strong><br/><span id="helpPoolB">시즌 보상이 어떻게 나뉘는지 보여 주는 <b>시연용 데모</b> 화면이에요.<br/>• <b>운영·광고 예산 기반 커뮤니티 시즌 이벤트 보상</b>입니다. 월 순수익의 <b>35%</b>를 재원으로 삼아 시연 풀은 <b>350.00 π</b>에서 시작해요.<br/>• 총 풀 35%는 <b>주간 15%</b>, <b>월간 15%</b>, <b>500단계 완주 풀 5%</b>로 나뉘어요.<br/>• <b>주간 15%(매주 일요일)</b>와 <b>월간 15%(매월 1일)</b>은 각각 <b>1~5등 80%</b>(30·20·15·10·5%)와 <b>5명 추첨 20%</b>(5명 각 4%)로 지급돼요. 추첨 1인당 금액은 5등 상금보다 적어요.<br/>• <b>500단계 완주 풀 5%</b>는 500단계를 완주한 분들에게 나누어 드려요.<br/>• <b>상금은 1π 이상일 때만 지급</b>되고, 모자라면 다음 회차로 넘겨 합산해요. 실제 송금 시에는 네트워크 가스비 0.01π를 빼고 보내요.</span>
       </div>
     </div>
     <div style="font-size:10.5px;color:#64748b;text-align:center;margin-bottom:12px;">Background images: NASA, ESA, STScI / JWST (Public Domain)</div>
@@ -1215,7 +1254,8 @@
   let effects = { freeze: 0, shield: 0, lantern: 0, wallLock: 0 };
   let effectTickAt = 0;
   // ⚡ 긴급 부활 · 진행률 · 세션 연승(저장하지 않음 → 페이지를 새로 열면 초기화)
-  let reviveUsedThisStage = false;
+  const REVIVE_MAX_PER_STAGE = 2;   // v3: 판당 최대 2회까지 결제 전용 긴급 부활
+  let reviveUsedCount = 0;          // how many revives were already paid on this stage attempt
   let lastFailProgress = 0;
   let lastFailKind = "";
   let stageStartPathLen = 1;
@@ -1223,6 +1263,10 @@
   let streakNextStage = 0;
   let streakAdPending = false;
   let lastStreakBonus = null;
+  // 🎁 v3 보너스 판 타임어택($0.05 1회 재도전) · 최종 결승전 상태(세션 전용)
+  let bonusRetryUsedThisStage = false;   // paid 2× re-challenge already used for this stage
+  let bonusRetryActive = false;          // currently playing the paid re-challenge attempt
+  let stageMazeSalt = 0;                 // 0 = deterministic stage maze; random after a paid re-challenge
   // 💫 Floor pickups taken during the current stage. They are reverted when the stage
   // is failed or restarted and only committed to the save when the stage is cleared.
   let stagePickedAmmo = 0;
@@ -1700,12 +1744,27 @@
     if (ms <= 0) return 0;
     return Math.max(1, Math.ceil(ms / 3600000));
   }
+  // v3: remaining 24h check-in time as HH:MM (e.g. "23:59"), shown on the 🕒 pill in the
+  // bottom item bar, on the bomb button and inside the 🔫 fire button.
   function dailyHourTag() {
     if (!dailyExpiresAt) return "";
     const ms = dailyExpiresAt - Date.now();
     if (ms <= 0) return "";
-    if (ms < 3600000) return "<1h";
-    return `${dailyHoursLeft()}h`;
+    const mins = Math.min(1439, Math.floor(ms / 60000));
+    const h = Math.floor(mins / 60), m = mins % 60;
+    return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+  }
+  // Refresh only the live countdown texts (called once a second while the timer runs).
+  function updateDailyTag() {
+    const dailyPill = document.getElementById("dailyAmmoBadge");
+    if (dailyPill) {
+      dailyPill.style.display = dailyAmmo > 0 ? "inline-flex" : "none";
+      dailyPill.textContent = `🕒 ${dailyHourTag()} · +${dailyAmmo}발`;
+    }
+    const fd = document.querySelector("#fireBtn .fire-daily");
+    if (fd) fd.textContent = `+${dailyAmmo} 🕒${dailyHourTag()}`;
+    const bd = document.querySelector("#bombBtn .bomb-daily");
+    if (bd) bd.textContent = `+${dailyBombs} 🕒${dailyHourTag()}`;
   }
   function expireDailyIfNeeded() {
     const hasDaily = dailyAmmo > 0 || dailyBombs > 0;
@@ -1733,22 +1792,24 @@
   // 1~500단계를 15개 구간으로 압축했다. 미로 크기는 9×9에서 시작해 최대 21×21까지만 커진다
   // (23×23~31×31은 시즌 2용으로 남겨 둠). 100단계마다 챕터(신전 → 정거장 → 크리스탈 → 마그마 → 황금)가
   // 바뀌고, 챕터마다 3개 구간이 들어간다. 후반 난이도는 안개·살아있는 벽·추격자 수/속도·제한 시간으로 유지.
+  // 🆕 v3: 모든 구간 제한 시간을 v2 대비 약 25~30% 타이트하게 줄였다
+  // (20→15, 44→32, 52→36, 100→70). 51·151 맛보기 판은 +6초만 여유를 준다.
   const SIZE_BRACKETS = [
-    { from: 1,   to: 35,  size: 9,  timeLimitSec: 20  },
-    { from: 36,  to: 70,  size: 10, timeLimitSec: 24  },
-    { from: 71,  to: 100, size: 11, timeLimitSec: 28  },
-    { from: 101, to: 135, size: 12, timeLimitSec: 32  },
-    { from: 136, to: 170, size: 13, timeLimitSec: 38  },
-    { from: 171, to: 200, size: 14, timeLimitSec: 44  },
-    { from: 201, to: 235, size: 15, timeLimitSec: 52  },
-    { from: 236, to: 270, size: 16, timeLimitSec: 58  },
-    { from: 271, to: 300, size: 17, timeLimitSec: 64  },
-    { from: 301, to: 335, size: 18, timeLimitSec: 72  },
-    { from: 336, to: 370, size: 19, timeLimitSec: 78  },
-    { from: 371, to: 400, size: 20, timeLimitSec: 84  },
-    { from: 401, to: 435, size: 21, timeLimitSec: 92  },
-    { from: 436, to: 470, size: 21, timeLimitSec: 96  },
-    { from: 471, to: 500, size: 21, timeLimitSec: 100 }
+    { from: 1,   to: 35,  size: 9,  timeLimitSec: 15  },
+    { from: 36,  to: 70,  size: 10, timeLimitSec: 18  },
+    { from: 71,  to: 100, size: 11, timeLimitSec: 21  },
+    { from: 101, to: 135, size: 12, timeLimitSec: 24  },
+    { from: 136, to: 170, size: 13, timeLimitSec: 28  },
+    { from: 171, to: 200, size: 14, timeLimitSec: 32  },
+    { from: 201, to: 235, size: 15, timeLimitSec: 36  },
+    { from: 236, to: 270, size: 16, timeLimitSec: 41  },
+    { from: 271, to: 300, size: 17, timeLimitSec: 45  },
+    { from: 301, to: 335, size: 18, timeLimitSec: 51  },
+    { from: 336, to: 370, size: 19, timeLimitSec: 55  },
+    { from: 371, to: 400, size: 20, timeLimitSec: 59  },
+    { from: 401, to: 435, size: 21, timeLimitSec: 65  },
+    { from: 436, to: 470, size: 21, timeLimitSec: 68  },
+    { from: 471, to: 500, size: 21, timeLimitSec: 70 }
   ];
   // 🗺️ 100단계마다 변신하는 5개 챕터 (벽·바닥 스타일 + 티어 뱃지 색 통일)
   const CHAPTERS = [
@@ -1776,28 +1837,32 @@
     if (b.to <= b.from) return 0;
     return Math.min(1, Math.max(0, (st - b.from) / Math.max(1, b.to - b.from)));
   }
-  // Stage config (1..500): 압축 구간 · 10/50 보너스 판 · 안개 1/4 시야 · 살아있는 벽 일정
+  // Stage config (1..500): 압축 구간 · 10/50 보너스 판(500은 최종 결승전) · 안개 3/4 시야 · 살아있는 벽 일정
   function getStageConfig(st) {
     const bracket = getSizeBracket(st);
     const chapter = chapterOf(st);
     const chapterIdx = chapter.idx;
     const tierIdx = chapterIdx; // 캐릭터·추적자 5단계 진화는 챕터와 함께 바뀐다
-    const isBonus = st % 10 === 0;
-    const isBigBonus = st % 50 === 0;
+    // 🏁 500단계는 시즌 1 마지막 '최종 결승전' — 보너스 판이 아니라 21×21 일반 최종판이다.
+    const isFinal = st >= MAX_STAGE;
+    const isBonus = st % 10 === 0 && !isFinal;
+    const isBigBonus = st % 50 === 0 && !isFinal;
     const hue = (st * 37) % 360;
     const hintSec = [1.0, 1.5, 2.0, 2.5, 3.0][tierIdx];
     const ui = getUI();
     const tierNames = ui.tierNames || ui.pNames || ["🐰 Bunny", "🐱 Cat", "🦊 Fox", "🐼 Panda", "🐉 Dragon"];
     const tierName = tierNames[tierIdx] || tierNames[0] || "";
     if (isBonus) {
-      // 🎁 매 10단계(매 50단계는 빅 보너스): 작고 단순하고 안전한 무조건 클리어 보너스 판
-      const size = Math.min(bracket.size, isBigBonus ? 13 : 11);
-      const timeLimitSec = isBigBonus ? 60 : 45;
+      // 🎁 매 10단계 보너스 판(11×11 · 22초) / 매 50단계 빅 보너스 판(13×13 · 25초)
+      //    추적자·안개·살아있는 벽 없음. 절반 시간 안에 깨면 보상 2배 타임어택!
+      const size = isBigBonus ? 13 : 11;
+      const timeLimitSec = isBigBonus ? 25 : 22;
       return {
-        size, braidRate: 0.36, hasChaser: false, chaserCount: 0, chaserMs: 99999,
+        size, braidRate: 0.18, hasChaser: false, chaserCount: 0, chaserMs: 99999,
         hasFog: false, fogRadius: 99, fogRadiusWide: 99, weaponCount: 0,
         timeLimitSec, hue, tierIdx, hintSec, tierName, chapterIdx, chapter,
-        isBonus: true, isBigBonus
+        isBonus: true, isBigBonus, isFinal: false,
+        bonusHalfSec: timeLimitSec / 2
       };
     }
     const size = bracket.size;
@@ -1807,18 +1872,20 @@
     // 추격자 속도: 500단계 안에 압축 (51단계 ~660ms → 500단계 300ms)
     const chaserMs = Math.max(260, Math.round(700 - st * 0.8));
     const hasFog = st >= 151;
-    // 🌫️ 기본 안개 시야 = 판 면적의 약 1/4, 확장(랜턴·힌트) = 약 3/4
-    const fogRadius = size * Math.sqrt(0.25 / Math.PI);
-    const fogRadiusWide = size * Math.sqrt(0.75 / Math.PI);
+    // 🌫️ v3 기본 안개 시야 = 판 전체 면적의 3/4(75%). 안개 랜턴·힌트가 켜지면 안개를 아예
+    //    그리지 않아 미로 전체(100%)가 환하게 보인다(fogFull: true).
+    const fogRadius = size * Math.sqrt(0.75 / Math.PI);
+    const fogRadiusWide = size * Math.sqrt(1.0 / Math.PI); // 시험용 참고값(실제 렌더는 안개 생략)
     const weaponCount = !hasChaser ? 0 : st <= 150 ? 2 : st <= 300 ? 3 : st <= 400 ? 4 : 5;
-    const braidRate = Math.round((0.18 - 0.14 * t) * 1000) / 1000;
+    // 🌀 v3: 추가 샛길(braid 루프) 비율을 v2의 절반 이하로 줄여 길이 더 꼬이고 막힌 갈래길이 깊어지게 한다.
+    const braidRate = Math.round((0.10 - 0.085 * t) * 1000) / 1000;
     let timeLimitSec = bracket.timeLimitSec;
-    // 🍬 새 규칙 첫 판 맛보기: 51단계(살아있는 미로) · 151단계(안개)는 +8초
-    if (st === 51 || st === 151) timeLimitSec += 8;
+    // 🍬 새 규칙 첫 판 맛보기: 51단계(살아있는 미로) · 151단계(안개)는 +6초
+    if (st === 51 || st === 151) timeLimitSec += 6;
     return {
-      size, braidRate, hasChaser, chaserCount, chaserMs, hasFog, fogRadius, fogRadiusWide,
+      size, braidRate, hasChaser, chaserCount, chaserMs, hasFog, fogRadius, fogRadiusWide, fogFull: true,
       weaponCount, timeLimitSec, hue, tierIdx, hintSec, tierName, chapterIdx, chapter,
-      isBonus: false, isBigBonus: false
+      isBonus: false, isBigBonus: false, isFinal
     };
   }
 
@@ -1877,6 +1944,116 @@
   const SHAKE_MS = 420;
   let shakeUntil = 0;
 
+  // ── 🌀 v3 미로 후보 선택 ────────────────────────────────────────────────
+  // 후보 시드 8개로 각각 미로를 만든 뒤, ⓐ 입구→출구 최단 경로가 길고 ⓑ 막힌
+  // 함정 갈래길(dead-end)이 깊은 후보를 고른다. 다만 제한 시간 안에 사람이
+  // 감당할 수 있는 선(초당 2칸)을 넘는 너무 긴 후보는 감점해 난이도를 보정한다.
+  const MZ_CANDIDATES = 8;
+  const MZ_DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+  let lastMazeInfo = null;
+  function buildMazeCandidateGrid(c, r, rng, braidRate) {
+    const g = Array.from({ length: r }, () => Array.from({ length: c }, () => ({ v: false, w: [true, true, true, true] })));
+    const opp = [2, 3, 0, 1];
+    const stack = [{ x: 0, y: 0 }];
+    g[0][0].v = true;
+    while (stack.length) {
+      const cur = stack[stack.length - 1];
+      const neighbors = [];
+      for (let i = 0; i < 4; i++) {
+        const nx = cur.x + MZ_DIRS[i][0], ny = cur.y + MZ_DIRS[i][1];
+        if (nx >= 0 && nx < c && ny >= 0 && ny < r && !g[ny][nx].v) neighbors.push({ nx, ny, i });
+      }
+      if (!neighbors.length) stack.pop();
+      else {
+        const pick = neighbors[Math.floor(rng() * neighbors.length)];
+        g[cur.y][cur.x].w[pick.i] = false;
+        g[pick.ny][pick.nx].w[opp[pick.i]] = false;
+        g[pick.ny][pick.nx].v = true;
+        stack.push({ x: pick.nx, y: pick.ny });
+      }
+    }
+    // Braid (extra loops) — v3: kept low so corridors stay twisted.
+    for (let y = 0; y < r; y++) {
+      for (let x = 0; x < c; x++) {
+        if (rng() < braidRate) {
+          const i = Math.floor(rng() * 4);
+          const nx = x + MZ_DIRS[i][0], ny = y + MZ_DIRS[i][1];
+          if (nx >= 0 && nx < c && ny >= 0 && ny < r) {
+            g[y][x].w[i] = false;
+            g[ny][nx].w[opp[i]] = false;
+          }
+        }
+      }
+    }
+    return g;
+  }
+  function mazeDistMap(g, c, r, sx, sy) {
+    const dist = new Int32Array(c * r).fill(-1);
+    const q = new Int32Array(c * r);
+    let head = 0, tail = 0;
+    const s = sy * c + sx;
+    dist[s] = 0; q[tail++] = s;
+    while (head < tail) {
+      const idx = q[head++];
+      const x = idx % c, y = (idx - x) / c, d = dist[idx];
+      for (let i = 0; i < 4; i++) {
+        if (g[y][x].w[i]) continue;
+        const nx = x + MZ_DIRS[i][0], ny = y + MZ_DIRS[i][1];
+        if (nx < 0 || nx >= c || ny < 0 || ny >= r) continue;
+        const ni = ny * c + nx;
+        if (dist[ni] !== -1) continue;
+        dist[ni] = d + 1; q[tail++] = ni;
+      }
+    }
+    return dist;
+  }
+  function scoreMazeCandidate(g, c, r, rng, timeCap) {
+    const d0 = mazeDistMap(g, c, r, 0, 0);
+    let maxD = 0;
+    for (let i = 0; i < d0.length; i++) if (d0[i] > maxD) maxD = d0[i];
+    const far = [];
+    for (let i = 0; i < d0.length; i++) if (d0[i] === maxD) far.push(i);
+    const exIdx = far[Math.floor(rng() * far.length)];
+    const ex = { x: exIdx % c, y: Math.floor(exIdx / c) };
+    const d1 = mazeDistMap(g, c, r, ex.x, ex.y);
+    const onPath = new Uint8Array(c * r);
+    for (let i = 0; i < onPath.length; i++) if (d0[i] >= 0 && d0[i] + d1[i] === maxD) onPath[i] = 1;
+    const off = new Int32Array(c * r).fill(-1);
+    const q = new Int32Array(c * r);
+    let head = 0, tail = 0;
+    for (let i = 0; i < onPath.length; i++) if (onPath[i]) { off[i] = 0; q[tail++] = i; }
+    while (head < tail) {
+      const idx = q[head++];
+      const x = idx % c, y = (idx - x) / c;
+      for (let i = 0; i < 4; i++) {
+        if (g[y][x].w[i]) continue;
+        const nx = x + MZ_DIRS[i][0], ny = y + MZ_DIRS[i][1];
+        if (nx < 0 || nx >= c || ny < 0 || ny >= r) continue;
+        const ni = ny * c + nx;
+        if (off[ni] !== -1) continue;
+        off[ni] = off[idx] + 1; q[tail++] = ni;
+      }
+    }
+    let maxDead = 0, sumDead = 0, nDead = 0;
+    for (let y = 0; y < r; y++) {
+      for (let x = 0; x < c; x++) {
+        const idx = y * c + x;
+        if (onPath[idx] || (x === 0 && y === 0) || (x === ex.x && y === ex.y)) continue;
+        let open = 0;
+        for (let i = 0; i < 4; i++) if (!g[y][x].w[i]) open++;
+        if (open === 1) {
+          const od = Math.max(0, off[idx]);
+          if (od > maxDead) maxDead = od;
+          sumDead += od; nDead++;
+        }
+      }
+    }
+    const avgDead = nDead ? sumDead / nDead : 0;
+    const over = Math.max(0, maxD - timeCap);
+    const score = maxD + 0.7 * maxDead + 0.2 * avgDead - over * 4;
+    return { exit: ex, pathLen: maxD, maxDead, avgDead: Math.round(avgDead * 100) / 100, deadCount: nDead, score };
+  }
+
   function generateMaze(st) {
     cfg = getStageConfig(st);
     cols = cfg.size; rows = cfg.size;
@@ -1905,7 +2082,7 @@
     // 🆕 시즌 1: 새 판에는 효과·긴급 부활 상태를 초기화한다(보관함 itemInv는 유지).
     effects = { freeze: 0, shield: 0, lantern: 0, wallLock: 0 };
     effectTickAt = 0;
-    reviveUsedThisStage = false;
+    reviveUsedCount = 0;
     lastFailProgress = 0;
     lastFailKind = "";
     lastStreakBonus = null;
@@ -1913,90 +2090,27 @@
     const rvb0 = document.getElementById("resReviveBtn"); if (rvb0) rvb0.style.display = "none";
     const rsb0 = document.getElementById("resStreakBox"); if (rsb0) rsb0.style.display = "none";
     const rex0 = document.getElementById("resExtra"); if (rex0) { rex0.style.display = "none"; rex0.textContent = ""; }
-    const rng = mulberry32(st * 9973 + 17);
+    const rbr0 = document.getElementById("resBonusRetryBox"); if (rbr0) rbr0.style.display = "none";
 
-    // Each cell: walls [N, E, S, W]
-    grid = Array.from({ length: rows }, () =>
-      Array.from({ length: cols }, () => ({ v: false, w: [true, true, true, true] }))
-    );
-
-    const stack = [{ x: 0, y: 0 }];
-    grid[0][0].v = true;
-    const dirs = [
-      { dx: 0, dy: -1, i: 0, opp: 2 },
-      { dx: 1, dy: 0, i: 1, opp: 3 },
-      { dx: 0, dy: 1, i: 2, opp: 0 },
-      { dx: -1, dy: 0, i: 3, opp: 1 }
-    ];
-
-    while (stack.length) {
-      const cur = stack[stack.length - 1];
-      const neighbors = [];
-      for (const d of dirs) {
-        const nx = cur.x + d.dx, ny = cur.y + d.dy;
-        if (nx >= 0 && nx < cols && ny >= 0 && ny < rows && !grid[ny][nx].v) {
-          neighbors.push({ nx, ny, d });
-        }
-      }
-      if (!neighbors.length) {
-        stack.pop();
-      } else {
-        const pick = neighbors[Math.floor(rng() * neighbors.length)];
-        grid[cur.y][cur.x].w[pick.d.i] = false;
-        grid[pick.ny][pick.nx].w[pick.d.opp] = false;
-        grid[pick.ny][pick.nx].v = true;
-        stack.push({ x: pick.nx, y: pick.ny });
-      }
-    }
-
-    // Braid a few walls (cfg.braidRate) so players can loop around chasers.
-    // The rate drops as the stage advances inside its size bracket: fewer shortcuts,
-    // longer detours and more dead ends later in the same bracket.
+    // 🌀 v3: 후보 시드 8개 중 최단 경로가 길고 막힌 갈래길이 깊은 미로를 고른다.
+    //    stageMazeSalt가 0이면 단계 번호로 항상 같은 미로(새로고침해도 동일 보드),
+    //    0이 아니면(보너스 판 $0.05 재도전) 새 랜덤 미로가 배치된다.
+    const baseSeed = (st * 9973 + 17 + (stageMazeSalt | 0) * 104729) >>> 0;
     const braidRate = cfg.braidRate;
-    for (let y = 0; y < rows; y++) {
-      for (let x = 0; x < cols; x++) {
-        if (rng() < braidRate) {
-          const d = dirs[Math.floor(rng() * 4)];
-          const nx = x + d.dx, ny = y + d.dy;
-          if (nx >= 0 && nx < cols && ny >= 0 && ny < rows) {
-            grid[y][x].w[d.i] = false;
-            grid[ny][nx].w[d.opp] = false;
-          }
-        }
-      }
+    const timeCap = cfg.timeLimitSec * 2.0;
+    let bestCand = null;
+    for (let k = 0; k < MZ_CANDIDATES; k++) {
+      const rngK = mulberry32((baseSeed + k * 7919 + 1013904223) >>> 0);
+      const g = buildMazeCandidateGrid(cols, rows, rngK, braidRate);
+      const info = scoreMazeCandidate(g, cols, rows, rngK, timeCap);
+      if (!bestCand || info.score > bestCand.info.score) bestCand = { grid: g, info };
     }
-
+    grid = bestCand.grid;
+    exit = bestCand.info.exit;
+    lastMazeInfo = bestCand.info;
+    const rng = mulberry32((baseSeed + 99991) >>> 0);
     player = { x: 0, y: 0, rx: 0, ry: 0 };
     camX = 0.5; camY = 0.5;
-    // Find farthest winding cell from (0,0) via BFS so exit isn't fixed at opposite corner
-    const distMap = Array.from({ length: rows }, () => Array(cols).fill(-1));
-    const bq = [{ x: 0, y: 0 }];
-    distMap[0][0] = 0;
-    let maxDist = 0;
-    const farCandidates = [];
-    for (let qi = 0; qi < bq.length; qi++) {
-      const cur = bq[qi];
-      const cd = distMap[cur.y][cur.x];
-      if (cd > maxDist) {
-        maxDist = cd;
-        farCandidates.length = 0;
-        farCandidates.push({ x: cur.x, y: cur.y });
-      } else if (cd === maxDist) {
-        farCandidates.push({ x: cur.x, y: cur.y });
-      }
-      for (const d of dirs) {
-        if (!grid[cur.y][cur.x].w[d.i]) {
-          const nx = cur.x + d.dx, ny = cur.y + d.dy;
-          if (nx >= 0 && nx < cols && ny >= 0 && ny < rows && distMap[ny][nx] < 0) {
-            distMap[ny][nx] = cd + 1;
-            bq.push({ x: nx, y: ny });
-          }
-        }
-      }
-    }
-    exit = farCandidates.length
-      ? farCandidates[Math.floor(rng() * farCandidates.length)]
-      : { x: cols - 1, y: rows - 1 };
     // ⚡ 긴급 부활 진행률 계산 기준: 입구(0,0) → 출구 최단 경로 길이
     stageStartPathLen = Math.max(1, bfsPath(0, 0, exit.x, exit.y).length);
     trailPts = [{ x: 0, y: 0, life: 1 }];
@@ -2311,41 +2425,87 @@
     }
     return a;
   }
-  // One living pulse: change exactly N (= cols) walls, round-robin across the sectors.
+  // 🎯 v3 guided candidates — walls between the player and the exit along the current
+  // shortest path (nearest the player first), then walls touching the player's neighbourhood.
+  function livingPrioritySegments() {
+    const out = [];
+    const seen = new Set();
+    const push = (x, y, i) => {
+      if (y < 0 || y >= rows || x < 0 || x >= cols) return;
+      const n = livingNeighbor(x, y, i);
+      if (n.x < 0 || n.x >= cols || n.y < 0 || n.y >= rows) return;
+      const k = livingSegKey(x, y, i);
+      if (seen.has(k)) return;
+      seen.add(k);
+      out.push({ x, y, i });
+    };
+    // 1) the open walls on the shortest player→exit path, in order from the player
+    const path = bfsPath(player.x, player.y, exit.x, exit.y);
+    let px = player.x, py = player.y;
+    for (const c of path) {
+      if (c.x === px + 1) push(px, py, 1);
+      else if (c.x === px - 1) push(c.x, c.y, 1);
+      else if (c.y === py + 1) push(px, py, 2);
+      else if (c.y === py - 1) push(c.x, c.y, 2);
+      px = c.x; py = c.y;
+    }
+    // 2) walls touching the cells near the player (radius ~2)
+    for (let dy = -2; dy <= 2; dy++) {
+      for (let dx = -2; dx <= 2; dx++) {
+        if (Math.abs(dx) + Math.abs(dy) > 3) continue;
+        const x = player.x + dx, y = player.y + dy;
+        if (x < 0 || x >= cols || y < 0 || y >= rows) continue;
+        if (y > 0) push(x, y, 0);
+        if (x < cols - 1) push(x, y, 1);
+      }
+    }
+    return out;
+  }
+  // One living pulse (v3): change Math.round(N * 1.5) walls (N = cols). First the guided
+  // walls around the player / along the shortest path toward the exit (natural detour
+  // nudge), then the rest spread round-robin across the whole board.
   function mutateLivingMaze() {
-    const want = cols;
-    const buckets = livingBuckets();
-    for (const b of buckets) livingShuffle(b);
-    const ptr = buckets.map(() => 0);
+    const want = Math.max(1, Math.round(cols * 1.5));
     const used = new Set();
     const changed = [];
-    const total = buckets.length;
-
-    const takeFrom = (bi, tries) => {
-      const b = buckets[bi];
-      for (let t = 0; t < tries && ptr[bi] < b.length; t++) {
-        const seg = b[ptr[bi]++];
-        const key = livingSegKey(seg.x, seg.y, seg.i);
-        if (used.has(key) || blastedWalls.has(key)) continue;
-        const res = livingToggle(seg.x, seg.y, seg.i);
-        if (res === null) continue;   // unsafe or already open border: try the next one
-        used.add(key);
-        changed.push({ x: seg.x, y: seg.y, i: seg.i, opened: res });
-        return true;
-      }
-      return false;
+    const trySeg = (seg) => {
+      const key = livingSegKey(seg.x, seg.y, seg.i);
+      if (used.has(key) || blastedWalls.has(key)) return false;
+      const res = livingToggle(seg.x, seg.y, seg.i);
+      if (res === null) return false;   // unsafe or already open border: try the next one
+      used.add(key);
+      changed.push({ x: seg.x, y: seg.y, i: seg.i, opened: res });
+      return true;
     };
 
-    // 1st, 2nd, 3rd … change each comes from the next sector in turn, so the N changes are
-    // scattered across the whole board instead of piling up in one corner.
-    const start = Math.floor(Math.random() * total);
-    for (let k = 0; k < want; k++) {
-      const bi = (start + k) % total;
-      if (takeFrom(bi, 12)) continue;
-      // That sector ran out of safe walls: borrow from the next sectors, still round-robin.
-      let done = false;
-      for (let j = 1; j < total && !done; j++) done = takeFrom((start + k + j) % total, 4);
-      if (!done) break;   // the whole board is exhausted (cannot happen in practice)
+    // 1) guided walls first — up to 60% of the pulse
+    const prioCap = Math.max(1, Math.round(want * 0.6));
+    const prio = livingPrioritySegments();
+    for (let i = 0; i < prio.length && changed.length < prioCap; i++) trySeg(prio[i]);
+
+    // 2) the rest: round-robin across sectors so the changes spread over the whole board
+    if (changed.length < want) {
+      const buckets = livingBuckets();
+      for (const b of buckets) livingShuffle(b);
+      const ptr = buckets.map(() => 0);
+      const total = buckets.length;
+      const takeFrom = (bi, tries) => {
+        const b = buckets[bi];
+        for (let t = 0; t < tries && ptr[bi] < b.length; t++) {
+          const seg = b[ptr[bi]++];
+          if (trySeg(seg)) return true;
+        }
+        return false;
+      };
+      const start = Math.floor(Math.random() * total);
+      for (let k = 0; changed.length < want && k < want + total * 4; k++) {
+        const bi = (start + k) % total;
+        if (takeFrom(bi, 12)) continue;
+        // That sector ran out of safe walls: borrow from the next sectors, still round-robin.
+        let done = false;
+        for (let j = 1; j < total && !done; j++) done = takeFrom((start + k + j) % total, 4);
+        if (!done) break;   // the whole board is exhausted (cannot happen in practice)
+      }
     }
 
     if (!changed.length) return;
@@ -3037,7 +3197,8 @@
     if (!voided) sfx("clear");
     const elapsed = ((performance.now() - stageStartTime) / 1000).toFixed(1);
     const remRatio = Math.max(0, (stageEndTime - performance.now()) / (cfg.timeLimitSec * 1000));
-    const stars = voided ? 0 : (remRatio >= 0.35 ? 3 : remRatio >= 0.20 ? 2 : remRatio >= 0.05 ? 1 : 0);
+    // ⭐ v3 별 기준 강화: 남은 시간 45% 이상 ★★★ · 30~44% ★★ · 15~29% ★ · 15% 미만 0개(클리어만 인정)
+    const stars = voided ? 0 : (remRatio >= 0.45 ? 3 : remRatio >= 0.30 ? 2 : remRatio >= 0.15 ? 1 : 0);
     const prevBestStars = Math.max(0, Number(stageStars[stage]) || 0);
     const gainedStars = Math.max(0, stars - prevBestStars);
     if (!voided && stars > prevBestStars) stageStars[stage] = stars;
@@ -3055,29 +3216,58 @@
       bombReward = 1;
     }
 
-    // 🎁 보너스 판 클리어 선물 (10단계: +2발/+1개/+1힌트, 50단계 빅 보너스: +5발/+2개/+3힌트)
+    // 🎁 v3 보너스 판: 기본 보상은 11×11·13×13 모두 동일(🔫+2 · 💣+1 · 💡+1).
+    //    제한 시간의 절반 이상을 남기고 클리어하면 보상 2배! 절반 안에 못 들면 결과 화면에
+    //    $0.05 1회 재도전(새 랜덤 미로) 버튼이 뜬다. 500단계는 최종 결승전(21×21)으로 빅 선물.
     let bonusText = "";
+    let bonusDoubleHit = false;
+    let bonusRetryOffer = false;
     if (!voided && cfg.isBonus) {
-      const bb = cfg.isBigBonus ? { ammo: 5, bomb: 2, hint: 3 } : { ammo: 2, bomb: 1, hint: 1 };
-      ammo += bb.ammo; bombs += bb.bomb; hintCount += bb.hint;
-      bonusText = cfg.isBigBonus
-        ? `🎁 50단계 빅 보너스! 🔫 +${bb.ammo}발 · 💣 +${bb.bomb}개 · 💡 +${bb.hint}개`
-        : `🎁 보너스 판 선물! 🔫 +${bb.ammo}발 · 💣 +${bb.bomb}개 · 💡 +${bb.hint}개`;
+      const base = { ammo: 2, bomb: 1, hint: 1 };
+      if (!bonusRetryActive) {
+        bonusDoubleHit = remRatio >= 0.5;
+        const mul = bonusDoubleHit ? 2 : 1;
+        ammo += base.ammo * mul; bombs += base.bomb * mul; hintCount += base.hint * mul;
+        if (bonusDoubleHit) {
+          bonusText = `⚡ 절반 시간 타임어택 성공! 보너스 2배! 🔫 +${base.ammo * 2}발 · 💣 +${base.bomb * 2}개 · 💡 +${base.hint * 2}개`;
+        } else {
+          bonusText = `🎁 보너스 판 선물! 🔫 +${base.ammo}발 · 💣 +${base.bomb}개 · 💡 +${base.hint}개`;
+          bonusRetryOffer = !bonusRetryUsedThisStage;
+        }
+      } else {
+        // 💳 $0.05 재도전 판: 기본 보상은 이미 받았으므로 절반 시간 안에 깼을 때만 나머지 1배분 지급
+        if (remRatio >= 0.5) {
+          ammo += base.ammo; bombs += base.bomb; hintCount += base.hint;
+          bonusText = `⚡ 2배 재도전 성공! 추가 보상 🔫 +${base.ammo}발 · 💣 +${base.bomb}개 · 💡 +${base.hint}개 → 보너스 2배 완성!`;
+        } else {
+          bonusText = `⚡ 2배 재도전 · 절반 시간 안에 못 들어와 추가 보상은 아쉽게 놓쳤어요`;
+        }
+        bonusRetryActive = false;
+      }
+    }
+    if (!voided && stage >= MAX_STAGE) {
+      ammo += 5; bombs += 2; hintCount += 3;
+      bonusText = `🏁 500단계 최종 결승전 클리어 선물! 🔫 +5발 · 💣 +2개 · 💡 +3개`;
     }
 
-    // 🔥 세션 연승 보너스 (51단계 이상, 같은 세션에서 끊지 않고 연속 클리어할 때만)
+    // 🔥 세션 연승 보너스 (51단계 이상, 같은 세션에서 끊지 않고 연속 클리어할 때만) — v3 사이클
+    //    3연승 🔫+1 · 7연승 🔫+1 💣+1 · 10연승 🔫+2 💣+2 💡+1 → 10연승 뒤 카운터는 0부터 새 사이클
     let streakInfo = null;
     if (voided) {
       sessionStreak = 0; streakNextStage = 0;
     } else if (stage >= STREAK_FROM_STAGE) {
       if (streakNextStage === stage) sessionStreak += 1; else sessionStreak = 1;
       streakNextStage = stage + 1;
-      if (sessionStreak >= 2) {
-        const mult = (sessionStreak % 5 === 0) ? 2 : 1;
-        const addAmmo = 1 * mult, addBomb = 1 * mult;
-        ammo += addAmmo; bombs += addBomb;
-        streakInfo = { streak: sessionStreak, baseAmmo: addAmmo, baseBomb: addBomb, doubled: false };
+      const cyc = sessionStreak;
+      let sbAdd = null;
+      if (cyc === 3) sbAdd = { ammo: 1, bomb: 0, hint: 0 };
+      else if (cyc === 7) sbAdd = { ammo: 1, bomb: 1, hint: 0 };
+      else if (cyc === 10) sbAdd = { ammo: 2, bomb: 2, hint: 1 };
+      if (sbAdd) {
+        ammo += sbAdd.ammo; bombs += sbAdd.bomb; hintCount += sbAdd.hint;
+        streakInfo = { streak: cyc, baseAmmo: sbAdd.ammo, baseBomb: sbAdd.bomb, baseHint: sbAdd.hint, doubled: false };
         lastStreakBonus = streakInfo;
+        if (cyc === 10) { sessionStreak = 0; streakNextStage = stage + 1; } // 10연승 달성 → 새 사이클 시작
       }
     }
 
@@ -3137,10 +3327,22 @@
           streakAdPending = false;
           adBtn.disabled = false;
           adBtn.style.display = "inline-flex";
-          adBtn.textContent = `📺 광고 보고 2배 (+🔫${streakInfo.baseAmmo} · +💣${streakInfo.baseBomb}) · 테스트 시뮬레이션`;
-          stText.textContent = `🔥 ${streakInfo.streak}연승 보너스 무료 지급! 🔫 +${streakInfo.baseAmmo}발 · 💣 +${streakInfo.baseBomb}개` + (streakInfo.streak % 5 === 0 ? " (5연승 2배!)" : "");
+          adBtn.textContent = `📺 광고 보고 2배 (${streakRewardParts(streakInfo, false)}) · 테스트 시뮬레이션`;
+          stText.textContent = `🔥 ${streakInfo.streak}연승 보너스 무료 지급! ${streakRewardParts(streakInfo, true)}`;
         } else {
           sb.style.display = "none";
+        }
+      }
+
+      // ⚡ $0.05 2배 재도전 버튼 (보너스 판에서 절반 시간 안에 못 들어온 경우 · 판당 1회)
+      const rbrBox = document.getElementById("resBonusRetryBox");
+      const rbrBtn = document.getElementById("resBonusRetryBtn");
+      if (rbrBox && rbrBtn) {
+        const offer = bonusRetryOffer && !voided;
+        rbrBox.style.display = offer ? "block" : "none";
+        if (offer) {
+          rbrBtn.disabled = false;
+          rbrBtn.textContent = `⚡ 2배 재도전 · $0.05 (약 ${fmtPiAmt(piFromUsd(0.05))}π)`;
         }
       }
 
@@ -3187,23 +3389,35 @@
     } catch (_) { return 0; }
   }
   function resetSessionStreak() { sessionStreak = 0; streakNextStage = 0; }
+  // 「🔫 +1발 · 💣 +1개 · 💡 +1개」 형태의 연승 보상 문구 (0개 항목은 생략)
+  function streakRewardParts(b, withUnits) {
+    const parts = [];
+    if (b.baseAmmo) parts.push(withUnits ? `🔫 +${b.baseAmmo}발` : `+🔫${b.baseAmmo}`);
+    if (b.baseBomb) parts.push(withUnits ? `💣 +${b.baseBomb}개` : `+💣${b.baseBomb}`);
+    if (b.baseHint) parts.push(withUnits ? `💡 +${b.baseHint}개` : `+💡${b.baseHint}`);
+    return parts.join(" · ");
+  }
   function prepareFailModal(kind) {
     lastFailKind = kind;
     lastFailProgress = computeStageProgress();
     resetSessionStreak();
+    bonusRetryActive = false;   // 실패한 유료 재도전 판은 여기서 끝난다
     const extraEl = document.getElementById("resExtra");
     if (extraEl) { extraEl.style.display = "none"; extraEl.textContent = ""; }
     const sb = document.getElementById("resStreakBox");
     if (sb) sb.style.display = "none";
     const certEl = document.getElementById("cosmicCert");
     if (certEl) certEl.style.display = "none";
+    const rbrBox = document.getElementById("resBonusRetryBox");
+    if (rbrBox) rbrBox.style.display = "none";
     const reviveBtn = document.getElementById("resReviveBtn");
     if (reviveBtn) {
-      const can = lastFailProgress >= 0.5 && !reviveUsedThisStage && !macroInvalidated;
+      const left = REVIVE_MAX_PER_STAGE - reviveUsedCount;
+      const can = lastFailProgress >= 0.5 && left > 0 && !macroInvalidated;
       reviveBtn.style.display = can ? "inline-flex" : "none";
       if (can) {
         const it = SHOP_BY_ID.revive;
-        reviveBtn.textContent = `⚡ 긴급 부활 · ${priceShort(it)} · 진행률 ${Math.round(lastFailProgress * 100)}%`;
+        reviveBtn.textContent = `⚡ 긴급 부활 · ${priceShort(it)} · 진행률 ${Math.round(lastFailProgress * 100)}% · 남은 횟수 ${left}/${REVIVE_MAX_PER_STAGE}`;
       }
     }
   }
@@ -3263,11 +3477,11 @@
 
   // ⚡ 긴급 부활: 상점 결제 전용(데모 결제). 보유 아이템으로는 쓸 수 없다.
   function payAndRevive() {
-    if (!gameOver || lastFailProgress < 0.5 || reviveUsedThisStage) return false;
+    if (!gameOver || lastFailProgress < 0.5 || reviveUsedCount >= REVIVE_MAX_PER_STAGE) return false;
     const it = SHOP_BY_ID.revive;
     const usd = itemSaleUsd(it);
     fundPoolUsd(usd);
-    reviveUsedThisStage = true;
+    reviveUsedCount += 1;   // v3: 판당 최대 2회까지 허용
     gameOver = false;
     hideDeathFx();
     document.getElementById("resultModal").classList.remove("show");
@@ -3319,7 +3533,7 @@
     const dailyPill = document.getElementById("dailyAmmoBadge");
     if (dailyPill) {
       dailyPill.style.display = dailyAmmo > 0 ? "inline-flex" : "none";
-      dailyPill.textContent = `+${dailyAmmo} 🕒${dailyHourTag()}`;
+      dailyPill.textContent = `🕒 ${dailyHourTag()} · +${dailyAmmo}발`;
     }
     document.getElementById("scoreBadge").textContent = `${score.toLocaleString()} pts`;
 
@@ -3373,11 +3587,11 @@
     const cNames = ui.cNames || ["🐺", "🦇", "🤖", "👻", "😈"];
     document.getElementById("stageDesc").textContent =
       `Ch.${cfg.chapter.num} ${cfg.chapter.short} · ${cols}×${rows}`
-      + (cfg.isBonus ? (cfg.isBigBonus ? " · 🎁 빅 보너스" : " · 🎁 보너스") : "")
+      + (cfg.isBonus ? (cfg.isBigBonus ? " · 🎁 빅 보너스" : " · 🎁 보너스") : (cfg.isFinal ? " · 🏁 최종 결승전" : ""))
       + (cfg.hasFog ? ` · 🌫️ ${ui.fog || ""}` : "");
     if (waitingStart) {
       const ssub = document.getElementById("startStageSub");
-      if (ssub) ssub.textContent = `${cfg.tierName} · ${cols}×${rows} · ⏱️ ${cfg.timeLimitSec}s${cfg.isBonus ? " · 🎁 보너스" : ""}`;
+      if (ssub) ssub.textContent = `${cfg.tierName} · ${cols}×${rows} · ⏱️ ${cfg.timeLimitSec}s${cfg.isBonus ? " · 🎁 보너스" : (cfg.isFinal ? " · 🏁 최종 결승전" : "")}`;
       const srl = document.getElementById("startRankLine");
       if (srl) {
         srl.textContent = `Ch.${cfg.chapter.num} ${cfg.chapter.name} · ${rankNow.label}`;
@@ -3385,10 +3599,10 @@
       }
       const sbl = document.getElementById("startBonusLine");
       if (sbl) {
-        sbl.style.display = cfg.isBonus ? "block" : "none";
-        sbl.textContent = cfg.isBonus
-          ? (cfg.isBigBonus ? "🎁 빅 보너스 판 (50단계) · 🔫+5 💣+2 💡+3" : "🎁 보너스 판 (10단계) · 🔫+2 💣+1 💡+1")
-          : "";
+        sbl.style.display = (cfg.isBonus || cfg.isFinal) ? "block" : "none";
+        sbl.textContent = cfg.isFinal
+          ? "🏁 500단계 최종 결승전 (21×21) · 완주 선물 🔫+5 💣+2 💡+3"
+          : (cfg.isBonus ? `🎁 보너스 판 (${cols}×${rows} · ${cfg.timeLimitSec}초) · 🔫+2 💣+1 💡+1 · ⚡ 절반 시간 안에 깨면 2배!` : "");
       }
     }
     const cs = document.getElementById("chaserStatus");
@@ -3439,13 +3653,13 @@
   const OPEN_SALE_ACTIVE = true;
   const SHOP_ITEMS = [
     { id: "ammo",    icon: "🔫", name: "총알 10발",            desc: "5칸 이내 추격자를 저격할 수 있는 총알 10발", usdRegular: 0.10, usdSale: 0.05 },
-    { id: "hint",    icon: "💡", name: "힌트 10개",            desc: "출구까지 경로 표시 · 안개 시야 3/4 확장 (10개 묶음)", usdRegular: 0.10, usdSale: 0.05 },
+    { id: "hint",    icon: "💡", name: "힌트 10개",            desc: "출구까지 경로 표시 · 안개를 완전히 걷어 전체 보기 (10개 묶음)", usdRegular: 0.10, usdSale: 0.05 },
     { id: "bomb",    icon: "💣", name: "폭탄 2개",              desc: "막힌 벽 1개 폭파 (판당 1회)", usdRegular: 0.20, usdSale: 0.10 },
-    { id: "revive",  icon: "⚡", name: "긴급 부활 (결제 전용)", desc: "진행률 50% 이상 실패 시 그 자리에서 이어하기 · 보유 아이템 사용 불가", usdRegular: 0.20, usdSale: 0.10, payOnly: true },
+    { id: "revive",  icon: "⚡", name: "긴급 부활 (결제 전용)", desc: "진행률 50% 이상 실패 시 그 자리에서 이어하기 · 판당 최대 2회 · 보유 아이템 사용 불가", usdRegular: 0.20, usdSale: 0.10, payOnly: true },
     { id: "timeAdd", icon: "⏱️", name: "시간 추가 (+15초)",    desc: "남은 제한 시간에 15초를 바로 추가", usdRegular: 0.10, usdSale: 0.05 },
     { id: "freeze",  icon: "❄️", name: "추격자 빙결 (8초)",    desc: "8초 동안 모든 추격자 정지", usdRegular: 0.20, usdSale: 0.10 },
     { id: "shield",  icon: "🛡️", name: "무적 방패 (10초)",     desc: "10초 동안 추격자에게 잡히지 않음", usdRegular: 0.20, usdSale: 0.10 },
-    { id: "lantern", icon: "🔦", name: "안개 랜턴 (10초)",     desc: "10초 동안 안개 시야를 약 3/4까지 확장", usdRegular: 0.10, usdSale: 0.05 },
+    { id: "lantern", icon: "🔦", name: "안개 랜턴 (10초)",     desc: "10초 동안 안개가 완전히 걷혀 미로 전체(100%)가 환하게 보임", usdRegular: 0.10, usdSale: 0.05 },
     { id: "wallLock",icon: "🔒", name: "벽 잠금",              desc: "이번 판 제한 시간의 1/3 동안 살아있는 벽을 고정 (예: 100초 판 → 33.3초)", usdRegular: 0.20, usdSale: 0.10 }
   ];
   const SHOP_BY_ID = {};
@@ -3634,6 +3848,8 @@
         const tb = document.getElementById("timerBadge");
         tb.textContent = `⏱️ ${remSec}s`;
         tb.style.color = remSec <= 5 ? "#f43f5e" : "#38bdf8";
+        // 🕒 24h check-in countdown ticks down once a second alongside the stage timer
+        if (dailyAmmo > 0 || dailyBombs > 0) updateDailyTag();
       }
       if (now >= stageEndTime) {
         triggerTimeOut();
@@ -4923,11 +5139,11 @@
       ctx.restore();
     }
 
-    // Fog of War — 151단계+: 기본 시야 = 판 면적의 약 1/4, 🔦 랜턴·💡 힌트 = 약 3/4
+    // Fog of War — 151단계+: v3 기본 시야 = 판 면적의 3/4(75%), 🔦 랜턴·💡 힌트 = 안개 없음(100%)
     const hintFogWide = hintPath.length > 0 && now < hintUntil;
     const wideSight = effects.lantern > 0 || hintFogWide;
-    if (cfg.hasFog) {
-      const rCells = wideSight ? cfg.fogRadiusWide : cfg.fogRadius;
+    if (cfg.hasFog && !wideSight) {
+      const rCells = cfg.fogRadius;
       const rPx = rCells * cell;
       const outerPx = rPx * 1.18;
       const fog = ctx.createRadialGradient(px, py, rPx * 0.55, px, py, outerPx);
@@ -5433,6 +5649,7 @@
   document.getElementById("resNextBtn").addEventListener("click", () => {
     document.getElementById("resultModal").classList.remove("show");
     showFailNote(false);
+    bonusRetryUsedThisStage = false; bonusRetryActive = false; stageMazeSalt = 0;
     if (stage < MAX_STAGE) stage++;
     else { stage = 1; resetSessionStreak(); } // After clearing stage 500, this button becomes "Go to Stage 1".
     saveProgress();
@@ -5454,20 +5671,43 @@
       lastStreakBonus.doubled = true;
       ammo += lastStreakBonus.baseAmmo;
       bombs += lastStreakBonus.baseBomb;
+      hintCount += (lastStreakBonus.baseHint || 0);
       saveProgress();
       updateHUD();
       sfx("pickup");
       const st = document.getElementById("resStreakText");
-      if (st) st.textContent = `📺 광고 2배 적용! 🔥 ${lastStreakBonus.streak}연승 +🔫${lastStreakBonus.baseAmmo}발 · +💣${lastStreakBonus.baseBomb}개 추가`;
+      if (st) st.textContent = `📺 광고 2배 적용! 🔥 ${lastStreakBonus.streak}연승 ${streakRewardParts(lastStreakBonus, true)} 추가`;
       b.textContent = "✅ 2배 보너스 적용 완료";
       showToast("📺 광고 2배 연승 보너스 지급 완료!");
     }, 1200);
   });
 
-  // ⚡ 긴급 부활 버튼 (실패 화면, 진행률 50% 이상)
+  // ⚡ 긴급 부활 버튼 (실패 화면, 진행률 50% 이상 · 판당 최대 2회)
   document.getElementById("resReviveBtn").addEventListener("click", () => {
     ensureAudio();
     payAndRevive();
+  });
+
+  // ⚡ $0.05 2배 재도전 버튼 (보너스 판 · 결제 전용 · 판당 1회) — 새 랜덤 미로로 같은 단계를 다시 시작
+  function startBonusRetry() {
+    if (gameOver === false) return false;
+    if (!cfg || !cfg.isBonus) return false;
+    if (bonusRetryUsedThisStage) { showToast("이 보너스 판의 2배 재도전은 이미 사용했어요 (판당 1회)"); return false; }
+    bonusRetryUsedThisStage = true;
+    bonusRetryActive = true;
+    fundPoolUsd(0.05);   // 테스트 빌드: 데모 결제 $0.05
+    // 새 랜덤 미로: 단계 고정 시드에 무작위 소금(salt)을 섞어 매번 다른 길을 배치한다.
+    stageMazeSalt = 1 + Math.floor(Math.random() * 999999);
+    document.getElementById("resultModal").classList.remove("show");
+    const rbr = document.getElementById("resBonusRetryBox"); if (rbr) rbr.style.display = "none";
+    showFailNote(false);
+    generateMaze(stage);
+    showToast(`⚡ 2배 재도전 시작! $0.05 (약 ${fmtPiAmt(piFromUsd(0.05))}π) · 절반 시간 안에 깨면 추가 보상!`);
+    return true;
+  }
+  document.getElementById("resBonusRetryBtn").addEventListener("click", () => {
+    ensureAudio();
+    startBonusRetry();
   });
 
   // 🛒 상점 · 🎒 보관함 버튼
@@ -5580,6 +5820,7 @@
     }
     // Jumping away from an un-cleared stage loses its floor pickups and breaks the streak.
     resetSessionStreak();
+    bonusRetryUsedThisStage = false; bonusRetryActive = false; stageMazeSalt = 0;
     revertStagePickups();
     stage = val;
     saveProgress();
@@ -6520,11 +6761,15 @@
     box.style.display = "none";
     return true;
   }
-  document.getElementById("checkinBtn").addEventListener("click", () => {
+  function openCheckinModal() {
     pauseGame();
     renderCheckinUI();
     document.getElementById("checkinModal").classList.add("show");
-  });
+  }
+  document.getElementById("checkinBtn").addEventListener("click", openCheckinModal);
+  // v3: the 🕒 check-in ammo pill in the bottom item bar opens the same calendar on tap.
+  const dailyPillBtn = document.getElementById("dailyAmmoBadge");
+  if (dailyPillBtn) dailyPillBtn.addEventListener("click", openCheckinModal);
   document.getElementById("checkinCloseBtn").addEventListener("click", () => {
     document.getElementById("checkinModal").classList.remove("show");
   });
@@ -6694,20 +6939,29 @@
         cacheSize: [mazeCacheCanvas.width, mazeCacheCanvas.height],
         chapter: { idx: cfg.chapterIdx, id: cfg.chapter.id, num: cfg.chapter.num, name: cfg.chapter.name, color: cfg.chapter.color },
         rank: (() => { const rk = getRankInfo(stage); return { tier: rk.tier, part: rk.part, label: rk.label, tierLabel: rk.tierLabel, color: rk.chapter.color, badge: document.getElementById("rankBadge") ? document.getElementById("rankBadge").textContent : "" }; })(),
-        bonus: { isBonus: cfg.isBonus, isBigBonus: cfg.isBigBonus },
+        bonus: {
+          isBonus: cfg.isBonus, isBigBonus: cfg.isBigBonus, isFinal: !!cfg.isFinal,
+          halfSec: cfg.isBonus ? cfg.timeLimitSec / 2 : 0,
+          retryUsed: bonusRetryUsedThisStage, retryActive: bonusRetryActive, retrySalt: stageMazeSalt,
+          retryBoxVisible: document.getElementById("resBonusRetryBox") ? document.getElementById("resBonusRetryBox").style.display !== "none" : false,
+          retryBtnText: document.getElementById("resBonusRetryBtn") ? document.getElementById("resBonusRetryBtn").textContent : "",
+          retryNote: document.getElementById("resBonusRetryNote") ? document.getElementById("resBonusRetryNote").textContent : ""
+        },
+        maze: lastMazeInfo ? { pathLen: lastMazeInfo.pathLen, maxDead: lastMazeInfo.maxDead, avgDead: lastMazeInfo.avgDead, deadCount: lastMazeInfo.deadCount, score: Math.round(lastMazeInfo.score * 100) / 100 } : null,
         fog: {
           hasFog: cfg.hasFog,
           radius: Math.round(cfg.fogRadius * 100) / 100,
           radiusWide: Math.round(cfg.fogRadiusWide * 100) / 100,
           areaRatio: cfg.hasFog ? Math.round((Math.PI * cfg.fogRadius * cfg.fogRadius / (cols * rows)) * 1000) / 1000 : 0,
           wideRatio: cfg.hasFog ? Math.round((Math.PI * cfg.fogRadiusWide * cfg.fogRadiusWide / (cols * rows)) * 1000) / 1000 : 0,
+          fogFull: !!cfg.fogFull,
           wideActive: effects.lantern > 0 || (hintPath.length > 0 && performance.now() < hintUntil)
         },
         effects: { freeze: Math.round(effects.freeze), shield: Math.round(effects.shield), lantern: Math.round(effects.lantern), wallLock: Math.round(effects.wallLock) },
         wallLockDurationMs: wallLockDurationMs(),
         inv: { timeAdd: itemInv.timeAdd, freeze: itemInv.freeze, shield: itemInv.shield, lantern: itemInv.lantern, wallLock: itemInv.wallLock },
         streak: sessionStreak, streakNextStage, lastStreakBonus: lastStreakBonus ? Object.assign({}, lastStreakBonus) : null,
-        revive: { used: reviveUsedThisStage, progress: Math.round(lastFailProgress * 1000) / 1000, kind: lastFailKind, buttonVisible: document.getElementById("resReviveBtn").style.display !== "none", affordable: lastFailProgress >= 0.5 },
+        revive: { used: reviveUsedCount, max: REVIVE_MAX_PER_STAGE, remaining: REVIVE_MAX_PER_STAGE - reviveUsedCount, progress: Math.round(lastFailProgress * 1000) / 1000, kind: lastFailKind, buttonVisible: document.getElementById("resReviveBtn").style.display !== "none", buttonText: document.getElementById("resReviveBtn") ? document.getElementById("resReviveBtn").textContent : "", affordable: lastFailProgress >= 0.5 },
         price: { piUsd, src: piUsdSrc, at: piUsdAt, fallback: PI_PRICE_FALLBACK },
         shop: SHOP_ITEMS.map(it => ({ id: it.id, name: it.name, usdRegular: it.usdRegular, usdSale: itemSaleUsd(it), pi: Math.round(piFromUsd(itemSaleUsd(it)) * 1000) / 1000, payOnly: !!it.payOnly })),
         livingPeriod: livingIntervalMs(stage),
@@ -6724,6 +6978,7 @@
     setStreak(n, next) { sessionStreak = Math.max(0, n | 0); streakNextStage = next || 0; updateHUD(); },
     setEffects(o) { if (o) { for (const k of Object.keys(effects)) if (k in o) effects[k] = Math.max(0, o[k] | 0); updateHUD(); } },
     payRevive() { return payAndRevive(); },
+    retryBonus() { return startBonusRetry(); },
     setTimeLeft(ms) { stageEndTime = performance.now() + Math.max(0, ms | 0); },
     clearStage() { triggerClear(); },
     failStage(kind) { if (kind === "time") triggerTimeOut(); else triggerGameOver(); },
