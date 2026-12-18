@@ -8,17 +8,20 @@
 <script src="help-i18n.js"></script>
 <script>
   /* 🧪 지인 테스트용 빌드 스위치
-     true  : 아래 세 가지 개발자용 장치를 CSS로 함께 숨긴다(❓ 설명서의 53개 언어 선택 줄은
-             지인이 세계 설명서를 골라 볼 수 있도록 이 빌드에서도 연다).
+     true  : 아래 개발자용 장치를 CSS로 함께 숨기고 개발자 모드를 강제로 끈다
+             (❓ 설명서의 53개 언어 선택 줄은 지인이 세계 설명서를 골라 볼 수 있도록 이 빌드에서도 연다).
              · 상단 정보줄의 데모 「🥧 Pi 로그인」 버튼 (#piLoginBtn)
              · 하단 바의 「🔓 개발자 ON/OFF」 버튼 (#testerQuickBtn)
-             · 단계 이동 카드의 「🔓 개발자 모드 (1~1000 전체 열기)」 줄 (#devChk)
-             그리고 개발자 모드를 강제로 꺼서 지인에게 1,000단계가 통째로 열리지 않게 한다.
-     false : 정식 해커톤 빌드를 준비할 때 이 값만 false로 바꾸면 세 장치가 그대로 돌아온다.
+             · 단계 이동 카드의 「🔓 개발자 모드 (1~500 전체 열기)」 줄 (#devChk)
+             · 개발자용 「🧭 전체 경로」 버튼 (#fullPathBtn) — 개발자 모드가 꺼져 자동으로 숨는다
+             개발자 모드는 저장값과 관계없이 항상 OFF로 두어 「전체 경로」 같은 내부 치트가
+             지인 화면에 뜨지 않게 한다. 대신 상단 단계 배지의 1~500 자유 이동(FREE_STAGE_JUMP)과
+             상점 테스트 결제(데모)는 그대로 열어 두어 지인·오빠님이 계속 테스트할 수 있다.
+     false : 정식 해커톤 빌드를 준비할 때 이 값만 false로 바꾸면 장치가 그대로 돌아온다.
      (요소를 지우지 않고 숨기기만 하므로 되살리는 데 다른 수정이 필요 없다.)
      설명서 언어: 테스트 빌드도 ❓ 설명서 안에서 53개 언어를 모두 고를 수 있다(고른 언어는 저장). */
   const FRIEND_TEST_MODE = true;
-  /* 🧪 테스트 빌드에서는 상단 단계 배지를 눌러 1~1,000단계를 자유롭게 오갈 수 있다(시작 화면의
+  /* 🧪 테스트 빌드에서는 상단 단계 배지를 눌러 1~500단계를 자유롭게 오갈 수 있다(시작 화면의
      자유 이동 안내 문구도 이 값 하나로 함께 켜진다). 정식 해커톤 빌드(FRIEND_TEST_MODE = false)는
      지금처럼 앞으로만 진행하고, 단계 배지는 규칙 안내만 띄운다. */
   const FREE_STAGE_JUMP = FRIEND_TEST_MODE;
@@ -47,20 +50,28 @@
     position: relative;
   }
 
-  /* Top HUD (2-row spacious layout) */
+  /* Top HUD — 2 clean rows (v2):
+     row 1 = title · stage · core stats · timer   |   row 2 = 🛒 상점 · 🏆 보상 · ❓ 설명서 · tool icons
+     Everything is nowrap + shrink-safe so nothing can overlap at 360px~412px wide phones. */
   .hud {
     display: flex; flex-direction: column;
-    gap: 5px; padding: 8px 10px;
+    gap: 5px; padding: 7px 10px 7px;
     background: var(--surface); backdrop-filter: blur(10px);
     border-bottom: 1px solid var(--border);
-    z-index: 10; flex-shrink: 0;
+    z-index: 10; flex-shrink: 0; min-width: 0;
   }
-  .hud-row1 {
-    display: flex; align-items: center; justify-content: space-between; gap: 3px; width: 100%;
+  .hud-row { display: flex; align-items: center; width: 100%; min-width: 0; gap: 5px; }
+  .hud-grow { flex: 1 1 0; min-width: 0; }
+  .hud-brand { display: flex; align-items: center; gap: 5px; min-width: 0; flex: 0 1 auto; }
+  .hud-logo {
+    width: 22px; height: 22px; border-radius: 6px; object-fit: cover; flex-shrink: 0;
+    border: 1px solid rgba(56, 189, 248, 0.45);
   }
-  /* Left cluster: logo + stage chip, nothing else. Nothing here may wrap or shrink, so the
-     row is planned to fit 360px: the chip shows the stage big and "/1000" small. */
-  .hud-left { display: flex; align-items: center; gap: 4px; min-width: 0; }
+  .hud-title {
+    font-size: 11.5px; font-weight: 900; letter-spacing: -0.2px; color: #f8fafc; line-height: 1.1;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
+    text-shadow: 0 0 10px rgba(56, 189, 248, 0.35);
+  }
   .stage-btn {
     display: inline-flex; align-items: baseline; gap: 1px;
     padding: 3px 6px 4px; border-radius: 999px;
@@ -70,14 +81,15 @@
     box-shadow: inset 0 0 8px rgba(56, 189, 248, 0.18);
   }
   .stage-btn .stage-cur { font-size: 12.5px; font-weight: 800; letter-spacing: -0.3px; line-height: 1.1; }
-  .stage-btn .stage-tot { font-size: 9px; font-weight: 700; color: #7dd3fc; opacity: .95; }
-  .stage-btn .stage-caret { font-size: 9px; color: #7dd3fc; margin-left: 1px; }
-  .stats {
-    display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%;
-    font-family: "JetBrains Mono", monospace; font-size: 16px; font-weight: 800;
-    padding: 2px 2px 0; min-width: 0;
+  .stage-btn .stage-tot { font-size: 8.5px; font-weight: 700; color: #7dd3fc; opacity: .95; }
+  .stage-btn .stage-caret { font-size: 8.5px; color: #7dd3fc; margin-left: 1px; }
+  .hud-stats {
+    display: flex; align-items: center; gap: 5px; flex: 0 0 auto;
+    font-family: "JetBrains Mono", monospace; font-size: 11.5px; font-weight: 800; min-width: 0;
   }
-  .stats > * { white-space: nowrap; }
+  .hud-stat { white-space: nowrap; line-height: 1; }
+  .hud-star { color: #fde047; }
+  .hud-timer { color: #38bdf8; font-size: 13px; }
   .stat-ammo { color: var(--gold); }
   .stat-score { color: #a7f3d0; }
   /* 🔫 total + "+2🕒" pill for the check-in bullets that die at midnight */
@@ -86,18 +98,37 @@
     display: inline-flex; align-items: center; justify-content: center;
     padding: 1px 4px 2px; border-radius: 999px;
     background: rgba(251, 191, 36, 0.2); border: 1px solid rgba(251, 191, 36, 0.62);
-    color: #fde047; font-size: 10px; font-weight: 800; letter-spacing: -0.2px;
+    color: #fde047; font-size: 9.5px; font-weight: 800; letter-spacing: -0.2px;
     line-height: 1.15; white-space: nowrap; flex-shrink: 0;
   }
-  .hud-btns { display: flex; align-items: center; gap: 3px; flex-shrink: 0; }
+  .hud-menu { gap: 4px; }
+  .hud-menu-main { display: flex; align-items: center; gap: 5px; min-width: 0; flex: 0 1 auto; }
+  .hud-pill {
+    display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    padding: 6px 9px; border-radius: 10px; min-height: 31px;
+    border: 1px solid rgba(148, 163, 184, 0.38);
+    background: rgba(255, 255, 255, 0.07);
+    color: #f8fafc; font-size: 12px; font-weight: 800; letter-spacing: -0.2px;
+    white-space: nowrap; cursor: pointer; flex-shrink: 0;
+    transition: transform .08s ease, filter .12s ease;
+  }
+  .hud-pill:active { transform: scale(0.95); filter: brightness(1.2); }
+  .hud-pill.gold {
+    border-color: rgba(250, 204, 21, 0.55); background: rgba(250, 204, 21, 0.16); color: #fde047;
+    box-shadow: 0 0 10px rgba(250, 204, 21, 0.22);
+  }
+  .hud-tools { display: flex; align-items: center; gap: 4px; flex: 0 0 auto; }
+  .hud-tools .icon-btn { padding: 0; width: 30px; height: 30px; min-width: 30px; border-radius: 9px; font-size: 13px; }
+  #checkinBtn { position: relative; }
+  /* Very narrow phones (< 344px): the title yields so the status row never collides. */
+  @media (max-width: 343px) {
+    .hud-brand .hud-title { display: none; }
+  }
   .icon-btn {
     border: 1px solid var(--border); background: rgba(255,255,255,0.06);
     color: var(--text); border-radius: 10px; padding: 7px 11px;
     font-size: 15px; font-weight: 600; cursor: pointer;
     display: inline-flex; align-items: center; justify-content: center;
-  }
-  .hud-btns .icon-btn {
-    padding: 5px 5px; font-size: 14px; border-radius: 8px; min-width: 27px;
   }
 
   /* Info Strip */
@@ -623,10 +654,15 @@
     100% { transform: scale(1) rotate(0deg); opacity: 1; }
   }
 
-  /* 🧪 시즌 1 테스트 빌드: 1~500단계 자유 이동과 테스트·개발자 도구를 그대로 열어 둔다. */
+  /* 🧪 시즌 1 테스트 빌드: 1~500단계 자유 이동(단계 배지)과 상점 테스트 결제는 열어 두고,
+     데모 파이 로그인·개발자(관리자) 모드·전체 경로 버튼은 화면에서 완전히 숨긴다. */
   html.friend-test #testNotice { display: block !important; }
   html.friend-test #quickRow { display: grid; }
   html.friend-test #helpLangRow { display: none !important; }
+  html.friend-test #piLoginBtn,
+  html.friend-test #testerQuickBtn,
+  html.friend-test #devChk,
+  html.friend-test #fullPathBtn { display: none !important; }
   html.friend-test .stage-btn {
     box-shadow: inset 0 0 8px rgba(56, 189, 248, 0.18), 0 0 0 1px rgba(56, 189, 248, 0.34),
                 0 0 12px rgba(56, 189, 248, 0.28);
@@ -721,39 +757,45 @@
 </head>
 <body>
 <div class="app">
-  <header class="hud">
-    <div class="hud-row1">
-      <div class="hud-left">
-        <img src="logo.png" alt="Pi Maze · 시즌 1" style="width:32px;height:32px;border-radius:8px;object-fit:cover;flex-shrink:0;border:1px solid rgba(56,189,248,0.45);" />
-        <button class="stage-btn" id="stageBtn" title="단계 이동"><span class="stage-cur" id="stageCur">1</span><span class="stage-tot">/500</span><span class="stage-caret">▾</span></button>
-        <span class="rank-badge" id="rankBadge" title="10티어 × I·II">T1·I</span>
+  <header class="hud" id="hud">
+    <div class="hud-row hud-status">
+      <div class="hud-brand">
+        <img src="logo.png" alt="Pi Maze · 시즌 1" class="hud-logo" />
+        <span class="hud-title" id="hudTitle">Pi Maze · 시즌 1</span>
       </div>
-      <div class="hud-btns">
-        <button class="icon-btn" id="shopBtn" title="상점 · 보관함" style="border-color:rgba(250,204,21,0.5);background:rgba(250,204,21,0.12);">🛒</button>
-        <button class="icon-btn" id="rewardBtn" title="이달의 상금 풀·랭킹" style="border-color:rgba(250,204,21,0.55);background:rgba(250,204,21,0.16);box-shadow:0 0 10px rgba(250,204,21,0.22);">🏆</button>
-        <button class="icon-btn" id="checkinBtn" title="출석체크" style="position:relative;padding:4px 7px;">
-          <span style="display:inline-flex;flex-direction:column;align-items:center;width:23px;border-radius:4px;overflow:hidden;border:1px solid #475569;background:#f8fafc;line-height:1;">
-            <span style="width:100%;background:#ef4444;color:#fff;font-size:5.5px;font-weight:800;padding:1.5px 0;text-align:center;letter-spacing:0;white-space:nowrap;">-SEP</span>
-            <span style="color:#0f172a;font-size:10px;font-weight:900;padding:1px 0;">26</span>
+      <button class="stage-btn" id="stageBtn" title="단계 이동"><span class="stage-cur" id="stageCur">1</span><span class="stage-tot">/500</span><span class="stage-caret">▾</span></button>
+      <span class="hud-grow"></span>
+      <div class="hud-stats">
+        <span class="hud-stat hud-star" id="starBadge">⭐ 0</span>
+        <span class="ammo-group"><span class="hud-stat stat-ammo" id="ammoBadge">🔫 0</span><span class="daily-pill" id="dailyAmmoBadge" style="display:none;">+0🕒</span></span>
+        <span class="hud-stat stat-score" id="scoreBadge">0 pts</span>
+        <span class="hud-stat hud-timer" id="timerBadge">⏱️ --s</span>
+      </div>
+    </div>
+    <div class="hud-row hud-menu">
+      <div class="hud-menu-main">
+        <button class="hud-pill" id="shopBtn" title="상점 · 보관함">🛒 상점</button>
+        <button class="hud-pill gold" id="rewardBtn" title="보상 · 랭킹">🏆 보상</button>
+        <button class="hud-pill" id="helpBtn" title="사용설명서">❓ 설명서</button>
+      </div>
+      <span class="hud-grow"></span>
+      <div class="hud-tools">
+        <button class="icon-btn" id="checkinBtn" title="출석체크">
+          <span style="display:inline-flex;flex-direction:column;align-items:center;width:20px;border-radius:4px;overflow:hidden;border:1px solid #475569;background:#f8fafc;line-height:1;">
+            <span style="width:100%;background:#ef4444;color:#fff;font-size:5px;font-weight:800;padding:1.5px 0;text-align:center;letter-spacing:0;white-space:nowrap;">-SEP</span>
+            <span style="color:#0f172a;font-size:9.5px;font-weight:900;padding:0.5px 0;">26</span>
           </span>
           <span id="checkinDot" style="display:none;position:absolute;top:2px;right:2px;width:7px;height:7px;border-radius:50%;background:#f43f5e;"></span>
         </button>
-        <button class="icon-btn" id="helpBtn" title="사용설명서">❓</button>
         <button class="icon-btn" id="zoomBtn" title="확대/전체">🔍</button>
-        <button class="icon-btn" id="soundBtn">🔊</button>
-        <button class="icon-btn" id="restartBtn">↻</button>
+        <button class="icon-btn" id="soundBtn" title="소리">🔊</button>
+        <button class="icon-btn" id="restartBtn" title="다시 시작">↻</button>
       </div>
-    </div>
-    <div class="stats">
-      <span id="timerBadge" style="color:#38bdf8;">⏱️ --s</span>
-      <span id="starBadge" style="color:#fde047;">⭐ 0</span>
-      <span class="ammo-group"><span class="stat-ammo" id="ammoBadge">🔫 0</span><span class="daily-pill" id="dailyAmmoBadge" style="display:none;">+0🕒</span></span>
-      <span class="stat-score" id="scoreBadge">0 pts</span>
     </div>
   </header>
 
   <div class="infobar" style="gap:6px;">
-    <span id="stageDesc" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">입문 · 9×9 미로</span>
+    <span id="stageDesc" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Ch.1 고대 신전 · 9×9</span>
     <span id="chaserStatus" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">추적자 없음</span>
     <span id="streakBadge" title="세션 연승">🔥 0연승</span>
     <button class="hint-btn" id="piLoginBtn" style="flex-shrink:0;padding:2px 8px;font-size:10.5px;border-radius:999px;border-color:rgba(168,85,247,0.6);background:rgba(124,58,237,0.22);color:#e9d5ff;">🥧 Pi 로그인</button>
@@ -774,7 +816,7 @@
         <div id="startRankLine" style="font-size:11px;color:#fde68a;font-weight:800;margin-top:3px;">Ch.1 고대 우주 돌벽돌 신전 · T1·I</div>
         <div id="startBonusLine" style="display:none;font-size:11px;color:#fca5a5;font-weight:900;margin-top:2px;"></div>
         <div id="startTapHint" style="font-size:11px;color:#38bdf8;margin-top:6px;font-weight:700;">아래 ▶ START 버튼을 눌러 시작하세요</div>
-        <div id="testNotice">🧪 <b>시즌 1 테스트 빌드</b>: 상단 <b>단계 배지</b>를 눌러 <b>1~500단계</b>를 자유롭게 선택할 수 있어요!<span class="tn-sub">❓ 사용 설명서는 한국어로 제공됩니다 · 🔓 개발자 도구를 바로 쓸 수 있어요</span></div>
+        <div id="testNotice">🧪 <b>시즌 1 테스트 빌드</b>: 상단 <b>단계 배지</b>를 눌러 <b>1~500단계</b>를 자유롭게 선택할 수 있어요!<span class="tn-sub">❓ 사용 설명서는 한국어로 제공됩니다 · 🛒 상점 결제는 테스트용(데모)입니다</span></div>
       </div>
     </div>
   </main>
@@ -852,7 +894,7 @@
     <div id="helpBody" style="font-size:13px;line-height:1.6;color:#cbd5e1;display:flex;flex-direction:column;gap:8px;margin:6px 0 10px;">
       <div><strong id="helpS1t" style="color:#38bdf8;">1. 시작 · 일시정지 · π 출구 탈출</strong><br/><span id="helpS1b">가운데 <b>[▶ START]</b>로 시작하고, <b>[⏸ PAUSE]</b>를 누르면 미로가 블라인드 처리되며 멈춥니다. 초록 입구에서 출발해 <b>한 칸씩 터치·드래그</b> 또는 <b>방향키</b>로 움직여 보라·황금빛 <b>π 출구</b>(안개 구간에서도 등대처럼 빛남)로 탈출하세요!</span></div>
       <div id="helpSizeBlock">
-        <strong id="helpSizeT" style="color:#22d3ee;">2. 미로 크기 &amp; 제한 시간 (15개 구간)</strong><br/><span id="helpSizeB">1~1,000단계는 <b>15개 구간</b>으로 나뉩니다. 구간이 올라갈수록 미로가 넓어지고 제한 시간이 길어지며, 같은 구간 안에서도 단계가 오를수록 <b>지름길이 줄어 길이 더 꼬이고 추적자 이동 속도가 조금씩 빨라집니다.</b> <b>201단계부터는 안개</b>가 껴서 내 주변만 보입니다(힌트를 쓰면 잠시 걷힘).</span>
+        <strong id="helpSizeT" style="color:#22d3ee;">2. 미로 크기 &amp; 제한 시간 (15개 구간)</strong><br/><span id="helpSizeB">1~500단계는 <b>15개 구간</b>으로 나뉘고 미로 크기는 <b>9×9에서 최대 21×21</b>까지 넓어집니다. 구간이 올라갈수록 제한 시간이 길어지고 같은 구간 안에서도 <b>지름길이 줄어</b> 길이 더 꼬입니다. <b>151단계부터는 안개</b>가 껴서 내 주변만 보입니다.</span>
         <table id="helpSizeTable" style="width:100%;margin-top:6px;border-collapse:collapse;font-size:11.5px;text-align:center;background:rgba(15,23,42,0.75);border:1px solid rgba(34,211,238,0.28);border-radius:8px;overflow:hidden;">
           <thead>
             <tr style="background:rgba(34,211,238,0.14);color:#a5f3fc;">
@@ -862,21 +904,7 @@
             </tr>
           </thead>
           <tbody id="helpSizeTableBody">
-            <tr><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">1 ~ 50</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">9×9</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">20초</td></tr>
-            <tr><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">51 ~ 120</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">11×11</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">30초</td></tr>
-            <tr><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">121 ~ 200</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">13×13</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">30초</td></tr>
-            <tr><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">201 ~ 270</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">15×15</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">45초</td></tr>
-            <tr><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">271 ~ 340</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">17×17</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">60초</td></tr>
-            <tr><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">341 ~ 400</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">19×19</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">75초</td></tr>
-            <tr><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">401 ~ 450</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">21×21</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">85초</td></tr>
-            <tr><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">451 ~ 500</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">23×23</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">95초</td></tr>
-            <tr><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">501 ~ 570</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">25×25</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">105초</td></tr>
-            <tr><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">571 ~ 640</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">26×26</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">112초</td></tr>
-            <tr><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">641 ~ 710</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">27×27</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">118초</td></tr>
-            <tr><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">711 ~ 780</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">28×28</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">124초</td></tr>
-            <tr><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">781 ~ 850</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">29×29</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">130초</td></tr>
-            <tr><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">851 ~ 920</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">30×30</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">136초</td></tr>
-            <tr><td style="padding:3px 4px;font-size:11px;">921 ~ 1,000</td><td style="padding:3px 4px;font-size:11px;">31×31</td><td style="padding:3px 4px;font-size:11px;">142초</td></tr>
+            <tr><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">1 ~ 35</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">9×9</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">20초</td></tr><tr><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">36 ~ 70</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">10×10</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">24초</td></tr><tr><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">71 ~ 100</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">11×11</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">28초</td></tr><tr><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">101 ~ 135</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">12×12</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">32초</td></tr><tr><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">136 ~ 170</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">13×13</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">38초</td></tr><tr><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">171 ~ 200</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">14×14</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">44초</td></tr><tr><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">201 ~ 235</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">15×15</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">52초</td></tr><tr><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">236 ~ 270</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">16×16</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">58초</td></tr><tr><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">271 ~ 300</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">17×17</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">64초</td></tr><tr><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">301 ~ 335</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">18×18</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">72초</td></tr><tr><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">336 ~ 370</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">19×19</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">78초</td></tr><tr><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">371 ~ 400</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">20×20</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">84초</td></tr><tr><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">401 ~ 435</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">21×21</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">92초</td></tr><tr><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">436 ~ 470</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">21×21</td><td style="padding:3px 4px;font-size:11px;border-bottom:1px solid rgba(148,163,184,0.12);">96초</td></tr><tr><td style="padding:3px 4px;font-size:11px;">471 ~ 500</td><td style="padding:3px 4px;font-size:11px;">21×21</td><td style="padding:3px 4px;font-size:11px;">100초</td></tr>
           </tbody>
         </table>
       </div>
@@ -891,10 +919,10 @@
           </thead>
           <tbody id="helpTableBody">
             <tr><td style="padding:4px;border-bottom:1px solid rgba(148,163,184,0.14);">1 ~ 50단계</td><td style="padding:4px;border-bottom:1px solid rgba(148,163,184,0.14);">없음</td><td style="padding:4px;border-bottom:1px solid rgba(148,163,184,0.14);color:#94a3b8;">0발</td></tr>
-            <tr><td style="padding:4px;border-bottom:1px solid rgba(148,163,184,0.14);">51 ~ 250단계</td><td style="padding:4px;border-bottom:1px solid rgba(148,163,184,0.14);">1명</td><td style="padding:4px;border-bottom:1px solid rgba(148,163,184,0.14);color:#facc15;font-weight:700;">2발</td></tr>
-            <tr><td style="padding:4px;border-bottom:1px solid rgba(148,163,184,0.14);">251 ~ 500단계</td><td style="padding:4px;border-bottom:1px solid rgba(148,163,184,0.14);">1명</td><td style="padding:4px;border-bottom:1px solid rgba(148,163,184,0.14);color:#facc15;font-weight:700;">3발</td></tr>
-            <tr><td style="padding:4px;border-bottom:1px solid rgba(148,163,184,0.14);">501 ~ 800단계</td><td style="padding:4px;border-bottom:1px solid rgba(148,163,184,0.14);">2명</td><td style="padding:4px;border-bottom:1px solid rgba(148,163,184,0.14);color:#facc15;font-weight:700;">4발</td></tr>
-            <tr><td style="padding:4px;">801 ~ 1,000단계</td><td style="padding:4px;">2명</td><td style="padding:4px;color:#facc15;font-weight:700;">5발</td></tr>
+            <tr><td style="padding:4px;border-bottom:1px solid rgba(148,163,184,0.14);">51 ~ 150단계</td><td style="padding:4px;border-bottom:1px solid rgba(148,163,184,0.14);">1명</td><td style="padding:4px;border-bottom:1px solid rgba(148,163,184,0.14);color:#facc15;font-weight:700;">2발</td></tr>
+            <tr><td style="padding:4px;border-bottom:1px solid rgba(148,163,184,0.14);">151 ~ 300단계</td><td style="padding:4px;border-bottom:1px solid rgba(148,163,184,0.14);">1명</td><td style="padding:4px;border-bottom:1px solid rgba(148,163,184,0.14);color:#facc15;font-weight:700;">3발</td></tr>
+            <tr><td style="padding:4px;border-bottom:1px solid rgba(148,163,184,0.14);">301 ~ 400단계</td><td style="padding:4px;border-bottom:1px solid rgba(148,163,184,0.14);">2명</td><td style="padding:4px;border-bottom:1px solid rgba(148,163,184,0.14);color:#facc15;font-weight:700;">4발</td></tr>
+            <tr><td style="padding:4px;">401 ~ 500단계</td><td style="padding:4px;">2명</td><td style="padding:4px;color:#facc15;font-weight:700;">5발</td></tr>
           </tbody>
         </table>
       </div>
@@ -920,7 +948,7 @@
         <strong id="helpMacroT" style="color:#c4b5fd;">9. 🤖 기계 같은 입력 확인 &amp; 페널티</strong><br/><span id="helpMacroB">게임은 터치와 키 입력을 조용히 지켜봐요. 사람이 낼 수 없을 만큼 빠른 연속 이동이나, 간격이 정확히 똑같은 입력이 이어지면 <b>게임이 잠시 멈추고 사람 확인 창이 뜹니다.</b><br/>• 창 안 <b>무작위 위치</b>에 나타나는 <b>[사람 확인 (계속하기)]</b> 버튼을 누르면 멈춘 그 자리에서 그대로 이어져요.<br/>• 그냥 닫아 버리거나, 같은 판에서 이 확인이 두 번 뜨면 <b>그 판의 별·점수·단계 해금은 인정되지 않습니다</b>(플레이는 계속할 수 있어요).</span>
       </div>
       <div id="helpPoolBlock">
-        <strong id="helpPoolT" style="color:#fcd34d;">10. 🏆 이달의 상금 풀 &amp; 랭킹 (시연)</strong><br/><span id="helpPoolB">상금 풀이 어떻게 나뉘는지 보여 주는 시연 화면이에요.<br/>• <b>아이템 결제액의 35%</b>가 이달의 상금 풀로 쌓입니다. 시연은 <b>350.00 π</b>에서 시작해요(매출 <b>1,000π</b>의 35%).<br/>• 풀은 <b>월간 20%(매월 1일 지급, 200.00 π)</b>와 <b>주간 15%(매주 일요일 지급, 150.00 π — 주당 37.50 π)</b>로 나뉩니다.<br/>• 월간 상금은 <b>1,000단계 TOP 3에게 40%, 월간 TOP 10에게 40%, 완주자 추첨 20%</b>로 지급돼요.<br/>• <b>상금은 1π 이상일 때만 지급</b>되고, 모자라면 다음 회차로 넘겨 합산합니다.<br/>• 실제로 송금할 때는 <b>네트워크 가스비 0.01π를 빼고</b> 보내요.</span>
+        <strong id="helpPoolT" style="color:#fcd34d;">10. 🏆 이달의 상금 풀 &amp; 랭킹 (시연)</strong><br/><span id="helpPoolB">시즌 보상이 어떻게 나뉘는지 보여 주는 <b>시연용 데모</b> 화면이에요.<br/>• <b>운영·광고 예산 기반 커뮤니티 시즌 이벤트 보상</b>입니다. 월 순수익의 <b>35%</b>를 재원으로 삼아 시연 풀은 <b>350.00 π</b>에서 시작해요.<br/>• 총 풀 35%는 <b>주간 15%</b>, <b>월간 15%</b>, <b>500단계 완주 풀 5%</b>로 나뉘어요.<br/>• <b>주간 15%(매주 일요일)</b>와 <b>월간 15%(매월 1일)</b>은 각각 <b>1~5등 80%</b>(30·20·15·10·5%)와 <b>5명 추첨 20%</b>(5명 각 4%)로 지급돼요. 추첨 1인당 금액은 5등 상금보다 적어요.<br/>• <b>500단계 완주 풀 5%</b>는 500단계를 완주한 분들에게 나누어 드려요.<br/>• <b>상금은 1π 이상일 때만 지급</b>되고, 모자라면 다음 회차로 넘겨 합산해요. 실제 송금 시에는 네트워크 가스비 0.01π를 빼고 보내요.</span>
       </div>
     </div>
     <div style="font-size:10.5px;color:#64748b;text-align:center;margin-bottom:12px;">Background images: NASA, ESA, STScI / JWST (Public Domain)</div>
@@ -1208,8 +1236,10 @@
   let bombMilestones = [];    // milestone stages (100/300/600/900) already rewarded
   let bombArmed = false;
   let bombUsedThisStage = false;
-  // 🧪 시즌 1 테스트 빌드: 개발자 모드는 저장값이 없으면 기본 ON(바로 사용), OFF로 바꾼 값은 기억한다.
-  let testerMode = storeGet("piMazeS1Test_tester") === null ? true : storeGet("piMazeS1Test_tester") === "1";
+  // 🧪 시즌 1 테스트 빌드: 지인 테스트용(FRIEND_TEST_MODE)에서는 개발자 모드를 항상 OFF로 둔다.
+  //    (「전체 경로」 같은 내부 치트가 지인 화면에 노출되지 않게) 단계 점프 1~500은
+  //    FREE_STAGE_JUMP로 계속 열려 있고, 상점 테스트 결제(데모)도 그대로 동작한다.
+  let testerMode = FRIEND_TEST_MODE ? false : storeGet("piMazeS1Test_tester") === "1";
   // 🤖 Anti-macro guard state. Everything here belongs to one stage attempt and is
   // reset in generateMaze(): a quiet monitor of the raw manual input pattern, the human
   // check it can raise, and whether this attempt's record has been voided.
@@ -1700,24 +1730,25 @@
   }
 
   // ── 🆕 시즌 1 (1~500) 구간 표 · 5개 챕터 · 10티어 × I·II ───────────────────
-  // 1~500단계를 15개 구간으로 압축했다. 100단계마다 챕터(신전 → 정거장 → 크리스탈 → 마그마 → 황금)가
-  // 바뀌고, 챕터마다 3개 구간(최대 31×31)이 들어간다.
+  // 1~500단계를 15개 구간으로 압축했다. 미로 크기는 9×9에서 시작해 최대 21×21까지만 커진다
+  // (23×23~31×31은 시즌 2용으로 남겨 둠). 100단계마다 챕터(신전 → 정거장 → 크리스탈 → 마그마 → 황금)가
+  // 바뀌고, 챕터마다 3개 구간이 들어간다. 후반 난이도는 안개·살아있는 벽·추격자 수/속도·제한 시간으로 유지.
   const SIZE_BRACKETS = [
     { from: 1,   to: 35,  size: 9,  timeLimitSec: 20  },
-    { from: 36,  to: 70,  size: 11, timeLimitSec: 28  },
-    { from: 71,  to: 100, size: 13, timeLimitSec: 34  },
-    { from: 101, to: 135, size: 15, timeLimitSec: 45  },
-    { from: 136, to: 170, size: 17, timeLimitSec: 58  },
-    { from: 171, to: 200, size: 19, timeLimitSec: 70  },
-    { from: 201, to: 235, size: 21, timeLimitSec: 82  },
-    { from: 236, to: 270, size: 23, timeLimitSec: 94  },
-    { from: 271, to: 300, size: 25, timeLimitSec: 106 },
-    { from: 301, to: 335, size: 26, timeLimitSec: 114 },
-    { from: 336, to: 370, size: 27, timeLimitSec: 120 },
-    { from: 371, to: 400, size: 28, timeLimitSec: 126 },
-    { from: 401, to: 435, size: 29, timeLimitSec: 130 },
-    { from: 436, to: 470, size: 30, timeLimitSec: 135 },
-    { from: 471, to: 500, size: 31, timeLimitSec: 140 }
+    { from: 36,  to: 70,  size: 10, timeLimitSec: 24  },
+    { from: 71,  to: 100, size: 11, timeLimitSec: 28  },
+    { from: 101, to: 135, size: 12, timeLimitSec: 32  },
+    { from: 136, to: 170, size: 13, timeLimitSec: 38  },
+    { from: 171, to: 200, size: 14, timeLimitSec: 44  },
+    { from: 201, to: 235, size: 15, timeLimitSec: 52  },
+    { from: 236, to: 270, size: 16, timeLimitSec: 58  },
+    { from: 271, to: 300, size: 17, timeLimitSec: 64  },
+    { from: 301, to: 335, size: 18, timeLimitSec: 72  },
+    { from: 336, to: 370, size: 19, timeLimitSec: 78  },
+    { from: 371, to: 400, size: 20, timeLimitSec: 84  },
+    { from: 401, to: 435, size: 21, timeLimitSec: 92  },
+    { from: 436, to: 470, size: 21, timeLimitSec: 96  },
+    { from: 471, to: 500, size: 21, timeLimitSec: 100 }
   ];
   // 🗺️ 100단계마다 변신하는 5개 챕터 (벽·바닥 스타일 + 티어 뱃지 색 통일)
   const CHAPTERS = [
@@ -2144,7 +2175,7 @@
   // ══════════════════════════════════════════════════════════════════
   // 🌀 살아있는 미로 (Living Maze) — 51단계부터, 시즌 1(1~500) 압축 일정
   //  · 하는 일: 플레이 중 일정 시간마다 안쪽 벽 N개(가로·세로 구분 없이 N×N 미로의 N)가 바뀐다.
-  //    11×11 → 11개, 15×15 → 15개, 21×21 → 21개, 31×31 → 31개. 보드 전체에 고르게 배치.
+  //    10×10 → 10개, 15×15 → 15개, 21×21 → 21개. 보드 전체에 고르게 배치.
   //  · 언제: 51~150단계는 정확히 10.0초마다, 151~300단계는 8~12초 사이, 301~500단계는
   //    7~15초 사이에서 매번 새로 뽑은 간격으로 바뀐다(뒤로 갈수록 예측할 수 없어 긴장감이 커진다).
   //  · 지키는 규칙: 외곽 벽은 절대 건드리지 않고, 폭탄으로 뚫은 벽은 다시 막지 않으며,
@@ -3341,7 +3372,7 @@
     cfg.tierName = tierNamesNow[cfg.tierIdx] || cfg.tierName || "";
     const cNames = ui.cNames || ["🐺", "🦇", "🤖", "👻", "😈"];
     document.getElementById("stageDesc").textContent =
-      `Ch.${cfg.chapter.num} ${cfg.chapter.short} · ${rankNow.label} · ${cols}×${rows}`
+      `Ch.${cfg.chapter.num} ${cfg.chapter.short} · ${cols}×${rows}`
       + (cfg.isBonus ? (cfg.isBigBonus ? " · 🎁 빅 보너스" : " · 🎁 보너스") : "")
       + (cfg.hasFog ? ` · 🌫️ ${ui.fog || ""}` : "");
     if (waitingStart) {
@@ -3415,7 +3446,7 @@
     { id: "freeze",  icon: "❄️", name: "추격자 빙결 (8초)",    desc: "8초 동안 모든 추격자 정지", usdRegular: 0.20, usdSale: 0.10 },
     { id: "shield",  icon: "🛡️", name: "무적 방패 (10초)",     desc: "10초 동안 추격자에게 잡히지 않음", usdRegular: 0.20, usdSale: 0.10 },
     { id: "lantern", icon: "🔦", name: "안개 랜턴 (10초)",     desc: "10초 동안 안개 시야를 약 3/4까지 확장", usdRegular: 0.10, usdSale: 0.05 },
-    { id: "wallLock",icon: "🔒", name: "벽 잠금",              desc: "이번 판 제한 시간의 1/3 동안 살아있는 벽을 고정 (예: 140초 판 → 46.7초)", usdRegular: 0.20, usdSale: 0.10 }
+    { id: "wallLock",icon: "🔒", name: "벽 잠금",              desc: "이번 판 제한 시간의 1/3 동안 살아있는 벽을 고정 (예: 100초 판 → 33.3초)", usdRegular: 0.20, usdSale: 0.10 }
   ];
   const SHOP_BY_ID = {};
   SHOP_ITEMS.forEach(it => { SHOP_BY_ID[it.id] = it; });
@@ -3742,46 +3773,241 @@
     return Math.max(0.5, Math.min(dpr, 2048 / Math.max(w, h)));
   }
 
-  // 🧱 챕터별 벽 재질 스트로크 (한 번 만든 벽 경로를 겹겹이 발라 재질을 낸다)
-  function strokeWallsByChapter(c2, wallPath, cell, ch) {
+  // Deterministic 0..1 hash for per-wall decoration: the same board rebuilds the same
+  // masonry / rivets / cracks every time (no flicker when a bomb re-rasterises the cache).
+  function wallHash(a, b, d, salt) {
+    let h = Math.imul(a + 11, 73856093) ^ Math.imul(b + 7, 19349663) ^ Math.imul(d + 3, 83492791) ^ Math.imul(salt + 1, 2654435761);
+    h = Math.imul(h ^ (h >>> 15), 2246822519);
+    h = Math.imul(h ^ (h >>> 13), 3266489917);
+    h ^= h >>> 16;
+    return ((h >>> 0) % 10000) / 10000;
+  }
+
+  // 🧱 챕터별 벽 입체 질감 (v2) — 시안에 가깝게:
+  //   Ch.1 돌벽돌 블록·줄눈·베벨, Ch.2 강철 패널·리벳·네온, Ch.3 크리스탈 깎인 면·글린트,
+  //   Ch.4 흑요석 균열·마그마 글로우, Ch.5 황금 테두리·성전 장식(다이아 스터드·필리그리).
+  //   보드 캐시(buildMazeCache) 안에서 보드당 한 번만 그리므로 프레임 성능에는 영향이 없다.
+  function strokeWallsByChapter(c2, wallPath, cell, ch, segs) {
     const lw = Math.max(1.8, Math.min(5.2, cell * 0.16));
+    const P = (s, t, o) => s.dir === 0
+      ? [s.x1 * cell + t * cell, s.y1 * cell + o]
+      : [s.x1 * cell + o, s.y1 * cell + t * cell];
+    const linePath = (pts) => {
+      const p = new Path2D();
+      p.moveTo(pts[0][0], pts[0][1]);
+      for (let i = 1; i < pts.length; i++) p.lineTo(pts[i][0], pts[i][1]);
+      return p;
+    };
+    const edge = (s, t0, t1, o) => linePath([P(s, t0, o), P(s, t1, o)]);
     c2.save();
     c2.lineCap = "round";
     c2.lineJoin = "round";
     c2.setLineDash([]);
+
+    // ── 0) 공통 드롭 섀도: 벽을 오른쪽 아래로 살짝 들어 올려 입체감을 준다 ──
+    c2.save();
+    c2.translate(lw * 0.45, lw * 0.55);
+    c2.strokeStyle = "rgba(0, 0, 0, 0.5)";
+    c2.lineWidth = lw * 2.0;
+    c2.stroke(wallPath);
+    c2.restore();
+
     if (ch === 0) {
-      // Ch.1 고대 우주 돌벽돌 신전 — 거친 석조 블록 + 횃불빛
-      c2.save(); c2.strokeStyle = "#2b1c0f"; c2.lineWidth = lw * 1.85; c2.shadowColor = "rgba(245,158,11,0.55)"; c2.shadowBlur = 8; c2.stroke(wallPath); c2.restore();
-      c2.save(); c2.strokeStyle = "#a98258"; c2.lineWidth = lw * 1.16; c2.stroke(wallPath); c2.restore();
-      c2.save(); c2.strokeStyle = "#e8c896"; c2.lineWidth = Math.max(1, lw * 0.42); c2.stroke(wallPath); c2.restore();
-      c2.save(); c2.strokeStyle = "rgba(255,236,200,0.55)"; c2.lineWidth = Math.max(0.7, lw * 0.16); c2.setLineDash([Math.max(2, cell * 0.2), Math.max(3, cell * 0.33)]); c2.stroke(wallPath); c2.restore();
+      // ══ Ch.1 고대 우주 돌벽돌 신전 — 돌 블록·줄눈·윗면 하이라이트·아랫면 그림자 ══
+      c2.save(); c2.strokeStyle = "#22150c"; c2.lineWidth = lw * 1.95; c2.shadowColor = "rgba(245,158,11,0.5)"; c2.shadowBlur = 6; c2.stroke(wallPath); c2.restore();
+      c2.save(); c2.strokeStyle = "#8e7c64"; c2.lineWidth = lw * 1.22; c2.stroke(wallPath); c2.restore();
+      c2.save(); c2.strokeStyle = "#b8a587"; c2.lineWidth = lw * 0.5; c2.stroke(wallPath); c2.restore();
+      const hi = new Path2D(), lo = new Path2D(), joint = new Path2D(), edgeHi = new Path2D();
+      const hh = lw * 0.5;
+      const band = (s, t0, t1, o0, o1, fill) => {
+        const q = [P(s, t0, o0), P(s, t1, o0), P(s, t1, o1), P(s, t0, o1)];
+        c2.fillStyle = fill;
+        c2.beginPath(); c2.moveTo(q[0][0], q[0][1]); for (let i = 1; i < 4; i++) c2.lineTo(q[i][0], q[i][1]); c2.closePath(); c2.fill();
+      };
+      for (const s of segs) {
+        const jt = 0.42 + 0.16 * wallHash(s.x1, s.y1, s.dir, 1);
+        const tint = wallHash(s.x1, s.y1, s.dir, 2);
+        // 두 개의 돌 블록: 하나는 밝게, 하나는 어둡게 칠해 벽돌 한 장씩 이어 붙인 느낌
+        const spans = [[0.03, jt - 0.03], [jt + 0.03, 0.97]];
+        for (let k = 0; k < 2; k++) {
+          const light = (k === 0) === (tint < 0.5);
+          band(s, spans[k][0], spans[k][1], -hh, hh, light ? "rgba(240,224,190,0.17)" : "rgba(0,0,0,0.20)");
+          // 윗면(빛 받는 면)과 아랫면(그늘진 면)을 따로 칠해 돌 블록의 입체감을 낸다
+          band(s, spans[k][0], spans[k][1], -hh, -hh * 0.28, "rgba(255,240,214,0.20)");
+          band(s, spans[k][0], spans[k][1], hh * 0.3, hh, "rgba(0,0,0,0.22)");
+        }
+        // 블록 사이 좁은 줄눈(벽 두께 안쪽까지만)
+        const j1 = P(s, jt, -lw * 0.58), j2 = P(s, jt, lw * 0.58);
+        joint.moveTo(j1[0], j1[1]); joint.lineTo(j2[0], j2[1]);
+        // 줄눈 바로 옆 밝은 모서리(깎인 돌 끝)
+        const e1 = P(s, jt - 0.028, -lw * 0.5), e2 = P(s, jt - 0.028, lw * 0.2);
+        edgeHi.moveTo(e1[0], e1[1]); edgeHi.lineTo(e2[0], e2[1]);
+        // 돌에 난 작은 홈
+        if (tint > 0.72) {
+          const d0 = P(s, 0.2 + 0.6 * wallHash(s.x1, s.y1, s.dir, 3), lw * 0.08);
+          c2.fillStyle = "rgba(38,20,6,0.55)";
+          c2.beginPath(); c2.arc(d0[0], d0[1], Math.max(0.5, lw * 0.1), 0, Math.PI * 2); c2.fill();
+        }
+        hi.addPath(edge(s, 0.06, 0.94, -lw * 0.36));
+        lo.addPath(edge(s, 0.05, 0.95, lw * 0.42));
+      }
+      c2.save(); c2.strokeStyle = "rgba(255,244,220,0.82)"; c2.lineWidth = Math.max(0.8, lw * 0.18); c2.stroke(hi); c2.restore();
+      c2.save(); c2.strokeStyle = "rgba(8,4,0,0.58)"; c2.lineWidth = Math.max(0.8, lw * 0.24); c2.stroke(lo); c2.restore();
+      c2.save(); c2.strokeStyle = "rgba(255,238,208,0.5)"; c2.lineWidth = Math.max(0.5, lw * 0.1); c2.lineCap = "butt"; c2.stroke(edgeHi); c2.restore();
+      c2.save(); c2.strokeStyle = "#26180d"; c2.lineWidth = Math.max(0.9, lw * 0.26); c2.lineCap = "butt"; c2.stroke(joint); c2.restore();
     } else if (ch === 1) {
-      // Ch.2 우주 정거장 네온 메탈 — 강철 패널 + 청록 네온
-      c2.save(); c2.strokeStyle = "#0f172a"; c2.lineWidth = lw * 1.95; c2.shadowColor = "rgba(34,211,238,0.5)"; c2.shadowBlur = 7; c2.stroke(wallPath); c2.restore();
-      c2.save(); c2.strokeStyle = "#64748b"; c2.lineWidth = lw * 1.12; c2.stroke(wallPath); c2.restore();
-      c2.save(); c2.strokeStyle = "#94a3b8"; c2.lineWidth = Math.max(0.8, lw * 0.3); c2.stroke(wallPath); c2.restore();
-      c2.save(); c2.strokeStyle = "#22d3ee"; c2.lineWidth = Math.max(1.1, lw * 0.4); c2.shadowColor = "#22d3ee"; c2.shadowBlur = 12; c2.stroke(wallPath); c2.restore();
+      // ══ Ch.2 우주 정거장 네온 메탈 — 강철 패널 경계·리벳·청록 네온 ══
+      c2.save(); c2.strokeStyle = "#0b1220"; c2.lineWidth = lw * 1.95; c2.shadowColor = "rgba(34,211,238,0.42)"; c2.shadowBlur = 6; c2.stroke(wallPath); c2.restore();
+      c2.save(); c2.strokeStyle = "#5b6b80"; c2.lineWidth = lw * 1.3; c2.stroke(wallPath); c2.restore();
+      c2.save(); c2.strokeStyle = "#8c9db3"; c2.lineWidth = lw * 0.5; c2.stroke(wallPath); c2.restore();
+      // 패널 가운데를 따라가는 청록 네온 라이트 스트립
+      c2.save(); c2.strokeStyle = "#22d3ee"; c2.lineWidth = Math.max(1, lw * 0.3); c2.shadowColor = "#22d3ee"; c2.shadowBlur = 8; c2.setLineDash([cell * 0.4, cell * 0.14]); c2.stroke(wallPath); c2.restore();
+      const hi = new Path2D(), lo = new Path2D(), seam = new Path2D(), seamHi = new Path2D(), lights = new Path2D(), rivets = new Path2D();
+      for (const s of segs) {
+        const hv = wallHash(s.x1, s.y1, s.dir, 4);
+        // 패널 이음새 + 바로 옆 밝은 베벨
+        const s1 = P(s, 0.5, -lw * 0.7), s2 = P(s, 0.5, lw * 0.7);
+        seam.moveTo(s1[0], s1[1]); seam.lineTo(s2[0], s2[1]);
+        const s3 = P(s, 0.5 + 0.035, -lw * 0.62), s4 = P(s, 0.5 + 0.035, lw * 0.62);
+        seamHi.moveTo(s3[0], s3[1]); seamHi.lineTo(s4[0], s4[1]);
+        hi.addPath(edge(s, 0.04, 0.96, -lw * 0.33));
+        lo.addPath(edge(s, 0.04, 0.96, lw * 0.38));
+        // 리벳 두 개
+        for (const tt of [0.16, 0.84]) {
+          const r = P(s, tt, -lw * 0.2);
+          const rr = Math.max(0.55, lw * 0.16);
+          rivets.moveTo(r[0] + rr, r[1]);
+          rivets.arc(r[0], r[1], rr, 0, Math.PI * 2);
+        }
+        // 일부 패널에 청록 표시등
+        if (hv < 0.45) {
+          const l1 = P(s, 0.28, lw * 0.22), l2 = P(s, 0.42, lw * 0.22);
+          lights.moveTo(l1[0], l1[1]); lights.lineTo(l2[0], l2[1]);
+        }
+      }
+      c2.save(); c2.strokeStyle = "rgba(226,232,240,0.82)"; c2.lineWidth = Math.max(0.8, lw * 0.18); c2.stroke(hi); c2.restore();
+      c2.save(); c2.strokeStyle = "rgba(2,6,23,0.72)"; c2.lineWidth = Math.max(0.8, lw * 0.24); c2.stroke(lo); c2.restore();
+      c2.save(); c2.strokeStyle = "rgba(2,6,23,0.9)"; c2.lineWidth = Math.max(1, lw * 0.3); c2.lineCap = "butt"; c2.stroke(seam); c2.restore();
+      c2.save(); c2.strokeStyle = "rgba(203,213,225,0.45)"; c2.lineWidth = Math.max(0.6, lw * 0.12); c2.lineCap = "butt"; c2.stroke(seamHi); c2.restore();
+      c2.save(); c2.fillStyle = "#e2e8f0"; c2.strokeStyle = "rgba(15,23,42,0.85)"; c2.lineWidth = Math.max(0.4, lw * 0.08); c2.fill(rivets); c2.stroke(rivets); c2.restore();
+      c2.save(); c2.strokeStyle = "#67e8f9"; c2.lineWidth = Math.max(1, lw * 0.2); c2.shadowColor = "#22d3ee"; c2.shadowBlur = 6; c2.stroke(lights); c2.restore();
     } else if (ch === 2) {
-      // Ch.3 에메랄드 크리스탈 — 겹겹의 결정 + 유리 빛
-      c2.save(); c2.strokeStyle = "#022c22"; c2.lineWidth = lw * 2.05; c2.shadowColor = "rgba(52,211,153,0.65)"; c2.shadowBlur = 11; c2.stroke(wallPath); c2.restore();
-      c2.save(); c2.strokeStyle = "#0d9488"; c2.lineWidth = lw * 1.28; c2.stroke(wallPath); c2.restore();
-      c2.save(); c2.strokeStyle = "#34d399"; c2.lineWidth = lw * 0.72; c2.stroke(wallPath); c2.restore();
-      c2.save(); c2.strokeStyle = "#d1fae5"; c2.lineWidth = Math.max(0.8, lw * 0.24); c2.shadowColor = "#6ee7b7"; c2.shadowBlur = 9; c2.stroke(wallPath); c2.restore();
+      // ══ Ch.3 에메랄드 크리스탈 — 깎인 결정 면·예리한 모서리 하이라이트·글린트 ══
+      c2.save(); c2.strokeStyle = "#022c22"; c2.lineWidth = lw * 2.05; c2.shadowColor = "rgba(52,211,153,0.6)"; c2.shadowBlur = 8; c2.stroke(wallPath); c2.restore();
+      c2.save(); c2.strokeStyle = "#0b7a6b"; c2.lineWidth = lw * 1.3; c2.stroke(wallPath); c2.restore();
+      c2.save(); c2.strokeStyle = "#2dd4bf"; c2.lineWidth = lw * 0.62; c2.stroke(wallPath); c2.restore();
+      c2.save(); c2.strokeStyle = "#a7f3d0"; c2.lineWidth = Math.max(0.7, lw * 0.2); c2.stroke(wallPath); c2.restore();
+      const hi = new Path2D(), lo = new Path2D(), crease = new Path2D(), glints = new Path2D();
+      const hh = lw * 0.52;
+      for (const s of segs) {
+        const hv = wallHash(s.x1, s.y1, s.dir, 5);
+        // 한 칸에 3개의 깎인 면(밝은 면/어두운 면 번갈아)
+        for (let k = 0; k < 3; k++) {
+          const tA = k / 3 + 0.025, tB = (k + 1) / 3 - 0.025;
+          const skew = k === 1 ? 0.05 : -0.03;
+          const q = [P(s, tA, -hh), P(s, tB, -hh), P(s, tB + skew, hh), P(s, tA + skew, hh)];
+          const light = ((k + (hv > 0.5 ? 1 : 0)) % 2) === 0;
+          c2.fillStyle = light ? "rgba(209,250,229,0.30)" : "rgba(2,44,34,0.42)";
+          c2.beginPath(); c2.moveTo(q[0][0], q[0][1]); for (let i = 1; i < 4; i++) c2.lineTo(q[i][0], q[i][1]); c2.closePath(); c2.fill();
+        }
+        // 면과 면 사이의 칼날 같은 능선
+        const c1 = P(s, 0.1, -lw * 0.06), c2p = P(s, 0.45, -lw * 0.06);
+        crease.moveTo(c1[0], c1[1]); crease.lineTo(c2p[0], c2p[1]);
+        hi.addPath(edge(s, 0.08, 0.92, -lw * 0.34));
+        lo.addPath(edge(s, 0.06, 0.94, lw * 0.4));
+        // 반짝이는 글린트
+        if (hv < 0.22) {
+          const g = P(s, 0.35 + 0.4 * wallHash(s.x1, s.y1, s.dir, 6), 0);
+          const R = Math.max(2, cell * 0.11);
+          glints.moveTo(g[0] - R, g[1]); glints.lineTo(g[0] + R, g[1]);
+          glints.moveTo(g[0], g[1] - R); glints.lineTo(g[0], g[1] + R);
+        }
+      }
+      c2.save(); c2.strokeStyle = "rgba(236,254,255,0.9)"; c2.lineWidth = Math.max(0.8, lw * 0.16); c2.stroke(hi); c2.restore();
+      c2.save(); c2.strokeStyle = "rgba(2,44,34,0.85)"; c2.lineWidth = Math.max(0.8, lw * 0.22); c2.stroke(lo); c2.restore();
+      c2.save(); c2.strokeStyle = "rgba(255,255,255,0.7)"; c2.lineWidth = Math.max(0.6, lw * 0.13); c2.stroke(crease); c2.restore();
+      c2.save(); c2.strokeStyle = "#ffffff"; c2.lineWidth = Math.max(1, lw * 0.16); c2.shadowColor = "#a7f3d0"; c2.shadowBlur = 7; c2.stroke(glints); c2.restore();
     } else if (ch === 3) {
-      // Ch.4 흑요석 마그마 — 검은 흑요석 + 균열 사이 붉은 마그마
-      c2.save(); c2.strokeStyle = "#050505"; c2.lineWidth = lw * 2.15; c2.shadowColor = "rgba(255,90,31,0.5)"; c2.shadowBlur = 8; c2.stroke(wallPath); c2.restore();
-      c2.save(); c2.strokeStyle = "#3f3f46"; c2.lineWidth = lw * 1.15; c2.stroke(wallPath); c2.restore();
-      c2.save(); c2.strokeStyle = "#18181b"; c2.lineWidth = lw * 0.55; c2.stroke(wallPath); c2.restore();
-      c2.save(); c2.strokeStyle = "#ff5a1f"; c2.lineWidth = Math.max(1.2, lw * 0.42); c2.shadowColor = "#ff7a1a"; c2.shadowBlur = 14; c2.stroke(wallPath); c2.restore();
-      c2.save(); c2.strokeStyle = "#fde047"; c2.lineWidth = Math.max(0.7, lw * 0.16); c2.setLineDash([Math.max(2, cell * 0.14), Math.max(4, cell * 0.5)]); c2.stroke(wallPath); c2.restore();
+      // ══ Ch.4 흑요석 마그마 — 검은 흑요석·지글지글 균열·마그마 글로우 ══
+      c2.save(); c2.strokeStyle = "#050505"; c2.lineWidth = lw * 2.2; c2.shadowColor = "rgba(255,90,31,0.42)"; c2.shadowBlur = 7; c2.stroke(wallPath); c2.restore();
+      c2.save(); c2.strokeStyle = "#2a2a30"; c2.lineWidth = lw * 1.3; c2.stroke(wallPath); c2.restore();
+      c2.save(); c2.strokeStyle = "#3f3f46"; c2.lineWidth = lw * 0.62; c2.stroke(wallPath); c2.restore();
+      const hi = new Path2D(), crackGlow = new Path2D(), crackCore = new Path2D(), darkCrack = new Path2D();
+      for (const s of segs) {
+        const hv = wallHash(s.x1, s.y1, s.dir, 7);
+        hi.addPath(edge(s, 0.08, 0.9, -lw * 0.3));
+        // 지그재그 균열 (세그먼트마다 모양이 조금씩 다르다)
+        const offsA = [-0.18, 0.24, -0.08, 0.26, -0.02];
+        const offsB = [0.12, -0.22, 0.2, -0.14, 0.08];
+        const offs = wallHash(s.x1, s.y1, s.dir, 8) > 0.5 ? offsB : offsA;
+        const pts = [0.04, 0.28, 0.5, 0.72, 0.96].map((t, i) => P(s, t, lw * offs[i]));
+        const crack = linePath(pts);
+        if (hv < 0.72) {
+          crackGlow.addPath(crack);
+          if (hv < 0.26) crackCore.addPath(crack);
+        } else {
+          darkCrack.addPath(crack);
+        }
+        // 갈라져 나가는 가지 균열
+        if (hv > 0.55) {
+          const b0 = P(s, 0.5, lw * 0.2), b1 = P(s, 0.58, lw * 0.9);
+          crackGlow.moveTo(b0[0], b0[1]); crackGlow.lineTo(b1[0], b1[1]);
+        }
+        // 작은 불씨
+        if (hv > 0.78) {
+          const e = P(s, 0.3, lw * 0.32);
+          c2.fillStyle = "rgba(255,177,92,0.85)";
+          c2.beginPath(); c2.arc(e[0], e[1], Math.max(0.6, lw * 0.14), 0, Math.PI * 2); c2.fill();
+        }
+      }
+      c2.save(); c2.strokeStyle = "rgba(148,163,184,0.38)"; c2.lineWidth = Math.max(0.7, lw * 0.15); c2.stroke(hi); c2.restore();
+      c2.save(); c2.strokeStyle = "rgba(10,10,12,0.85)"; c2.lineWidth = Math.max(0.6, lw * 0.2); c2.stroke(darkCrack); c2.restore();
+      c2.save(); c2.strokeStyle = "#ff5a1f"; c2.lineWidth = Math.max(1, lw * 0.3); c2.shadowColor = "#ff7a1a"; c2.shadowBlur = 9; c2.stroke(crackGlow); c2.restore();
+      c2.save(); c2.strokeStyle = "#fde047"; c2.lineWidth = Math.max(0.6, lw * 0.11); c2.stroke(crackCore); c2.restore();
     } else {
-      // Ch.5 황금 우주 성전 — 금장 프레임 + 장식 하이라이트
-      c2.save(); c2.strokeStyle = "#4a2c00"; c2.lineWidth = lw * 2.15; c2.shadowColor = "rgba(250,204,21,0.65)"; c2.shadowBlur = 12; c2.stroke(wallPath); c2.restore();
-      c2.save(); c2.strokeStyle = "#b45309"; c2.lineWidth = lw * 1.28; c2.stroke(wallPath); c2.restore();
-      c2.save(); c2.strokeStyle = "#f59e0b"; c2.lineWidth = lw * 0.78; c2.stroke(wallPath); c2.restore();
-      c2.save(); c2.strokeStyle = "#fde047"; c2.lineWidth = Math.max(1, lw * 0.42); c2.shadowColor = "#fde047"; c2.shadowBlur = 10; c2.stroke(wallPath); c2.restore();
-      c2.save(); c2.strokeStyle = "#fffbeb"; c2.lineWidth = Math.max(0.7, lw * 0.16); c2.stroke(wallPath); c2.restore();
-      c2.save(); c2.strokeStyle = "rgba(255,247,204,0.75)"; c2.lineWidth = Math.max(0.7, lw * 0.2); c2.setLineDash([Math.max(1.5, cell * 0.08), Math.max(4, cell * 0.34)]); c2.stroke(wallPath); c2.restore();
+      // ══ Ch.5 황금 우주 성전 — 금장 베벨·테두리 홈·다이아 스터드·성전 필리그리 ══
+      c2.save(); c2.strokeStyle = "#3b2200"; c2.lineWidth = lw * 2.2; c2.shadowColor = "rgba(250,204,21,0.55)"; c2.shadowBlur = 9; c2.stroke(wallPath); c2.restore();
+      c2.save(); c2.strokeStyle = "#b45309"; c2.lineWidth = lw * 1.3; c2.stroke(wallPath); c2.restore();
+      c2.save(); c2.strokeStyle = "#f59e0b"; c2.lineWidth = lw * 0.76; c2.stroke(wallPath); c2.restore();
+      c2.save(); c2.strokeStyle = "#fde047"; c2.lineWidth = Math.max(1, lw * 0.36); c2.shadowColor = "#fde047"; c2.shadowBlur = 8; c2.stroke(wallPath); c2.restore();
+      const hi = new Path2D(), lo = new Path2D(), grooves = new Path2D(), filigree = new Path2D();
+      const studs = new Path2D(), studDot = new Path2D();
+      for (const s of segs) {
+        const hv = wallHash(s.x1, s.y1, s.dir, 9);
+        hi.addPath(edge(s, 0.05, 0.95, -lw * 0.32));
+        lo.addPath(edge(s, 0.05, 0.95, lw * 0.4));
+        // 양쪽 가장자리 성전 테두리 홈
+        grooves.addPath(edge(s, 0.02, 0.98, -lw * 0.58));
+        grooves.addPath(edge(s, 0.02, 0.98, lw * 0.58));
+        // 가운데 필리그리(점선 장식)
+        filigree.addPath(edge(s, 0.1, 0.9, 0));
+        // 칸 가운데 다이아몬드 스터드
+        const c0 = P(s, 0.5, 0), r = lw * 0.44;
+        const pts = s.dir === 0
+          ? [[c0[0] - r, c0[1]], [c0[0], c0[1] - r], [c0[0] + r, c0[1]], [c0[0], c0[1] + r]]
+          : [[c0[0], c0[1] - r], [c0[0] + r, c0[1]], [c0[0], c0[1] + r], [c0[0] - r, c0[1]]];
+        studs.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < 4; i++) studs.lineTo(pts[i][0], pts[i][1]); studs.closePath();
+        const dr = Math.max(0.5, lw * 0.12);
+        studDot.moveTo(c0[0] + dr, c0[1]);
+        studDot.arc(c0[0], c0[1], dr, 0, Math.PI * 2);
+        for (const tt of [0.14, 0.86]) {
+          const rv = P(s, tt, 0);
+          const rr = Math.max(0.45, lw * 0.1);
+          studDot.moveTo(rv[0] + rr, rv[1]);
+          studDot.arc(rv[0], rv[1], rr, 0, Math.PI * 2);
+        }
+        // 일부 벽에 성전 갈매기 문양
+        if (hv < 0.3) {
+          const v1 = P(s, 0.28, lw * 0.1), v2 = P(s, 0.34, -lw * 0.2), v3 = P(s, 0.4, lw * 0.1);
+          grooves.moveTo(v1[0], v1[1]); grooves.lineTo(v2[0], v2[1]); grooves.lineTo(v3[0], v3[1]);
+        }
+      }
+      c2.save(); c2.strokeStyle = "rgba(255,251,235,0.9)"; c2.lineWidth = Math.max(0.8, lw * 0.17); c2.stroke(hi); c2.restore();
+      c2.save(); c2.strokeStyle = "rgba(67,20,7,0.6)"; c2.lineWidth = Math.max(0.8, lw * 0.22); c2.stroke(lo); c2.restore();
+      c2.save(); c2.strokeStyle = "rgba(120,53,15,0.85)"; c2.lineWidth = Math.max(0.5, lw * 0.11); c2.lineCap = "butt"; c2.stroke(grooves); c2.restore();
+      c2.save(); c2.strokeStyle = "rgba(255,247,204,0.7)"; c2.lineWidth = Math.max(0.7, lw * 0.16); c2.setLineDash([Math.max(1.5, cell * 0.07), Math.max(3, cell * 0.26)]); c2.stroke(filigree); c2.restore();
+      c2.save(); c2.fillStyle = "#fef08a"; c2.strokeStyle = "#92400e"; c2.lineWidth = Math.max(0.4, lw * 0.09); c2.fill(studs); c2.stroke(studs); c2.restore();
+      c2.save(); c2.fillStyle = "#fffbeb"; c2.fill(studDot); c2.restore();
     }
     c2.restore();
   }
@@ -3867,20 +4093,22 @@
     c2.stroke();
     c2.restore();
 
-    // 🧱 Maze walls — every wall segment once, stroked with this chapter's material
+    // 🧱 Maze walls — every wall segment once, stroked with this chapter's material.
+    // wallSegs keeps each wall piece (grid anchor + direction) for the per-segment 3D details.
     const wallPath = new Path2D();
+    const wallSegs = [];
     for (let y = 0; y < rows; y++) {
       for (let x = 0; x < cols; x++) {
         const x1 = x * cell, y1 = y * cell;
         const x2 = x1 + cell, y2 = y1 + cell;
         const w = grid[y][x].w;
-        if (w[0]) { wallPath.moveTo(x1, y1); wallPath.lineTo(x2, y1); }
-        if (w[1]) { wallPath.moveTo(x2, y1); wallPath.lineTo(x2, y2); }
-        if (w[2] && y === rows - 1) { wallPath.moveTo(x1, y2); wallPath.lineTo(x2, y2); }
-        if (w[3] && x === 0) { wallPath.moveTo(x1, y1); wallPath.lineTo(x1, y2); }
+        if (w[0]) { wallPath.moveTo(x1, y1); wallPath.lineTo(x2, y1); wallSegs.push({ x1: x, y1: y, dir: 0 }); }
+        if (w[1]) { wallPath.moveTo(x2, y1); wallPath.lineTo(x2, y2); wallSegs.push({ x1: x + 1, y1: y, dir: 1 }); }
+        if (w[2] && y === rows - 1) { wallPath.moveTo(x1, y2); wallPath.lineTo(x2, y2); wallSegs.push({ x1: x, y1: y + 1, dir: 0 }); }
+        if (w[3] && x === 0) { wallPath.moveTo(x1, y1); wallPath.lineTo(x1, y2); wallSegs.push({ x1: x, y1: y, dir: 1 }); }
       }
     }
-    strokeWallsByChapter(c2, wallPath, cell, ch);
+    strokeWallsByChapter(c2, wallPath, cell, ch, wallSegs);
 
     // Chapter decorative studs/glints at some wall intersections
     if (ch === 4 || ch === 2) {
@@ -4929,7 +5157,7 @@
   }
 
   // 👆 The SECOND tap of a player-cell double tap gets a forgiving radius instead. On the
-  // small 25×25~31×31 cells of stages 501~1000 a finger that lands a hair off the first tap
+  // small cells of the late stages a finger that lands a hair off the first tap
   // spills onto an adjacent cell; that used to cancel the snipe and step the player instead.
   // It counts only when all of this holds, so an ordinary tap on a neighbouring cell to move
   // is never swallowed: the first tap really was on the player's cell (strict check above),
