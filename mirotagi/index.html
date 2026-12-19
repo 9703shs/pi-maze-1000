@@ -128,6 +128,42 @@
   .medal { font-size:14px; }
   .foot { text-align:center; font-size:10px; line-height:1.5; color:#94a3b8; padding:6px 2px 2px; word-break:keep-all; }
   .ver { font-weight:800; color:#cbd5e1; }
+
+  /* ═══════════ v0.4.6 ═══════════ */
+  /* 3) 플레이 화면 100dvh 한 화면 고정 + 미로 터치 중 화면 스크롤 잠금 */
+  html.mt-game, html.mt-game body { height:100dvh; min-height:0; overflow:hidden; overscroll-behavior:none; }
+  html.mt-game #app { height:100dvh; min-height:0; overflow:hidden; padding-bottom:calc(6px + env(safe-area-inset-bottom)); gap:5px; }
+  html.mt-game header.mt-top { gap:2px; }
+  html.mt-game .mt-row2 { display:none; }
+  html.mt-game .mt-logo { width:28px; height:28px; font-size:16px; border-radius:8px; }
+  html.mt-game .mt-name { font-size:15.5px; }
+  html.mt-game .mt-tag { display:none; }
+  html.mt-game header .btn { min-height:30px; padding:4px 8px; font-size:11.5px; border-radius:9px; }
+  html.mt-game .foot { padding:2px 2px 0; font-size:9px; line-height:1.3; }
+  #scGame.on { flex:1 1 auto; min-height:0; gap:5px; }
+  #scGame #mtStage { flex:1 1 0; min-height:120px; overscroll-behavior:contain; touch-action:none; }
+  #mtStage, #mtCanvas { touch-action:none; overscroll-behavior:contain; -webkit-user-select:none; user-select:none; }
+  /* 3) 방향키(십자 패드) 슬림화 — 남는 세로 공간만큼 미로 판을 크게 */
+  .dpad { grid-template-columns:repeat(3,44px); grid-template-rows:repeat(3,26px); gap:3px; }
+  .dpad button { border-radius:8px; font-size:14px; line-height:1; }
+  .emoji-row button { width:38px; height:30px; font-size:15px; }
+  #gHint { font-size:10.5px; line-height:1.35; }
+  /* 5) 참가자 색깔 이름표 줄 + 머리 위 라벨 */
+  .legend { display:flex; flex-wrap:wrap; gap:3px 5px; justify-content:center; align-items:center; padding:0 2px; min-height:0; }
+  .legend .lg { display:inline-flex; align-items:center; gap:3px; padding:2px 7px 2px 5px; border-radius:999px; background:rgba(15,23,42,0.78);
+    border:1px solid rgba(148,163,184,0.32); font-size:11px; font-weight:800; color:#e2e8f0; white-space:nowrap; max-width:108px; overflow:hidden; text-overflow:ellipsis; }
+  .legend .dot { width:9px; height:9px; border-radius:50%; flex-shrink:0; }
+  /* 13/14) 상단 오른쪽: 옛 1/92 자리 → 연습 표시 + 나가기 (본게임 중 숨김) */
+  .hud .g-right { margin-left:auto; display:inline-flex; align-items:center; gap:4px; padding:0; background:none; border:none; }
+  .practice-tag .pt-label { font-size:11px; font-weight:900; color:#fde047; background:rgba(250,204,21,0.16); border:1px solid rgba(250,204,21,0.5); border-radius:999px; padding:3px 7px; white-space:nowrap; }
+  .practice-tag button { border:1px solid rgba(148,163,184,0.5); background:rgba(15,23,42,0.85); color:#e2e8f0; border-radius:999px; padding:3px 8px; font-size:11px; font-weight:800; white-space:nowrap; min-height:26px; }
+  .hud .sound-mini { border:1px solid var(--line); background:rgba(15,23,42,0.8); color:#e2e8f0; border-radius:999px; min-width:28px; min-height:26px; font-size:12px; padding:0 7px; }
+  .sound-btn { min-width:36px !important; padding:4px 7px !important; }
+  /* 6) 시작 전 설정 카드 (홈) — 5단계 난이도 5열 */
+  .presets { grid-template-columns:repeat(5,1fr); gap:4px; }
+  .preset { font-size:11px; padding:6px 2px; border-radius:9px; }
+  .preset small { font-size:8px; margin-top:1px; }
+  .rounds button { padding:7px 0; font-size:12.5px; }
 </style>
 </head>
 <body>
@@ -142,6 +178,7 @@
         </div>
       </div>
       <button class="btn ghost small" id="btnManual" style="margin-left:4px">📖 설명서</button>
+      <button class="btn ghost small sound-btn" id="btnSound" aria-label="Sound" title="Sound" style="margin-left:auto">🔊</button>
     </div>
     <div class="mt-row2">
       <select id="mtLang" class="mt-lang" aria-label="Language"></select>
@@ -165,10 +202,20 @@
       <div class="fair" id="hFair"></div>
     </div>
     <div class="card">
+      <h2 id="hSetT">🎯 시작 전 설정</h2>
+      <p class="muted" id="hSetHint">방을 만들거나 연습을 시작하기 전에 판 수와 난이도를 골라요 (게임 중에는 바꿀 수 없어요).</p>
+      <div class="muted" id="hRoundsL" style="margin:6px 0 4px">몇 판을 할까요? (1~5판)</div>
+      <div class="rounds" id="roundsHome"></div>
+      <div class="muted" id="hFoodL" style="margin:8px 0 4px">미로 난이도 (5단계)</div>
+      <div class="presets" id="presetsHome"></div>
+    </div>
+    <div class="card">
       <h2 id="hSoloT">🎮 혼자 먼저 해 보기</h2>
-      <p class="muted" id="hSoloD">친구가 오기 전에 봇 친구 3명과 바로 한 판 해 볼 수 있어요.</p>
+      <p class="muted" id="hSoloD">친구가 오기 전에 봇 친구 3명과 바로 해 볼 수 있어요. 자유 연습은 새 랜덤 미로로 횟수 제한 없이 계속해요.</p>
       <div style="height:8px"></div>
       <button class="btn ghost" id="btnSolo" style="width:100%">🤖 봇 3명과 연습하기</button>
+      <div style="height:6px"></div>
+      <button class="btn ghost" id="btnPractice" style="width:100%">🎯 자유 연습 (랜덤 미로)</button>
     </div>
     <div class="pi-card" id="piCardHome"></div>
   </section>
@@ -235,8 +282,10 @@
       <span class="pill" id="gFood">커피</span>
       <span class="pill" id="gTime">⏱ 0.0s</span>
       <span class="grow"></span>
-      <span class="pill" id="gPos">0/0</span>
+      <span class="g-right practice-tag" id="gPractice" style="display:none;"><span class="pt-label" id="gPracticeLabel">🎮 연습</span><button id="gPracticeExit">나가기</button></span>
+      <button class="sound-mini" id="btnSoundGame" aria-label="Sound" title="Sound">🔊</button>
     </div>
+    <div class="legend" id="mtLegend"></div>
     <div id="mtStage"><canvas id="mtCanvas"></canvas></div>
     <div class="dpad">
       <div></div><button data-d="0,-1">▲</button><div></div>
@@ -306,7 +355,7 @@
   </section>
 
   <div class="foot">
-    <div class="ver" id="verLine">Maze for Pi · 미로타기 v0.4.5 (테스트 빌드)</div>
+    <div class="ver" id="verLine">Maze for Pi · 미로타기 v0.4.6 (테스트 빌드)</div>
     <div id="disclaimer">이 앱은 독립 개발자가 제작한 앱이며, Pi Core Team(파이 코어팀)에서 공식 운영하거나 제휴한 앱이 아닙니다.</div>
   </div>
 </div>
@@ -315,6 +364,8 @@
 <div class="overlay" id="manualModal">
   <div class="modal">
     <h2 id="manualTitle">📖 미로타기 사용 설명서</h2>
+    <h3 id="manStageT">미로 5단계 난이도 (9×9 ~ 17×17)</h3>
+    <p id="manStageB"></p>
     <h3 id="manExitT">진짜 출구와 가짜 출구</h3>
     <p id="manExitB"></p>
     <h3 id="manObsT">방해 아이콘 3종</h3>
@@ -344,12 +395,24 @@
   </div>
 </div>
 
+<!-- 🎯 자유 연습 완료 (v0.4.6) -->
+<div class="overlay" id="practiceDoneModal">
+  <div class="modal" style="max-width:340px;text-align:center;">
+    <h2 id="pdTitle">🎉 연습 완료!</h2>
+    <p id="pdSub"></p>
+    <div style="height:12px"></div>
+    <button class="btn gold" id="pdNext" style="width:100%">다음 연습 →</button>
+    <div style="height:8px"></div>
+    <button class="btn ghost" id="pdExit" style="width:100%">나가기</button>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
 (() => {
   "use strict";
-  const APP_VERSION = "0.4.5";
+  const APP_VERSION = "0.4.6";
   const $ = (id) => document.getElementById(id);
 
   // ───────────── i18n (phone language auto detection) ─────────────
@@ -362,19 +425,24 @@
       fairUse: FAIR_KO,
       privacy: "실명 대신 닉네임(별명)을 써 주세요. 실명·전화번호·계좌번호는 닉네임·채팅에 적지 마세요.",
       namePh: "닉네임 (예: 미로왕)", create: "🏠 방 만들기 (방장)", join: "참가", codePh: "초대 코드",
-      soloT: "🎮 혼자 먼저 해 보기", soloD: "친구가 오기 전에 봇 친구 3명과 바로 한 판 해 볼 수 있어요.", solo: "🤖 봇 3명과 연습하기",
+      soloT: "🎮 혼자 먼저 해 보기", soloD: "친구가 오기 전에 봇 친구 3명과 바로 해 볼 수 있어요. 자유 연습은 새 랜덤 미로로 횟수 제한 없이 이어져요.", solo: "🤖 봇 3명과 연습하기",
       codeLabel: "초대 코드", leave: "나가기", copyLink: "📋 초대 링크 복사", copyCode: "🔢 코드 복사",
       share: "📤 공유하기", qr: "📱 QR코드 초대",
       memT: "참가자", addPh: "친구 닉네임 추가", add: "+ 추가", addBot: "🤖 봇 친구 추가",
       hostHint: "방장이 인원을 자유롭게 늘리거나 줄일 수 있어요 (최소 2명).",
-      setT: "경기 설정", finalSetT: "다시 하기 설정", roundsL: "몇 판을 할까요? (1~5판)", foodL: "음식 난이도",
+      setT: "경기 설정", finalSetT: "다시 하기 설정", roundsL: "몇 판을 할까요? (1~5판)", foodL: "미로 난이도 (5단계)",
+      homeSetT: "🎯 시작 전 설정", homeSetHint: "방을 만들거나 연습을 시작하기 전에 판 수와 난이도를 골라요. 게임을 시작한 뒤에는 바꿀 수 없어요.",
+      practice: "🎯 자유 연습 (랜덤 미로)", practiceTag: "🎮 연습", practiceExit: "나가기", practiceDoneT: "🎉 연습 완료!",
+      practiceDoneSub: "{s}초 만에 완주했어요! [다음 연습]을 누르면 새 랜덤 미로가 나와요.", practiceNext: "다음 연습 →",
+      manStageT: "1) 미로 5단계 난이도 (9×9 ~ 17×17)",
+      manStageB: "1단계 ☕ 커피 9×9 (고대 요새 돌벽) · 2단계 🍰 디저트 11×11 (우주 정거장 네온 메탈) · 3단계 🍱 점심 13×13 (에메랄드 크리스탈) · 4단계 🍻 회식 15×15 (흑요석 마그마) · 5단계 👑 끝판왕 17×17 (황금 궁전). 같은 미로에서 동시에 출발해 먼저 π에 닿는 사람이 더 높은 순위를 받아요.<br/>• 판 수(1~5판)와 난이도(5단계)는 게임을 시작하기 전 첫 화면·대기실·다시 하기 화면에서만 바꿀 수 있어요.<br/>• 두 손가락으로 벌리면 확대되고, 오므리면 전체 미로 보기로 돌아와요. 확대하면 화면이 내 캐릭터를 부드럽게 따라가요.<br/>• 혼자일 때는 [🎯 자유 연습]으로 원하는 난이도의 새 랜덤 미로를 횟수 제한 없이 연습할 수 있어요. 연습에 나온 미로는 본게임에 다시 나오지 않아요.",
       start: "🚀 경기 시작!", hostOnly: "설정 변경은 방장만 할 수 있어요.",
       chatT: "💬 대기 채팅", chatRoundT: "💬 결과 채팅",
       you: "나", report: "신고", block: "차단", unblock: "차단 해제", blocked: "차단됨", reported: "신고됨", kick: "내보내기",
       blockedListT: "차단한 사용자", chatPh: "메시지 입력 (욕설·전화번호·계좌번호 금지)", send: "전송",
-      foodNames: ["커피", "점심", "회식", "끝판왕"], foodSubs: ["아주 쉬움", "보통", "어려움", "최고 난이도"],
+      foodNames: ["☕ 커피", "🍰 디저트", "🍱 점심", "🍻 회식", "👑 끝판왕"], foodSubs: ["1단계 · 아주 쉬움", "2단계 · 쉬움", "3단계 · 보통", "4단계 · 어려움", "5단계 · 최고 난이도"],
       roundL: "{a} / {b}판", roundsUnit: "판", timeL: "⏱ {s}s", posL: "{a}/{b}",
-      hint: "한 칸씩 터치하거나 손가락으로 쓱 그으면 길을 따라 이동해요! 방향 버튼은 길게 누르면 계속 이동해요. 보라색 ? 가짜 출구를 조심하세요. 시간 제한은 없어요.",
+      hint: "한 칸씩 터치하거나 손가락으로 쓱 그으면 길을 따라 이동해요! 두 손가락으로 벌리면 확대되고, 오므리면 전체 보기로 돌아와요. 보라색 ? 가짜 출구는 피하세요. 시간 제한은 없어요.",
       roundTitle: "라운드 결과", roundSub: "{n}판 · {f} 난이도 · 미로 {w}×{w}",
       tableHead: ["이름", "등수", "기록(초)", "순위점수", "시간점수", "함정 감점", "판 점수", "누적"],
       formula: "점수 근거: 순위점수 = (참가자 수 − 등수 + 1) × 100 · 시간점수 = max(0, 60 − 기록초) × 2 · 함정 감점 = −15 × (밟은 방해 아이템·가짜 출구 수)",
@@ -403,19 +471,19 @@
       sysSolo: "봇 친구 3명과 연습 경기를 시작합니다!", sysCreated: "{n}님이 방을 만들었어요. 초대 코드 {c}", sysKicked: "{n}님을 내보냈어요.",
       memberCount: "{n}명", saveOk: "저장!",
       manual: "📖 설명서", manualTitle: "📖 미로타기 사용 설명서",
-      manExitT: "1) 진짜 출구와 ? 가짜 출구",
+      manExitT: "2) 진짜 출구와 ? 가짜 출구",
       manExitB: "진짜 출구는 보라·금빛 π 코인이에요. 보라색 ? 표시는 가짜 출구로, 진짜 출구가 아니에요. 가짜 출구를 밟으면 시작 쪽으로 되돌아가고 −15점을 받아요.",
-      manObsT: "2) 방해 아이콘 3종",
+      manObsT: "3) 방해 아이콘 3종",
       manObsB: "🧊 얼음 — 1.2초 동안 멈춰요.<br/>🌀 소용돌이 — 4칸 뒤로 돌아가요.<br/>🕸️ 거미줄 — 1초 동안 멈추고 −15점을 받아요.",
-      manScoreT: "3) 점수 계산 방식",
+      manScoreT: "4) 점수 계산 방식",
       manScoreB: "• 순위점수 = (참가자 수 − 등수 + 1) × 100<br/>• 시간점수 = max(0, 60 − 기록초) × 2<br/>• 함정 감점 = −15 × (밟은 방해 아이콘·가짜 출구 수)<br/>• 판 점수 = 순위점수 + 시간점수 + 함정 감점 (최소 0점)<br/>• 여러 판 점수를 합산해 최종 순위를 정해요. 시간 제한은 없고 전원 완주할 때까지 경과 시간을 재요.",
-      manChatT: "4) 채팅 안전",
+      manChatT: "5) 채팅 안전",
       manChatB: "욕설·전화번호·계좌번호가 섞인 메시지는 공백과 특수문자를 지운 뒤 자동 검사해 차단하고 즉시 경고해요. 반복하면 채팅이 잠시 제한돼요. 불편한 사용자는 신고하거나 차단할 수 있고, 차단한 사용자의 채팅·알림은 완전히 숨겨져요. 방장은 문제 있는 사용자를 내보낼 수 있어요.",
-      manSafeT: "5) 건전 이용 안내", manSafeB: FAIR_KO, close: "닫기",
+      manSafeT: "6) 건전 이용 안내", manSafeB: FAIR_KO, close: "닫기",
       qrTitle: "📱 QR코드로 초대", qrHint: "친구가 휴대폰 카메라로 이 QR코드를 찍으면 바로 이 방으로 들어와요.",
       shareTitle: "미로타기 초대", shareText: "{n}님이 미로타기 방에 초대했어요! 초대 코드: {c}",
       shareBody: "같은 미로에서 함께 겨뤄요! 아래 링크를 열고 초대 코드 {c}를 입력하세요.",
-      versionNote: "개발자: dd오빠 · Pi Core Team과 공식 관련 없음 · 미로타기 v0.4.5 (테스트 빌드)",
+      versionNote: "개발자: dd오빠 · Pi Core Team과 공식 관련 없음 · 미로타기 v0.4.6 (테스트 빌드)",
       disclaimer: "이 앱은 독립 개발자가 제작한 앱이며, Pi Core Team(파이 코어팀)에서 공식 운영하거나 제휴한 앱이 아닙니다."
     },
     en: {
@@ -430,14 +498,19 @@
       share: "📤 Share", qr: "📱 QR invite",
       memT: "Players", addPh: "Add a friend's nickname", add: "+ Add", addBot: "🤖 Add bot friend",
       hostHint: "The host can add or remove players freely (at least 2).",
-      setT: "Match settings", finalSetT: "Rematch settings", roundsL: "How many rounds? (1–5)", foodL: "Food difficulty",
+      setT: "Match settings", finalSetT: "Rematch settings", roundsL: "How many rounds? (1–5)", foodL: "Maze difficulty (5 levels)",
+      homeSetT: "🎯 Settings before start", homeSetHint: "Pick rounds and difficulty before creating a room or starting practice (can't be changed during a game).",
+      practice: "🎯 Free practice (random maze)", practiceTag: "🎮 Practice", practiceExit: "Exit", practiceDoneT: "🎉 Practice complete!",
+      practiceDoneSub: "Finished in {s}s! The next practice is a fresh random maze.", practiceNext: "Next practice →",
+      manStageT: "1) Five maze difficulty levels (9×9 – 17×17)",
+      manStageB: "Stage 1 ☕ Coffee 9×9 (ancient fortress stone) · Stage 2 🍰 Dessert 11×11 (space station neon metal) · Stage 3 🍱 Lunch 13×13 (emerald crystal) · Stage 4 🍻 Dinner 15×15 (obsidian magma) · Stage 5 👑 Boss 17×17 (golden palace). Everyone starts the same maze at once and the first to reach π ranks higher. Pinch with two fingers to zoom in or out; when zoomed the camera follows your character smoothly.",
       start: "🚀 Start match!", hostOnly: "Only the host can change the settings.",
       chatT: "💬 Lobby chat", chatRoundT: "💬 Result chat",
       you: "Me", report: "Report", block: "Block", unblock: "Unblock", blocked: "Blocked", reported: "Reported", kick: "Remove",
       blockedListT: "Blocked users", chatPh: "Message (no profanity, phone or account numbers)", send: "Send",
-      foodNames: ["Coffee", "Lunch", "Dinner", "Boss"], foodSubs: ["Very easy", "Normal", "Hard", "Hardest"],
+      foodNames: ["☕ Coffee", "🍰 Dessert", "🍱 Lunch", "🍻 Dinner", "👑 Boss"], foodSubs: ["Stage 1 · Very easy", "Stage 2 · Easy", "Stage 3 · Normal", "Stage 4 · Hard", "Stage 5 · Hardest"],
       roundL: "Round {a} / {b}", roundsUnit: "r", timeL: "⏱ {s}s", posL: "{a}/{b}",
-      hint: "Tap a neighbour cell, or swipe along the path with your finger! Hold a direction button to keep moving. Watch out for purple ? fake exits. No time limit.",
+      hint: "Tap a neighbour cell, or swipe along the path with your finger! Pinch with two fingers to zoom in — pinch back out for the whole maze. Watch out for purple ? fake exits. No time limit.",
       roundTitle: "Round result", roundSub: "Round {n} · {f} · maze {w}×{w}",
       tableHead: ["Name", "Rank", "Time(s)", "Rank pts", "Time pts", "Trap", "Round", "Total"],
       formula: "Score basis: rank = (players − rank + 1) × 100 · time = max(0, 60 − sec) × 2 · trap = −15 × (obstacles & fake exits stepped on)",
@@ -466,21 +539,21 @@
       sysSolo: "Practice match with 3 bot friends!", sysCreated: "{n} created the room. Code {c}", sysKicked: "Removed {n}.",
       memberCount: "{n} players", saveOk: "Saved!",
       manual: "📖 Guide", manualTitle: "📖 Mirotagi guide",
-      manExitT: "1) Real exit vs ? fake exit",
+      manExitT: "2) Real exit vs ? fake exit",
       manExitB: "The real exit is the purple-and-gold π coin. A purple ? mark is a fake exit and is NOT the real exit. Stepping on a fake exit sends you back toward the start and costs −15.",
-      manObsT: "2) Three obstacle icons",
+      manObsT: "3) Three obstacle icons",
       manObsB: "🧊 Ice — frozen for 1.2s.<br/>🌀 Whirlpool — go back 4 cells.<br/>🕸️ Spider web — stop 1s and −15.",
-      manScoreT: "3) How the score works",
+      manScoreT: "4) How the score works",
       manScoreB: "• Rank points = (players − rank + 1) × 100<br/>• Time points = max(0, 60 − seconds) × 2<br/>• Trap penalty = −15 × (obstacles & fake exits stepped on)<br/>• Round score = rank + time − trap (minimum 0)<br/>• Rounds add up to the final ranking. There is no time limit — elapsed time is measured until everyone finishes.",
-      manChatT: "4) Safe chat",
+      manChatT: "5) Safe chat",
       manChatB: "Messages with profanity, phone numbers or account numbers are checked with spaces and symbols stripped, blocked at once and warned. Repeat violations limit chat for a while. You can report or block anyone; blocked users' chats and notices are completely hidden. The host can remove a troublesome player.",
-      manSafeT: "5) Fair play notice",
+      manSafeT: "6) Fair play notice",
       manSafeB: "A free ranking game to enjoy together instead of drawing straws. No money or Pi is exchanged in the game — please use it lightly and for wholesome friendly fun.",
       close: "Close",
       qrTitle: "📱 Invite by QR code", qrHint: "A friend scans this QR code with a phone camera to join this room.",
       shareTitle: "Mirotagi invite", shareText: "{n} invited you to a Mirotagi room! Invite code: {c}",
       shareBody: "Let's race in the same maze! Open the link below and enter invite code {c}.",
-      versionNote: "Developer: dd오빠 · Not affiliated with Pi Core Team · Mirotagi v0.4.5 (test build)",
+      versionNote: "Developer: dd오빠 · Not affiliated with Pi Core Team · Mirotagi v0.4.6 (test build)",
       disclaimer: "This app is made by an independent developer and is not officially operated by or affiliated with Pi Core Team."
     },
     ja: {
@@ -495,14 +568,19 @@
       share: "📤 共有", qr: "📱 QRコード招待",
       memT: "参加者", addPh: "友達のニックネームを追加", add: "+ 追加", addBot: "🤖 ボット追加",
       hostHint: "ホストが人数を自由に増減できます（最少2人）。",
-      setT: "試合設定", finalSetT: "もう一度する設定", roundsL: "何回戦？（1〜5）", foodL: "ごはん難易度",
+      setT: "試合設定", finalSetT: "もう一度する設定", roundsL: "何回戦？（1〜5）", foodL: "迷路難易度（5段階）",
+      homeSetT: "🎯 開始前の設定", homeSetHint: "部屋を作る前・練習を始める前に回戦数と難易度を選びます（試合中は変更できません）。",
+      practice: "🎯 自由練習（ランダム迷路）", practiceTag: "🎮 練習", practiceExit: "やめる", practiceDoneT: "🎉 練習クリア！",
+      practiceDoneSub: "{s}秒でゴール！次の練習は新しいランダム迷路です。", practiceNext: "次の練習 →",
+      manStageT: "1) 迷路5段階の難易度（9×9〜17×17）",
+      manStageB: "1段階 ☕ コーヒー 9×9（古代要塞の石壁）· 2段階 🍰 デザート 11×11（宇宙ステーション・ネオンメタル）· 3段階 🍱 ランチ 13×13（エメラルドクリスタル）· 4段階 🍻 飲み会 15×15（黒曜石マグマ）· 5段階 👑 ラスボス 17×17（黄金宮殿）。同じ迷路を同時にスタートし、先にπへ着いた順位で競います。2本指でピンチすると拡大・縮小でき、拡大時は自分のキャラクターを中心に追従します。",
       start: "🚀 試合開始!", hostOnly: "設定を変えられるのはホストだけです。",
       chatT: "💬 待機チャット", chatRoundT: "💬 結果チャット",
       you: "自分", report: "通報", block: "ブロック", unblock: "解除", blocked: "ブロック中", reported: "通報済み", kick: "追い出す",
       blockedListT: "ブロックした人", chatPh: "メッセージ（暴言・電話番号・口座番号は禁止）", send: "送信",
-      foodNames: ["コーヒー", "ランチ", "飲み会", "最強"], foodSubs: ["とても簡単", "普通", "難しい", "最高難度"],
+      foodNames: ["☕ コーヒー", "🍰 デザート", "🍱 ランチ", "🍻 飲み会", "👑 ラスボス"], foodSubs: ["1段階・とても簡単", "2段階・簡単", "3段階・普通", "4段階・難しい", "5段階・最高難度"],
       roundL: "{a} / {b}回戦", roundsUnit: "回", timeL: "⏱ {s}s", posL: "{a}/{b}",
-      hint: "隣のマスをタップするか、指でなぞって道を進もう！方向ボタンは長押しで連続移動。紫の ? 偽出口に注意。時間制限はありません。",
+      hint: "隣のマスをタップするか、指でなぞって道を進もう！2本指で広げると拡大・つまむと全体表示に戻るよ。紫の ? 偽出口に注意。時間制限はありません。",
       roundTitle: "ラウンド結果", roundSub: "{n}回戦 · {f} · 迷路 {w}×{w}",
       tableHead: ["名前", "順位", "記録(秒)", "順位点", "時間点", "罠減点", "ラウンド", "累計"],
       formula: "得点根拠：順位点=(人数−順位+1)×100 · 時間点=max(0,60−秒)×2 · 罠減点=−15×(踏んだ障害物・偽出口)",
@@ -531,21 +609,21 @@
       sysSolo: "ボット友達3人と練習試合を始めます!", sysCreated: "{n}さんが部屋を作りました。招待コード {c}", sysKicked: "{n}さんを追い出しました。",
       memberCount: "{n}人", saveOk: "保存!",
       manual: "📖 説明書", manualTitle: "📖 ミロタギ 説明書",
-      manExitT: "1) 本物の出口と ? 偽出口",
+      manExitT: "2) 本物の出口と ? 偽出口",
       manExitB: "本物の出口は紫・金色のπコインです。紫色の ? 表示は偽出口で、本物の出口ではありません。偽出口を踏むとスタート側に戻され、−15点になります。",
-      manObsT: "2) 障害アイコン3種類",
+      manObsT: "3) 障害アイコン3種類",
       manObsB: "🧊 氷 — 1.2秒停止。<br/>🌀 渦 — 4マス戻る。<br/>🕸️ クモの巣 — 1秒停止して −15点。",
-      manScoreT: "3) 得点の計算",
+      manScoreT: "4) 得点の計算",
       manScoreB: "• 順位点 = (参加人数 − 順位 + 1) × 100<br/>• 時間点 = max(0, 60 − 記録秒) × 2<br/>• 罠減点 = −15 × (踏んだ障害・偽出口の数)<br/>• ラウンド点 = 順位点 + 時間点 − 罠減点（最低0点）<br/>• 全ラウンドの合計で最終順位を決めます。時間制限はなく、全員ゴールするまでの経過時間を測ります。",
-      manChatT: "4) チャットの安全",
+      manChatT: "5) チャットの安全",
       manChatB: "暴言・電話番号・口座番号を含むメッセージは、空白や記号を除いて自動チェックし、送信をブロックしてすぐに警告します。繰り返すとチャットがしばらく制限されます。不快な相手は通報・ブロックでき、ブロックした人のチャットや通知は完全に隠れます。ホストは問題のある人を追い出せます。",
-      manSafeT: "5) 健全な利用のお願い",
+      manSafeT: "6) 健全な利用のお願い",
       manSafeB: "はしごの代わりにみんなで楽しむ無料の順位決めゲームです。ゲーム内でお金やPiのやり取りは行われません。気軽に健全な友人同士の遊びとしてご利用ください。",
       close: "閉じる",
       qrTitle: "📱 QRコードで招待", qrHint: "友達がスマホのカメラでこのQRコードを読み取ると、すぐにこの部屋へ入れます。",
       shareTitle: "ミロタギ 招待", shareText: "{n}さんがミロタギの部屋に招待しました！招待コード: {c}",
       shareBody: "同じ迷路で一緒に勝負しよう！下のリンクを開いて招待コード {c} を入力してください。",
-      versionNote: "開発者: dd오빠 · Pi Core Teamとの公式関係なし · ミロタギ v0.4.5（テストビルド）",
+      versionNote: "開発者: dd오빠 · Pi Core Teamとの公式関係なし · ミロタギ v0.4.6（テストビルド）",
       disclaimer: "このアプリは個人開発者が制作したアプリであり、Pi Core Team が公式に運営・提携しているアプリではありません。"
     },
     "zh-CN": {
@@ -560,14 +638,19 @@
       share: "📤 分享", qr: "📱 二维码邀请",
       memT: "参与者", addPh: "添加好友昵称", add: "+ 添加", addBot: "🤖 添加机器人",
       hostHint: "房主可自由增减人数（至少2人）。",
-      setT: "比赛设置", finalSetT: "再玩一次设置", roundsL: "玩几局？（1~5）", foodL: "饭菜难度",
+      setT: "比赛设置", finalSetT: "再玩一次设置", roundsL: "玩几局？（1~5）", foodL: "迷宫难度（5级）",
+      homeSetT: "🎯 开始前设置", homeSetHint: "创建房间或开始练习前先选择局数和难度（游戏进行中不能更改）。",
+      practice: "🎯 自由练习（随机迷宫）", practiceTag: "🎮 练习", practiceExit: "退出", practiceDoneT: "🎉 练习完成！",
+      practiceDoneSub: "用 {s} 秒完成！下一次练习是新的随机迷宫。", practiceNext: "下一次练习 →",
+      manStageT: "1) 迷宫5级难度（9×9～17×17）",
+      manStageB: "第1阶 ☕ 咖啡 9×9（古老要塞石墙）· 第2阶 🍰 甜点 11×11（太空站霓虹金属）· 第3阶 🍱 午餐 13×13（翡翠水晶）· 第4阶 🍻 聚餐 15×15（黑曜石熔岩）· 第5阶 👑 终极王 17×17（黄金宫殿）。在同一迷宫同时出发，先到达 π 的排名更高。两根手指张开或捏合可缩放迷宫，放大时镜头会跟随自己的角色。",
       start: "🚀 开始比赛！", hostOnly: "只有房主可以更改设置。",
       chatT: "💬 等待聊天", chatRoundT: "💬 结果聊天",
       you: "我", report: "举报", block: "屏蔽", unblock: "取消屏蔽", blocked: "已屏蔽", reported: "已举报", kick: "请出房间",
       blockedListT: "已屏蔽的用户", chatPh: "输入消息（禁止脏话·电话号码·账号）", send: "发送",
-      foodNames: ["咖啡", "午餐", "聚餐", "终极"], foodSubs: ["很简单", "普通", "困难", "最高难度"],
+      foodNames: ["☕ 咖啡", "🍰 甜点", "🍱 午餐", "🍻 聚餐", "👑 终极王"], foodSubs: ["第1阶·很简单", "第2阶·简单", "第3阶·普通", "第4阶·困难", "第5阶·最高难度"],
       roundL: "第 {a} / {b} 局", roundsUnit: "局", timeL: "⏱ {s}s", posL: "{a}/{b}",
-      hint: "点击相邻格子，或用手指沿着路线滑动前进！长按方向键可连续移动。小心紫色 ? 假出口。没有时间限制。",
+      hint: "点击相邻格子，或用手指沿着路线滑动前进！两根手指张开可放大，捏合回到全图。小心紫色 ? 假出口。没有时间限制。",
       roundTitle: "本局结果", roundSub: "第 {n} 局 · {f} · 迷宫 {w}×{w}",
       tableHead: ["姓名", "名次", "用时(秒)", "名次分", "时间分", "陷阱扣分", "本局", "累计"],
       formula: "得分依据：名次分=(人数−名次+1)×100 · 时间分=max(0,60−秒)×2 · 陷阱扣分=−15×(踩到的障碍物与假出口数)",
@@ -596,21 +679,21 @@
       sysSolo: "和3个机器人好友开始练习赛！", sysCreated: "{n} 创建了房间。邀请码 {c}", sysKicked: "已将 {n} 请出房间。",
       memberCount: "{n}人", saveOk: "已保存！",
       manual: "📖 说明书", manualTitle: "📖 迷宫排名 说明书",
-      manExitT: "1) 真出口与 ? 假出口",
+      manExitT: "2) 真出口与 ? 假出口",
       manExitB: "真出口是紫金色的 π 硬币。紫色 ? 标记是假出口，不是真出口。踩到假出口会被送回起点方向并扣 −15 分。",
-      manObsT: "2) 三种障碍图标",
+      manObsT: "3) 三种障碍图标",
       manObsB: "🧊 冰块 — 停止 1.2 秒。<br/>🌀 漩涡 — 后退 4 格。<br/>🕸️ 蜘蛛网 — 停止 1 秒并扣 −15 分。",
-      manScoreT: "3) 计分方式",
+      manScoreT: "4) 计分方式",
       manScoreB: "• 名次分 = (人数 − 名次 + 1) × 100<br/>• 时间分 = max(0, 60 − 用时秒) × 2<br/>• 陷阱扣分 = −15 × (踩到的障碍和假出口数)<br/>• 本局得分 = 名次分 + 时间分 − 陷阱扣分（最低 0 分）<br/>• 各局得分相加得出最终排名。没有时间限制，只记录直到全员完成的时间。",
-      manChatT: "4) 聊天安全",
+      manChatT: "5) 聊天安全",
       manChatB: "含有脏话、电话号码、账号的消息会在去掉空格和特殊符号后自动检查，立即拦截并警告。屡次违规会暂时禁言。对不舒服的用户可以举报或屏蔽，被屏蔽用户的聊天和通知会完全隐藏。房主可以把捣乱的用户请出房间。",
-      manSafeT: "5) 健康使用提示",
+      manSafeT: "6) 健康使用提示",
       manSafeB: "这是替代抽签梯子、大家一起开心玩的免费排名游戏。游戏内不涉及任何金钱或Pi交易，请把它当作轻松、健康的亲友娱乐来使用。",
       close: "关闭",
       qrTitle: "📱 二维码邀请", qrHint: "好友用手机相机扫描此二维码即可直接进入这个房间。",
       shareTitle: "迷宫排名 邀请", shareText: "{n} 邀请你加入迷宫排名房间！邀请码：{c}",
       shareBody: "在同一迷宫里一起比一比！打开下面的链接并输入邀请码 {c}。",
-      versionNote: "开发者: dd오빠 · 与 Pi Core Team 无官方关联 · 迷宫排名 v0.4.5（测试版）",
+      versionNote: "开发者: dd오빠 · 与 Pi Core Team 无官方关联 · 迷宫排名 v0.4.6（测试版）",
       disclaimer: "本应用由独立开发者制作，并非 Pi Core Team 官方运营或合作的应用程序。"
     },
     es: {
@@ -625,14 +708,19 @@
       share: "📤 Compartir", qr: "📱 Invitar con QR",
       memT: "Jugadores", addPh: "Añadir apodo de amigo", add: "+ Añadir", addBot: "🤖 Añadir bot",
       hostHint: "El anfitrión puede añadir o quitar jugadores libremente (mínimo 2).",
-      setT: "Ajustes", finalSetT: "Ajustes para repetir", roundsL: "¿Cuántas rondas? (1–5)", foodL: "Dificultad de comida",
+      setT: "Ajustes", finalSetT: "Ajustes para repetir", roundsL: "¿Cuántas rondas? (1–5)", foodL: "Dificultad del laberinto (5 niveles)",
+      homeSetT: "🎯 Ajustes antes de empezar", homeSetHint: "Elige rondas y dificultad antes de crear una sala o empezar la práctica (no se puede cambiar durante la partida).",
+      practice: "🎯 Práctica libre (laberinto aleatorio)", practiceTag: "🎮 Práctica", practiceExit: "Salir", practiceDoneT: "🎉 ¡Práctica completada!",
+      practiceDoneSub: "¡Terminado en {s}s! La siguiente práctica es un laberinto aleatorio nuevo.", practiceNext: "Siguiente práctica →",
+      manStageT: "1) Cinco niveles de dificultad (9×9 – 17×17)",
+      manStageB: "Nivel 1 ☕ Café 9×9 (fortaleza antigua de piedra) · Nivel 2 🍰 Postre 11×11 (estación espacial de metal neón) · Nivel 3 🍱 Almuerzo 13×13 (cristal esmeralda) · Nivel 4 🍻 Cena 15×15 (obsidiana y magma) · Nivel 5 👑 Jefe Final 17×17 (palacio dorado). Todos salen a la vez en el mismo laberinto y quien llega antes a π queda mejor clasificado. Pellizca con dos dedos para acercar o alejar; al acercar, la cámara sigue suavemente a tu personaje.",
       start: "🚀 ¡Empezar!", hostOnly: "Solo el anfitrión puede cambiar los ajustes.",
       chatT: "💬 Chat de espera", chatRoundT: "💬 Chat de resultado",
       you: "Yo", report: "Reportar", block: "Bloquear", unblock: "Desbloquear", blocked: "Bloqueado", reported: "Reportado", kick: "Expulsar",
       blockedListT: "Usuarios bloqueados", chatPh: "Mensaje (sin insultos, teléfonos ni cuentas)", send: "Enviar",
-      foodNames: ["Café", "Almuerzo", "Cena", "Jefe"], foodSubs: ["Muy fácil", "Normal", "Difícil", "Máxima"],
+      foodNames: ["☕ Café", "🍰 Postre", "🍱 Almuerzo", "🍻 Cena", "👑 Jefe Final"], foodSubs: ["Nivel 1 · Muy fácil", "Nivel 2 · Fácil", "Nivel 3 · Normal", "Nivel 4 · Difícil", "Nivel 5 · Máxima"],
       roundL: "Ronda {a} / {b}", roundsUnit: "r", timeL: "⏱ {s}s", posL: "{a}/{b}",
-      hint: "¡Toca una celda vecina o desliza el dedo por el camino! Mantén pulsado un botón de dirección para seguir avanzando. Cuidado con las salidas falsas ? moradas. Sin límite de tiempo.",
+      hint: "¡Toca una celda vecina o desliza el dedo por el camino! Pellizca con dos dedos para acercar y alejar: al alejar vuelves al laberinto entero. Cuidado con las salidas falsas ? moradas. Sin límite de tiempo.",
       roundTitle: "Resultado de la ronda", roundSub: "Ronda {n} · {f} · laberinto {w}×{w}",
       tableHead: ["Nombre", "Puesto", "Tiempo(s)", "Pts puesto", "Pts tiempo", "Trampa", "Ronda", "Total"],
       formula: "Base: puesto=(jugadores−puesto+1)×100 · tiempo=máx(0,60−s)×2 · trampa=−15×(obstáculos y salidas falsas pisados)",
@@ -661,21 +749,21 @@
       sysSolo: "¡Empieza una partida de práctica con 3 bots amigos!", sysCreated: "{n} creó la sala. Código {c}", sysKicked: "Expulsaste a {n}.",
       memberCount: "{n} jug.", saveOk: "¡Guardado!",
       manual: "📖 Guía", manualTitle: "📖 Guía de Mirotagi",
-      manExitT: "1) Salida real vs salida falsa ?",
+      manExitT: "2) Salida real vs salida falsa ?",
       manExitB: "La salida real es la moneda π morada y dorada. La marca ? morada es una salida falsa y NO es la salida real. Si la pisas, vuelves hacia el inicio y pierdes −15.",
-      manObsT: "2) Tres iconos de obstáculo",
+      manObsT: "3) Tres iconos de obstáculo",
       manObsB: "🧊 Hielo — congelado 1.2s.<br/>🌀 Remolino — retrocede 4 celdas.<br/>🕸️ Telaraña — 1s parado y −15.",
-      manScoreT: "3) Cómo se calcula el puntaje",
+      manScoreT: "4) Cómo se calcula el puntaje",
       manScoreB: "• Puntos de puesto = (jugadores − puesto + 1) × 100<br/>• Puntos de tiempo = max(0, 60 − segundos) × 2<br/>• Penalización = −15 × (obstáculos y salidas falsas pisados)<br/>• Puntuación de ronda = puesto + tiempo − trampa (mínimo 0)<br/>• Las rondas se suman para el ranking final. No hay límite de tiempo: se mide el tiempo hasta que todos terminen.",
-      manChatT: "4) Chat seguro",
+      manChatT: "5) Chat seguro",
       manChatB: "Los mensajes con insultos, teléfonos o números de cuenta se revisan quitando espacios y símbolos, se bloquean al instante y se avisa. Si se repite, el chat se limita un tiempo. Puedes reportar o bloquear a quien quieras; los chats y avisos de los bloqueados se ocultan por completo. El anfitrión puede expulsar a un jugador problemático.",
-      manSafeT: "5) Aviso de uso sano",
+      manSafeT: "6) Aviso de uso sano",
       manSafeB: "Un juego gratis para decidir el orden divirtiéndose juntos, en lugar de echar a suertes. En el juego no se intercambia dinero ni Pi; úsalo como una diversión ligera y sana entre amigos.",
       close: "Cerrar",
       qrTitle: "📱 Invitar con código QR", qrHint: "Si un amigo escanea este código QR con la cámara del móvil, entra directo a esta sala.",
       shareTitle: "Invitación a Mirotagi", shareText: "¡{n} te invitó a una sala de Mirotagi! Código: {c}",
       shareBody: "¡Corramos en el mismo laberinto! Abre el enlace e ingresa el código {c}.",
-      versionNote: "Desarrollador: dd오빠 · No afiliado a Pi Core Team · Mirotagi v0.4.5 (versión de prueba)",
+      versionNote: "Desarrollador: dd오빠 · No afiliado a Pi Core Team · Mirotagi v0.4.6 (versión de prueba)",
       disclaimer: "Esta app fue creada por un desarrollador independiente y no es operada ni afiliada oficialmente por Pi Core Team."
     }
   };
@@ -738,11 +826,14 @@
   }
 
   // ───────────── presets (food difficulty) ─────────────
+  // 🎯 v0.4.6: 5단계 (9×9 · 11×11 · 13×13 · 15×15 · 17×17) — 각 단계가 본게임 5챕터 배경·벽 질감과 1:1 대응
+  //   chapter: 0 고대 요새 돌벽 · 1 우주 정거장 네온 메탈 · 2 크리스탈 에메랄드 · 3 흑요석 마그마 · 4 황금 궁전
   const PRESETS = [
-    { id: "coffee", size: 11, walls: 0, ice: 1, whirl: 1, web: 0, fake: 1, botSpeed: 1.55, botPen: 1.0 },
-    { id: "lunch",  size: 13, walls: 0, ice: 2, whirl: 2, web: 1, fake: 2, botSpeed: 1.75, botPen: 1.4 },
-    { id: "dinner", size: 15, walls: 0, ice: 3, whirl: 3, web: 1, fake: 3, botSpeed: 1.95, botPen: 1.8 },
-    { id: "boss",   size: 17, walls: 0, ice: 4, whirl: 3, web: 2, fake: 4, botSpeed: 2.20, botPen: 2.2 }
+    { id: "coffee",  size: 9,  chapter: 0, walls: 0, ice: 1, whirl: 0, web: 0, fake: 1, botSpeed: 1.55, botPen: 0.8 },
+    { id: "dessert", size: 11, chapter: 1, walls: 0, ice: 1, whirl: 1, web: 0, fake: 1, botSpeed: 1.70, botPen: 1.0 },
+    { id: "lunch",   size: 13, chapter: 2, walls: 0, ice: 2, whirl: 2, web: 1, fake: 2, botSpeed: 1.85, botPen: 1.3 },
+    { id: "dinner",  size: 15, chapter: 3, walls: 0, ice: 3, whirl: 3, web: 1, fake: 3, botSpeed: 2.00, botPen: 1.7 },
+    { id: "boss",    size: 17, chapter: 4, walls: 0, ice: 4, whirl: 3, web: 2, fake: 4, botSpeed: 2.20, botPen: 2.1 }
   ];
 
   // ───────────── state ─────────────
@@ -759,6 +850,30 @@
   let roomPoll = null;
   let lastSeenMatchId = 0;
 
+  // ───────────── v0.4.6 state: 시작 전 설정 · 자유 연습 시드 · 히스토리 · 줌/핀치 · 사운드 ─────────────
+  let homeRounds = Math.max(1, Math.min(5, Number(store.get("mirotagi_home_rounds")) || 3));
+  let homeFoodIdx = Math.max(0, Math.min(PRESETS.length - 1, Number(store.get("mirotagi_home_food")) || 1));
+  const PRACTICE_SEED_KEY = "mirotagi_practice_seeds";
+  let practiceSeeds = (() => { try { const a = JSON.parse(store.get(PRACTICE_SEED_KEY) || "[]"); return Array.isArray(a) ? a.filter(n => typeof n === "number" && isFinite(n)) : []; } catch (_) { return []; } })();
+  function savePracticeSeeds() { practiceSeeds = practiceSeeds.slice(-500); store.set(PRACTICE_SEED_KEY, JSON.stringify(practiceSeeds)); }
+  function rememberPracticeSeed(seed) { if (!practiceSeeds.includes(seed)) { practiceSeeds.push(seed); savePracticeSeeds(); } }
+  function newPracticeSeed() {
+    let seed = 0, guard = 0;
+    do { seed = (Math.floor(Math.random() * 0x7fffffff) ^ Date.now()) >>> 0; guard++; }
+    while ((practiceSeeds.includes(seed) || seed === 0) && guard < 60);
+    rememberPracticeSeed(seed);
+    return seed;
+  }
+  let curState = { s: "scHome", d: 0 };
+  let curDepth = 0;
+  let practiceMode = false;
+  let zoom = 1, camCX = 0.5, camCY = 0.5, lastDrawAt = 0;
+  let wasPinching = false;
+  const activePtrs = new Map();
+  let pinchStart = null;
+  let soundEnabled = store.get("mirotagi_sound") !== "0";
+  let audioCtx = null, bgmTimer = null, bgmStep = 0, audioUnlock = null;
+
   function saveRoom() {
     if (!room) return;
     try { localStorage.setItem("mirotagi_room_" + room.code, JSON.stringify(room)); } catch (_) {}
@@ -773,6 +888,84 @@
   function show(id) {
     SCREENS.forEach(s => $(s).classList.toggle("on", s === id));
   }
+
+  // ───────────── v0.4.6: 뒤로 가기 1단계씩 복귀 (pushState + popstate) · 화면 상태 ─────────────
+  const MODAL_IDS = { manual: "manualModal", qr: "qrModal", practiceDone: "practiceDoneModal" };
+  function notifyParent() {
+    try { if (window.parent && window.parent !== window) window.parent.postMessage({ type: "mt-nav", depth: curDepth, screen: curState.s, modal: curState.modal || null, practice: !!practiceMode }, "*"); } catch (_) {}
+  }
+  function applyState(st, opts) {
+    st = st || { s: "scHome", d: 0 };
+    curState = st;
+    curDepth = typeof st.d === "number" ? st.d : 0;
+    const scr = SCREENS.includes(st.s) ? st.s : "scHome";
+    const fromPop = !!(opts && opts.fromPop);
+    Object.keys(MODAL_IDS).forEach(k => { const el = $(MODAL_IDS[k]); if (el) el.classList.toggle("show", st.modal === k); });
+    if (scr === "scHome") {
+      cancelAnimationFrame(gameRaf); stopBGM();
+      if (fromPop) { room = null; isHost = false; round = null; practiceMode = false; if (roomPoll) clearInterval(roomPoll); renderPiCard(); renderHomeSettings(); }
+      show("scHome");
+    } else if (scr === "scRoom") {
+      cancelAnimationFrame(gameRaf); stopBGM(); round = null; practiceMode = false;
+      if (!room) {
+        curDepth = 0; curState = { s: "scHome", d: 0 };
+        try { history.replaceState({ mt: curState }, ""); } catch (_) {}
+        show("scHome");
+      } else { renderRoom(); show("scRoom"); }
+    } else if (scr === "scGame") {
+      practiceMode = !!st.practice;
+      show("scGame");
+      $("gRound").style.display = practiceMode ? "none" : "";
+      $("gPractice").style.display = practiceMode ? "" : "none";
+      $("gPracticeLabel").textContent = T().practiceTag; $("gPracticeExit").textContent = T().practiceExit;
+      if (st.modal === "practiceDone") { stopBGM(); }
+      else if (round && !round.ended) {
+        resizeCanvas();
+        cancelAnimationFrame(gameRaf); gameRaf = requestAnimationFrame(gameFrame);
+        startBGM();
+      }
+      renderLegend();
+    } else if (scr === "scRound" || scr === "scFinal") {
+      stopBGM(); show(scr);
+    }
+    document.documentElement.classList.toggle("mt-game", scr === "scGame");
+    notifyParent();
+  }
+  function histPush(st) {
+    const s2 = Object.assign({}, st); s2.d = curDepth + 1;
+    try { history.pushState({ mt: s2 }, ""); } catch (_) {}
+    applyState(s2);
+  }
+  function histReplace(st) {
+    const s2 = Object.assign({}, st); s2.d = curDepth;
+    try { history.replaceState({ mt: s2 }, ""); } catch (_) {}
+    applyState(s2);
+  }
+  function resetToHomeState() {
+    cancelAnimationFrame(gameRaf); stopBGM();
+    room = null; isHost = false; round = null; practiceMode = false;
+    if (roomPoll) clearInterval(roomPoll);
+    curDepth = 0; curState = { s: "scHome", d: 0 };
+    Object.keys(MODAL_IDS).forEach(k => { const el = $(MODAL_IDS[k]); if (el) el.classList.remove("show"); });
+    show("scHome");
+    document.documentElement.classList.remove("mt-game");
+    renderPiCard(); renderHomeSettings(); notifyParent();
+  }
+  function exitToHome() {
+    if (curDepth > 0) { try { history.go(-curDepth); } catch (_) { applyState({ s: "scHome", d: 0 }, { fromPop: true }); } }
+    else applyState({ s: "scHome", d: 0 }, { fromPop: true });
+  }
+  window.addEventListener("popstate", (e) => {
+    const st = e.state && e.state.mt;
+    if (!st) { applyState({ s: "scHome", d: 0 }, { fromPop: true }); return; }
+    applyState(st, { fromPop: true });
+  });
+  window.addEventListener("message", (e) => {
+    const d = e.data;
+    if (!d || typeof d !== "object") return;
+    if (d.type === "mt-reset") resetToHomeState();
+    else if (d.type === "mt-bg" && Array.isArray(d.imgs)) loadBgImgs(d.imgs);
+  });
 
   // ───────────── i18n apply ─────────────
   function buildLangSelect() {
@@ -809,6 +1002,12 @@
     $("qrTitle").textContent = t.qrTitle; $("qrHint").textContent = t.qrHint; $("qrCloseBtn").textContent = t.close;
     $("verLine").textContent = t.versionNote;
     $("disclaimer").textContent = t.disclaimer;
+    if ($("hSetT")) { $("hSetT").textContent = t.homeSetT; $("hSetHint").textContent = t.homeSetHint; $("hRoundsL").textContent = t.roundsL; $("hFoodL").textContent = t.foodL; }
+    $("btnPractice").textContent = t.practice;
+    $("manStageT").textContent = t.manStageT; $("manStageB").textContent = t.manStageB;
+    if ($("gPractice")) { $("gPracticeLabel").textContent = t.practiceTag; $("gPracticeExit").textContent = t.practiceExit; }
+    $("pdTitle").textContent = t.practiceDoneT; $("pdNext").textContent = t.practiceNext; $("pdExit").textContent = t.practiceExit;
+    renderHomeSettings(); updateSoundBtn();
     ["Room", "Round", "Final"].forEach(k => {
       const inp = $("chatInput" + k); if (inp) inp.placeholder = t.chatPh;
       const sb = $("chatSend" + k); if (sb) sb.textContent = t.send;
@@ -818,9 +1017,9 @@
     ["chatWarnRoom", "chatWarnRound", "chatWarnFinal"].forEach(id => { const el = $(id); if (el) { el.classList.remove("show"); el.textContent = ""; } });
     renderPiCard();
     if (round) {
-      $("gRound").textContent = fmt(t.roundL, { a: room.roundIdx + 1, b: room.rounds });
+      if (room && !round.practice) $("gRound").textContent = fmt(t.roundL, { a: room.roundIdx + 1, b: room.rounds });
       $("gFood").textContent = t.foodNames[round.presetIdx];
-      renderEmojiRow();
+      renderEmojiRow(); renderLegend();
     }
     if (room) { renderRoom(); renderRoundTable(); renderFinal(); }
     renderChats();
@@ -978,6 +1177,19 @@
     }
     const hint = $("hostOnly" + prefix);
     if (hint) hint.textContent = isHost ? "" : t.hostOnly;
+  }
+  // v0.4.6: 홈(게임 시작 전) 판 수·난이도 설정 — 방 만들기/연습에 반영되고 게임 중에는 바뀌지 않는다
+  function renderHomeSettings() {
+    const t = T();
+    const rEl = $("roundsHome"), pEl = $("presetsHome");
+    if (rEl) {
+      rEl.innerHTML = [1, 2, 3, 4, 5].map(n => `<button data-r="${n}" class="${homeRounds === n ? "sel" : ""}">${n}${t.roundsUnit}</button>`).join("");
+      rEl.querySelectorAll("button").forEach(b => b.onclick = () => { homeRounds = Number(b.dataset.r); store.set("mirotagi_home_rounds", String(homeRounds)); renderHomeSettings(); });
+    }
+    if (pEl) {
+      pEl.innerHTML = PRESETS.map((p, i) => `<button class="preset ${homeFoodIdx === i ? "sel" : ""}" data-f="${i}">${t.foodNames[i]}<small>${t.foodSubs[i]}</small></button>`).join("");
+      pEl.querySelectorAll("button").forEach(b => b.onclick = () => { homeFoodIdx = Number(b.dataset.f); store.set("mirotagi_home_food", String(homeFoodIdx)); renderHomeSettings(); });
+    }
   }
   function renderRoom() {
     if (!room) return;
@@ -1254,10 +1466,23 @@
       $("qrUrl").textContent = url;
     } catch (_) { $("qrUrl").textContent = url; }
   }
-  function openQrModal() { drawQr(); $("qrModal").classList.add("show"); }
-  function closeQrModal() { $("qrModal").classList.remove("show"); }
-  function openManual() { $("manualModal").classList.add("show"); }
-  function closeManual() { $("manualModal").classList.remove("show"); }
+  function openQrModal() {
+    drawQr();
+    if (curState.modal === "qr") { $("qrModal").classList.add("show"); return; }
+    histPush(Object.assign({}, curState, { modal: "qr" }));
+  }
+  function closeQrModal() {
+    if (curState.modal === "qr") { try { history.back(); } catch (_) { applyState(Object.assign({}, curState, { modal: null })); } }
+    else $("qrModal").classList.remove("show");
+  }
+  function openManual() {
+    if (curState.modal === "manual") { $("manualModal").classList.add("show"); return; }
+    histPush(Object.assign({}, curState, { modal: "manual" }));
+  }
+  function closeManual() {
+    if (curState.modal === "manual") { try { history.back(); } catch (_) { applyState(Object.assign({}, curState, { modal: null })); } }
+    else $("manualModal").classList.remove("show");
+  }
 
   // ───────────── maze generation ─────────────
   const DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]];
@@ -1332,10 +1557,22 @@
     }
     return best;
   }
-  function makeRound(roomSeed, roundIdx, presetIdx) {
+  // v0.4.6: 연습에 쓰인 시드는 본게임(실제 내기)에 절대 나오지 않게 건너뛴다
+  function resolveMatchSeed(roomSeed, roundIdx) {
+    let seed = (roomSeed + roundIdx * 7919 + 13) >>> 0;
+    let guard = 0;
+    while (practiceSeeds.includes(seed) && guard++ < 120) seed = (seed + 104729) >>> 0;
+    return seed;
+  }
+  function makeRound(roomSeed, roundIdx, presetIdx, opts) {
     const preset = PRESETS[presetIdx];
     const size = preset.size;
-    const seed = (roomSeed + roundIdx * 7919 + 13) >>> 0;
+    let seed;
+    if (opts && opts.practice) {
+      seed = Number(opts.seed) >>> 0;
+    } else {
+      seed = resolveMatchSeed(roomSeed, roundIdx);
+    }
     const g = buildMaze(seed, size, 0.06);
     const d0 = distMap(g, size, 0, 0);
     let maxD = 0; for (let i = 0; i < d0.length; i++) if (d0[i] > maxD) maxD = d0[i];
@@ -1373,14 +1610,14 @@
       const c = all[Math.floor((k + 0.5) / (preset.fake + 1) * all.length)];
       if (c && !fakes.some(f => f.x === c.x && f.y === c.y)) fakes.push({ x: c.x, y: c.y });
     }
-    return { seed, size, grid: g, exit, path, pathLen: path.length, obs, fakes, presetIdx };
+    return { seed, size, grid: g, exit, path, pathLen: path.length, obs, fakes, presetIdx, chapter: preset.chapter };
   }
 
   // ───────────── room lifecycle ─────────────
   function newRoom(code, hostName) {
     return {
       code, host: hostName, seededAt: Date.now(), seed: (Math.floor(Math.random() * 0x7fffffff) ^ Date.now()) >>> 0,
-      rounds: 3, foodIdx: 1, roundIdx: 0,
+      rounds: homeRounds, foodIdx: homeFoodIdx, roundIdx: 0,
       players: [{ id: myId, name: hostName, isHost: true, isBot: false }],
       chats: [], hostPi: "", kicked: [], strikes: {}, muteUntil: {}
     };
@@ -1394,8 +1631,8 @@
     room.players.push({ id: "bot1", name: t.botNames[0], isBot: true, isBotSkill: 1.0 });
     room.players.push({ id: "bot2", name: t.botNames[1], isBot: true, isBotSkill: 0.95 });
     room.players.push({ id: "bot3", name: t.botNames[2], isBot: true, isBotSkill: 1.05 });
-    room.rounds = 1; room.foodIdx = 0; room.chats = [{ name: "", text: t.sysSolo, sys: true }];
-    saveRoom(); renderRoom(); beginMatch();
+    room.rounds = homeRounds; room.foodIdx = homeFoodIdx; room.chats = [{ name: "", text: t.sysSolo, sys: true }];
+    saveRoom(); renderRoom(); beginMatch("push");
   }
   function createRoom() {
     const t = T();
@@ -1405,7 +1642,7 @@
     const code = genCode();
     room = newRoom(code, myName); isHost = true; lastSeenMatchId = 0;
     room.chats.push({ name: "", text: fmt(t.sysCreated, { n: myName, c: code }), sys: true });
-    saveRoom(); enterRoom();
+    saveRoom(); enterRoom(); histPush({ s: "scRoom" });
   }
   function joinRoom() {
     const t = T();
@@ -1420,7 +1657,7 @@
     if (!room.players.some(p => p.name === myName)) room.players.push({ id: myId, name: myName, isBot: false });
     room.chats = room.chats || [];
     room.chats.push({ name: "", text: fmt(t.toastJoined, { n: myName }), sys: true, by: myName });
-    saveRoom(); enterRoom();
+    saveRoom(); enterRoom(); histPush({ s: "scRoom" });
   }
   function enterRoom() {
     show("scRoom"); renderRoom();
@@ -1432,7 +1669,7 @@
       const fresh = loadRoom(room.code);
       if (!fresh) return;
       if (!isHost && fresh.kicked && fresh.kicked.includes(myName)) {
-        clearInterval(roomPoll); room = null; isHost = false; show("scHome"); renderPiCard(); toast(T().toastKickedSelf); return;
+        clearInterval(roomPoll); room = null; isHost = false; exitToHome(); toast(T().toastKickedSelf); return;
       }
       if (!isHost && fresh.started && fresh.matchId && fresh.matchId !== lastSeenMatchId) {
         lastSeenMatchId = fresh.matchId; room = fresh; beginMatch(); return;
@@ -1457,16 +1694,17 @@
 
   // ───────────── match / game loop ─────────────
   let gameRaf = 0;
-  function beginMatch() {
+  function beginMatch(nav) {
     if (!room) return;
     scoreTotals = {}; room.players.forEach(p => { scoreTotals[p.name] = 0; });
     roundResults = [];
     room.roundIdx = 0; room.started = true; room.matchId = Date.now();
     room.playedRounds = room.rounds; room.playedFoodIdx = room.foodIdx;
     saveRoom();
-    startRound();
+    startRound({ nav: nav || "push" });
   }
-  function startRound() {
+  function startRound(opts) {
+    opts = opts || {};
     const presetIdx = room.foodIdx;
     const m = makeRound(room.seed + (room.matchId || 0) % 100000, room.roundIdx, presetIdx);
     const rng = mulberry32((m.seed ^ 0x5bd1e995) >>> 0);
@@ -1480,17 +1718,50 @@
     round = {
       ...m, idx: room.roundIdx, presetIdx, bots, myColor: colorOf(room.players.findIndex(q => q.name === myName)),
       human: { x: 0, y: 0, finished: false, finishSec: 0, traps: 0, frozenUntil: 0 }, startAt: performance.now(),
-      ended: false, emojis: [], lastMoveAt: 0, lastDragAt: 0
+      ended: false, emojis: [], lastMoveAt: 0, lastDragAt: 0, practice: false
     };
+    practiceMode = false;
+    zoom = 1; camCX = 0.5; camCY = 0.5;
     dragState = { active: false, cell: null };
-    show("scGame");
     $("gRound").textContent = fmt(T().roundL, { a: room.roundIdx + 1, b: room.rounds });
     $("gFood").textContent = T().foodNames[presetIdx];
     $("gHint").textContent = T().hint;
-    renderEmojiRow();
-    resizeCanvas();
-    cancelAnimationFrame(gameRaf);
-    gameRaf = requestAnimationFrame(gameFrame);
+    renderEmojiRow(); renderLegend();
+    const nav = opts.nav || "push";
+    if (nav === "replace") histReplace({ s: "scGame", practice: false });
+    else if (nav === "push") histPush({ s: "scGame", practice: false });
+    else applyState({ s: "scGame", practice: false, d: curDepth });
+  }
+  // 🎯 v0.4.6: 5단계별 자유 랜덤 연습 — 새 시드로 매번 다른 미로, 횟수 제한 없음 (본게임 미로와는 분리)
+  function startPractice(opts) {
+    opts = opts || {};
+    const presetIdx = homeFoodIdx;
+    const seed = newPracticeSeed();
+    const m = makeRound(0, 0, presetIdx, { practice: true, seed });
+    round = {
+      ...m, idx: 0, presetIdx, bots: [], myColor: colorOf(0),
+      human: { x: 0, y: 0, finished: false, finishSec: 0, traps: 0, frozenUntil: 0 }, startAt: performance.now(),
+      ended: false, emojis: [], lastMoveAt: 0, lastDragAt: 0, practice: true, practiceEndAt: 0
+    };
+    practiceMode = true;
+    zoom = 1; camCX = 0.5; camCY = 0.5;
+    dragState = { active: false, cell: null };
+    $("gRound").style.display = "none";
+    $("gFood").textContent = T().foodNames[presetIdx];
+    $("gHint").textContent = T().hint;
+    renderEmojiRow(); renderLegend();
+    const st = { s: "scGame", practice: true };
+    if (opts.replace) histReplace(st); else histPush(st);
+  }
+  function endPractice() {
+    if (!round || round.ended) return;
+    round.ended = true; cancelAnimationFrame(gameRaf);
+    const sec = round.human.finishSec || (performance.now() - round.startAt) / 1000;
+    $("pdTitle").textContent = T().practiceDoneT;
+    $("pdSub").textContent = fmt(T().practiceDoneSub, { s: sec.toFixed(1) });
+    $("pdNext").textContent = T().practiceNext;
+    $("pdExit").textContent = T().practiceExit;
+    histReplace({ s: "scGame", practice: true, modal: "practiceDone" });
   }
   function renderEmojiRow() {
     const t = T();
@@ -1513,6 +1784,8 @@
 
   function moveHuman(dx, dy) {
     if (!round || round.ended || round.human.finished) return false;
+    if (wasPinching) return false;   // v0.4.6: 핀치 줌 중에는 두 손가락이 모두 떨어질 때까지 이동 전면 차단
+    ensureAudio();
     const now = performance.now();
     if (now < round.human.frozenUntil) return false;
     if (now - round.lastMoveAt < 70) return false;
@@ -1520,15 +1793,16 @@
     const di = DIRS.findIndex(d => d[0] === dx && d[1] === dy);
     if (di < 0 || round.grid[h.y][h.x].w[di]) return false;
     h.x += dx; h.y += dy; round.lastMoveAt = now;
+    sfx("step");
     // obstacle?
     const ob = round.obs.find(o => o.x === h.x && o.y === h.y);
     if (ob && !ob.used) {
       ob.used = true;
-      if (ob.kind === "ice") { h.frozenUntil = now + 1200; toast(T().toastIce); }
-      else if (ob.kind === "web") { h.frozenUntil = now + 1000; h.traps++; toast(T().toastWeb); }
+      if (ob.kind === "ice") { h.frozenUntil = now + 1200; sfx("trap"); toast(T().toastIce); }
+      else if (ob.kind === "web") { h.frozenUntil = now + 1000; h.traps++; sfx("trap"); toast(T().toastWeb); }
       else if (ob.kind === "whirl") {
         const k = Math.max(0, round.path.findIndex(p => p.x === h.x && p.y === h.y) - 4);
-        h.x = k > 0 ? round.path[k - 1].x : 0; h.y = k > 0 ? round.path[k - 1].y : 0; toast(T().toastWhirl);
+        h.x = k > 0 ? round.path[k - 1].x : 0; h.y = k > 0 ? round.path[k - 1].y : 0; sfx("trap"); toast(T().toastWhirl);
       }
     }
     const fk = round.fakes.findIndex(f => f.x === h.x && f.y === h.y && !f.used);
@@ -1537,13 +1811,15 @@
       const idx = round.path.findIndex(p => p.x === h.x && p.y === h.y);
       if (idx > 0) { h.x = round.path[Math.max(0, idx - 6)].x; h.y = round.path[Math.max(0, idx - 6)].y; }
       else { h.x = 0; h.y = 0; }
+      sfx("trap");
       toast(T().toastFake);
     }
     if (h.x === round.exit.x && h.y === round.exit.y) {
       h.finished = true; h.finishSec = (now - round.startAt) / 1000;
+      sfx("clear");
+      if (round.practice) round.practiceEndAt = now + 650;
       toast(fmt(T().toastWin, { s: h.finishSec.toFixed(1) }));
     }
-    $("gPos").textContent = fmt(T().posL, { a: round.path.indexOf(round.path.find(p => p.x === h.x && p.y === h.y)) + 1 || (h.finished ? round.pathLen + 1 : 1), b: round.pathLen + 1 });
     drawGame(now);
     return true;
   }
@@ -1555,37 +1831,510 @@
       if (!b.finished && elapsed >= b.finishSec) { b.finished = true; b.progress = round.pathLen; }
       else if (!b.finished) { b.progress = Math.min(round.pathLen, Math.floor(round.pathLen * Math.min(1, elapsed / Math.max(0.1, b.finishSec)))); }
     }
+    if (round.practice) {
+      // 🎯 자유 연습: 내가 완주하면 잠시 뒤 연습 완료 화면
+      if (round.human.finished && !round.ended && now >= (round.practiceEndAt || 0)) { endPractice(); return; }
+      drawGame(now);
+      gameRaf = requestAnimationFrame(gameFrame);
+      return;
+    }
     const allDone = round.human.finished && round.bots.every(b => b.finished);
-    if (allDone && !round.ended) { endRound(); return; }   // 시간 무제한: 전원 완주할 때까지 계속
+    if (allDone && !round.ended) { endRound(); return; }   // 시간 제한 없음: 전원 완주할 때까지 계속
     drawGame(now);
     gameRaf = requestAnimationFrame(gameFrame);
   }
+  // ───────────── v0.4.6: 5챕터 배경 · 입체 벽 질감 (본게임 1:1) · 카메라/핀치 · 라벨 ─────────────
+  const CHAPTER_BG_TINT = ["rgba(245,158,11,0.05)", "rgba(34,211,238,0.045)", "rgba(52,211,153,0.05)", "rgba(255,90,31,0.05)", "rgba(250,204,21,0.05)"];
+  let bgImgs = [];
+  function loadBgImgs(srcs) {
+    bgImgs = (srcs || []).filter(Boolean).map(src => { const im = new Image(); im.src = src; return im; });
+  }
+  (function initBgImgs() {
+    // 부모 오버레이(srcdoc·단일 HTML)에서는 부모가 postMessage(mt-bg)로 배경을 보내 주므로
+    // 여기서 상대 경로를 찔러 404/파일 없음 오류를 만들지 않는다 (단독 /mirotagi/ 실행 때만 직접 로드)
+    try {
+      if (window.parent && window.parent !== window) return;
+      const probe = new Image();
+      probe.onload = () => { if (!bgImgs.length) loadBgImgs([1, 2, 3, 4].map(n => `galaxy${n}.jpg`)); };
+      probe.src = "galaxy1.jpg";
+    } catch (_) {}
+  })();
+  const BG_STARS = Array.from({ length: 46 }, (_, i) => {
+    const a = Math.sin(i * 127.1 + 311.7) * 43758.5453; const b = Math.sin(i * 269.5 + 183.3) * 43758.5453;
+    return { rx: a - Math.floor(a), ry: b - Math.floor(b), sz: 0.6 + ((i * 37) % 10) / 9, phase: i * 0.9, tint: i % 3 === 0 ? "#fde047" : "#e0f2fe" };
+  });
+
+  function wallHash(a, b, d, salt) {
+    let h = Math.imul(a + 11, 73856093) ^ Math.imul(b + 7, 19349663) ^ Math.imul(d + 3, 83492791) ^ Math.imul(salt + 1, 2654435761);
+    h = Math.imul(h ^ (h >>> 15), 2246822519);
+    h = Math.imul(h ^ (h >>> 13), 3266489917);
+    h ^= h >>> 16;
+    return ((h >>> 0) % 10000) / 10000;
+  }
+
+  function strokeWallsByChapter(c2, wallPath, cell, ch, segs) {
+    const lw = Math.max(1.8, Math.min(5.2, cell * 0.16));
+    const P = (s, t, o) => s.dir === 0
+      ? [s.x1 * cell + t * cell, s.y1 * cell + o]
+      : [s.x1 * cell + o, s.y1 * cell + t * cell];
+    const linePath = (pts) => {
+      const p = new Path2D();
+      p.moveTo(pts[0][0], pts[0][1]);
+      for (let i = 1; i < pts.length; i++) p.lineTo(pts[i][0], pts[i][1]);
+      return p;
+    };
+    const edge = (s, t0, t1, o) => linePath([P(s, t0, o), P(s, t1, o)]);
+    c2.save();
+    c2.lineCap = "round";
+    c2.lineJoin = "round";
+    c2.setLineDash([]);
+
+    // ── 0) 공통 드롭 섀도: 벽을 오른쪽 아래로 살짝 들어 올려 입체감을 준다 ──
+    c2.save();
+    c2.translate(lw * 0.45, lw * 0.55);
+    c2.strokeStyle = "rgba(0, 0, 0, 0.5)";
+    c2.lineWidth = lw * 2.0;
+    c2.stroke(wallPath);
+    c2.restore();
+
+    if (ch === 0) {
+      // ══ Ch.1 고대 우주 돌벽돌 요새 — 돌 블록·줄눈·윗면 하이라이트·아랫면 그림자 ══
+      c2.save(); c2.strokeStyle = "#22150c"; c2.lineWidth = lw * 1.95; c2.shadowColor = "rgba(245,158,11,0.5)"; c2.shadowBlur = 6; c2.stroke(wallPath); c2.restore();
+      c2.save(); c2.strokeStyle = "#8e7c64"; c2.lineWidth = lw * 1.22; c2.stroke(wallPath); c2.restore();
+      c2.save(); c2.strokeStyle = "#b8a587"; c2.lineWidth = lw * 0.5; c2.stroke(wallPath); c2.restore();
+      const hi = new Path2D(), lo = new Path2D(), joint = new Path2D(), edgeHi = new Path2D();
+      const hh = lw * 0.5;
+      const band = (s, t0, t1, o0, o1, fill) => {
+        const q = [P(s, t0, o0), P(s, t1, o0), P(s, t1, o1), P(s, t0, o1)];
+        c2.fillStyle = fill;
+        c2.beginPath(); c2.moveTo(q[0][0], q[0][1]); for (let i = 1; i < 4; i++) c2.lineTo(q[i][0], q[i][1]); c2.closePath(); c2.fill();
+      };
+      for (const s of segs) {
+        const jt = 0.42 + 0.16 * wallHash(s.x1, s.y1, s.dir, 1);
+        const tint = wallHash(s.x1, s.y1, s.dir, 2);
+        // 두 개의 돌 블록: 하나는 밝게, 하나는 어둡게 칠해 벽돌 한 장씩 이어 붙인 느낌
+        const spans = [[0.03, jt - 0.03], [jt + 0.03, 0.97]];
+        for (let k = 0; k < 2; k++) {
+          const light = (k === 0) === (tint < 0.5);
+          band(s, spans[k][0], spans[k][1], -hh, hh, light ? "rgba(240,224,190,0.17)" : "rgba(0,0,0,0.20)");
+          // 윗면(빛 받는 면)과 아랫면(그늘진 면)을 따로 칠해 돌 블록의 입체감을 낸다
+          band(s, spans[k][0], spans[k][1], -hh, -hh * 0.28, "rgba(255,240,214,0.20)");
+          band(s, spans[k][0], spans[k][1], hh * 0.3, hh, "rgba(0,0,0,0.22)");
+        }
+        // 블록 사이 좁은 줄눈(벽 두께 안쪽까지만)
+        const j1 = P(s, jt, -lw * 0.58), j2 = P(s, jt, lw * 0.58);
+        joint.moveTo(j1[0], j1[1]); joint.lineTo(j2[0], j2[1]);
+        // 줄눈 바로 옆 밝은 모서리(깎인 돌 끝)
+        const e1 = P(s, jt - 0.028, -lw * 0.5), e2 = P(s, jt - 0.028, lw * 0.2);
+        edgeHi.moveTo(e1[0], e1[1]); edgeHi.lineTo(e2[0], e2[1]);
+        // 돌에 난 작은 홈
+        if (tint > 0.72) {
+          const d0 = P(s, 0.2 + 0.6 * wallHash(s.x1, s.y1, s.dir, 3), lw * 0.08);
+          c2.fillStyle = "rgba(38,20,6,0.55)";
+          c2.beginPath(); c2.arc(d0[0], d0[1], Math.max(0.5, lw * 0.1), 0, Math.PI * 2); c2.fill();
+        }
+        hi.addPath(edge(s, 0.06, 0.94, -lw * 0.36));
+        lo.addPath(edge(s, 0.05, 0.95, lw * 0.42));
+      }
+      c2.save(); c2.strokeStyle = "rgba(255,244,220,0.82)"; c2.lineWidth = Math.max(0.8, lw * 0.18); c2.stroke(hi); c2.restore();
+      c2.save(); c2.strokeStyle = "rgba(8,4,0,0.58)"; c2.lineWidth = Math.max(0.8, lw * 0.24); c2.stroke(lo); c2.restore();
+      c2.save(); c2.strokeStyle = "rgba(255,238,208,0.5)"; c2.lineWidth = Math.max(0.5, lw * 0.1); c2.lineCap = "butt"; c2.stroke(edgeHi); c2.restore();
+      c2.save(); c2.strokeStyle = "#26180d"; c2.lineWidth = Math.max(0.9, lw * 0.26); c2.lineCap = "butt"; c2.stroke(joint); c2.restore();
+    } else if (ch === 1) {
+      // ══ Ch.2 우주 정거장 네온 메탈 — 강철 패널 경계·리벳·청록 네온 ══
+      c2.save(); c2.strokeStyle = "#0b1220"; c2.lineWidth = lw * 1.95; c2.shadowColor = "rgba(34,211,238,0.42)"; c2.shadowBlur = 6; c2.stroke(wallPath); c2.restore();
+      c2.save(); c2.strokeStyle = "#5b6b80"; c2.lineWidth = lw * 1.3; c2.stroke(wallPath); c2.restore();
+      c2.save(); c2.strokeStyle = "#8c9db3"; c2.lineWidth = lw * 0.5; c2.stroke(wallPath); c2.restore();
+      // 패널 가운데를 따라가는 청록 네온 라이트 스트립
+      c2.save(); c2.strokeStyle = "#22d3ee"; c2.lineWidth = Math.max(1, lw * 0.3); c2.shadowColor = "#22d3ee"; c2.shadowBlur = 8; c2.setLineDash([cell * 0.4, cell * 0.14]); c2.stroke(wallPath); c2.restore();
+      const hi = new Path2D(), lo = new Path2D(), seam = new Path2D(), seamHi = new Path2D(), lights = new Path2D(), rivets = new Path2D();
+      for (const s of segs) {
+        const hv = wallHash(s.x1, s.y1, s.dir, 4);
+        // 패널 이음새 + 바로 옆 밝은 베벨
+        const s1 = P(s, 0.5, -lw * 0.7), s2 = P(s, 0.5, lw * 0.7);
+        seam.moveTo(s1[0], s1[1]); seam.lineTo(s2[0], s2[1]);
+        const s3 = P(s, 0.5 + 0.035, -lw * 0.62), s4 = P(s, 0.5 + 0.035, lw * 0.62);
+        seamHi.moveTo(s3[0], s3[1]); seamHi.lineTo(s4[0], s4[1]);
+        hi.addPath(edge(s, 0.04, 0.96, -lw * 0.33));
+        lo.addPath(edge(s, 0.04, 0.96, lw * 0.38));
+        // 리벳 두 개
+        for (const tt of [0.16, 0.84]) {
+          const r = P(s, tt, -lw * 0.2);
+          const rr = Math.max(0.55, lw * 0.16);
+          rivets.moveTo(r[0] + rr, r[1]);
+          rivets.arc(r[0], r[1], rr, 0, Math.PI * 2);
+        }
+        // 일부 패널에 청록 표시등
+        if (hv < 0.45) {
+          const l1 = P(s, 0.28, lw * 0.22), l2 = P(s, 0.42, lw * 0.22);
+          lights.moveTo(l1[0], l1[1]); lights.lineTo(l2[0], l2[1]);
+        }
+      }
+      c2.save(); c2.strokeStyle = "rgba(226,232,240,0.82)"; c2.lineWidth = Math.max(0.8, lw * 0.18); c2.stroke(hi); c2.restore();
+      c2.save(); c2.strokeStyle = "rgba(2,6,23,0.72)"; c2.lineWidth = Math.max(0.8, lw * 0.24); c2.stroke(lo); c2.restore();
+      c2.save(); c2.strokeStyle = "rgba(2,6,23,0.9)"; c2.lineWidth = Math.max(1, lw * 0.3); c2.lineCap = "butt"; c2.stroke(seam); c2.restore();
+      c2.save(); c2.strokeStyle = "rgba(203,213,225,0.45)"; c2.lineWidth = Math.max(0.6, lw * 0.12); c2.lineCap = "butt"; c2.stroke(seamHi); c2.restore();
+      c2.save(); c2.fillStyle = "#e2e8f0"; c2.strokeStyle = "rgba(15,23,42,0.85)"; c2.lineWidth = Math.max(0.4, lw * 0.08); c2.fill(rivets); c2.stroke(rivets); c2.restore();
+      c2.save(); c2.strokeStyle = "#67e8f9"; c2.lineWidth = Math.max(1, lw * 0.2); c2.shadowColor = "#22d3ee"; c2.shadowBlur = 6; c2.stroke(lights); c2.restore();
+    } else if (ch === 2) {
+      // ══ Ch.3 에메랄드 크리스탈 — 깎인 결정 면·예리한 모서리 하이라이트·글린트 ══
+      c2.save(); c2.strokeStyle = "#022c22"; c2.lineWidth = lw * 2.05; c2.shadowColor = "rgba(52,211,153,0.6)"; c2.shadowBlur = 8; c2.stroke(wallPath); c2.restore();
+      c2.save(); c2.strokeStyle = "#0b7a6b"; c2.lineWidth = lw * 1.3; c2.stroke(wallPath); c2.restore();
+      c2.save(); c2.strokeStyle = "#2dd4bf"; c2.lineWidth = lw * 0.62; c2.stroke(wallPath); c2.restore();
+      c2.save(); c2.strokeStyle = "#a7f3d0"; c2.lineWidth = Math.max(0.7, lw * 0.2); c2.stroke(wallPath); c2.restore();
+      const hi = new Path2D(), lo = new Path2D(), crease = new Path2D(), glints = new Path2D();
+      const hh = lw * 0.52;
+      for (const s of segs) {
+        const hv = wallHash(s.x1, s.y1, s.dir, 5);
+        // 한 칸에 3개의 깎인 면(밝은 면/어두운 면 번갈아)
+        for (let k = 0; k < 3; k++) {
+          const tA = k / 3 + 0.025, tB = (k + 1) / 3 - 0.025;
+          const skew = k === 1 ? 0.05 : -0.03;
+          const q = [P(s, tA, -hh), P(s, tB, -hh), P(s, tB + skew, hh), P(s, tA + skew, hh)];
+          const light = ((k + (hv > 0.5 ? 1 : 0)) % 2) === 0;
+          c2.fillStyle = light ? "rgba(209,250,229,0.30)" : "rgba(2,44,34,0.42)";
+          c2.beginPath(); c2.moveTo(q[0][0], q[0][1]); for (let i = 1; i < 4; i++) c2.lineTo(q[i][0], q[i][1]); c2.closePath(); c2.fill();
+        }
+        // 면과 면 사이의 칼날 같은 능선
+        const c1 = P(s, 0.1, -lw * 0.06), c2p = P(s, 0.45, -lw * 0.06);
+        crease.moveTo(c1[0], c1[1]); crease.lineTo(c2p[0], c2p[1]);
+        hi.addPath(edge(s, 0.08, 0.92, -lw * 0.34));
+        lo.addPath(edge(s, 0.06, 0.94, lw * 0.4));
+        // 반짝이는 글린트
+        if (hv < 0.22) {
+          const g = P(s, 0.35 + 0.4 * wallHash(s.x1, s.y1, s.dir, 6), 0);
+          const R = Math.max(2, cell * 0.11);
+          glints.moveTo(g[0] - R, g[1]); glints.lineTo(g[0] + R, g[1]);
+          glints.moveTo(g[0], g[1] - R); glints.lineTo(g[0], g[1] + R);
+        }
+      }
+      c2.save(); c2.strokeStyle = "rgba(236,254,255,0.9)"; c2.lineWidth = Math.max(0.8, lw * 0.16); c2.stroke(hi); c2.restore();
+      c2.save(); c2.strokeStyle = "rgba(2,44,34,0.85)"; c2.lineWidth = Math.max(0.8, lw * 0.22); c2.stroke(lo); c2.restore();
+      c2.save(); c2.strokeStyle = "rgba(255,255,255,0.7)"; c2.lineWidth = Math.max(0.6, lw * 0.13); c2.stroke(crease); c2.restore();
+      c2.save(); c2.strokeStyle = "#ffffff"; c2.lineWidth = Math.max(1, lw * 0.16); c2.shadowColor = "#a7f3d0"; c2.shadowBlur = 7; c2.stroke(glints); c2.restore();
+    } else if (ch === 3) {
+      // ══ Ch.4 흑요석 마그마 — 검은 흑요석·지글지글 균열·마그마 글로우 ══
+      c2.save(); c2.strokeStyle = "#050505"; c2.lineWidth = lw * 2.2; c2.shadowColor = "rgba(255,90,31,0.42)"; c2.shadowBlur = 7; c2.stroke(wallPath); c2.restore();
+      c2.save(); c2.strokeStyle = "#2a2a30"; c2.lineWidth = lw * 1.3; c2.stroke(wallPath); c2.restore();
+      c2.save(); c2.strokeStyle = "#3f3f46"; c2.lineWidth = lw * 0.62; c2.stroke(wallPath); c2.restore();
+      const hi = new Path2D(), crackGlow = new Path2D(), crackCore = new Path2D(), darkCrack = new Path2D();
+      for (const s of segs) {
+        const hv = wallHash(s.x1, s.y1, s.dir, 7);
+        hi.addPath(edge(s, 0.08, 0.9, -lw * 0.3));
+        // 지그재그 균열 (세그먼트마다 모양이 조금씩 다르다)
+        const offsA = [-0.18, 0.24, -0.08, 0.26, -0.02];
+        const offsB = [0.12, -0.22, 0.2, -0.14, 0.08];
+        const offs = wallHash(s.x1, s.y1, s.dir, 8) > 0.5 ? offsB : offsA;
+        const pts = [0.04, 0.28, 0.5, 0.72, 0.96].map((t, i) => P(s, t, lw * offs[i]));
+        const crack = linePath(pts);
+        if (hv < 0.72) {
+          crackGlow.addPath(crack);
+          if (hv < 0.26) crackCore.addPath(crack);
+        } else {
+          darkCrack.addPath(crack);
+        }
+        // 갈라져 나가는 가지 균열
+        if (hv > 0.55) {
+          const b0 = P(s, 0.5, lw * 0.2), b1 = P(s, 0.58, lw * 0.9);
+          crackGlow.moveTo(b0[0], b0[1]); crackGlow.lineTo(b1[0], b1[1]);
+        }
+        // 작은 불씨
+        if (hv > 0.78) {
+          const e = P(s, 0.3, lw * 0.32);
+          c2.fillStyle = "rgba(255,177,92,0.85)";
+          c2.beginPath(); c2.arc(e[0], e[1], Math.max(0.6, lw * 0.14), 0, Math.PI * 2); c2.fill();
+        }
+      }
+      c2.save(); c2.strokeStyle = "rgba(148,163,184,0.38)"; c2.lineWidth = Math.max(0.7, lw * 0.15); c2.stroke(hi); c2.restore();
+      c2.save(); c2.strokeStyle = "rgba(10,10,12,0.85)"; c2.lineWidth = Math.max(0.6, lw * 0.2); c2.stroke(darkCrack); c2.restore();
+      c2.save(); c2.strokeStyle = "#ff5a1f"; c2.lineWidth = Math.max(1, lw * 0.3); c2.shadowColor = "#ff7a1a"; c2.shadowBlur = 9; c2.stroke(crackGlow); c2.restore();
+      c2.save(); c2.strokeStyle = "#fde047"; c2.lineWidth = Math.max(0.6, lw * 0.11); c2.stroke(crackCore); c2.restore();
+    } else {
+      // ══ Ch.5 황금 우주 궁전 — 금장 베벨·테두리 홈·다이아 스터드·궁전 필리그리 ══
+      c2.save(); c2.strokeStyle = "#3b2200"; c2.lineWidth = lw * 2.2; c2.shadowColor = "rgba(250,204,21,0.55)"; c2.shadowBlur = 9; c2.stroke(wallPath); c2.restore();
+      c2.save(); c2.strokeStyle = "#b45309"; c2.lineWidth = lw * 1.3; c2.stroke(wallPath); c2.restore();
+      c2.save(); c2.strokeStyle = "#f59e0b"; c2.lineWidth = lw * 0.76; c2.stroke(wallPath); c2.restore();
+      c2.save(); c2.strokeStyle = "#fde047"; c2.lineWidth = Math.max(1, lw * 0.36); c2.shadowColor = "#fde047"; c2.shadowBlur = 8; c2.stroke(wallPath); c2.restore();
+      const hi = new Path2D(), lo = new Path2D(), grooves = new Path2D(), filigree = new Path2D();
+      const studs = new Path2D(), studDot = new Path2D();
+      for (const s of segs) {
+        const hv = wallHash(s.x1, s.y1, s.dir, 9);
+        hi.addPath(edge(s, 0.05, 0.95, -lw * 0.32));
+        lo.addPath(edge(s, 0.05, 0.95, lw * 0.4));
+        // 양쪽 가장자리 궁전 테두리 홈
+        grooves.addPath(edge(s, 0.02, 0.98, -lw * 0.58));
+        grooves.addPath(edge(s, 0.02, 0.98, lw * 0.58));
+        // 가운데 필리그리(점선 장식)
+        filigree.addPath(edge(s, 0.1, 0.9, 0));
+        // 칸 가운데 다이아몬드 스터드
+        const c0 = P(s, 0.5, 0), r = lw * 0.44;
+        const pts = s.dir === 0
+          ? [[c0[0] - r, c0[1]], [c0[0], c0[1] - r], [c0[0] + r, c0[1]], [c0[0], c0[1] + r]]
+          : [[c0[0], c0[1] - r], [c0[0] + r, c0[1]], [c0[0], c0[1] + r], [c0[0] - r, c0[1]]];
+        studs.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < 4; i++) studs.lineTo(pts[i][0], pts[i][1]); studs.closePath();
+        const dr = Math.max(0.5, lw * 0.12);
+        studDot.moveTo(c0[0] + dr, c0[1]);
+        studDot.arc(c0[0], c0[1], dr, 0, Math.PI * 2);
+        for (const tt of [0.14, 0.86]) {
+          const rv = P(s, tt, 0);
+          const rr = Math.max(0.45, lw * 0.1);
+          studDot.moveTo(rv[0] + rr, rv[1]);
+          studDot.arc(rv[0], rv[1], rr, 0, Math.PI * 2);
+        }
+        // 일부 벽에 궁전 갈매기 문양
+        if (hv < 0.3) {
+          const v1 = P(s, 0.28, lw * 0.1), v2 = P(s, 0.34, -lw * 0.2), v3 = P(s, 0.4, lw * 0.1);
+          grooves.moveTo(v1[0], v1[1]); grooves.lineTo(v2[0], v2[1]); grooves.lineTo(v3[0], v3[1]);
+        }
+      }
+      c2.save(); c2.strokeStyle = "rgba(255,251,235,0.9)"; c2.lineWidth = Math.max(0.8, lw * 0.17); c2.stroke(hi); c2.restore();
+      c2.save(); c2.strokeStyle = "rgba(67,20,7,0.6)"; c2.lineWidth = Math.max(0.8, lw * 0.22); c2.stroke(lo); c2.restore();
+      c2.save(); c2.strokeStyle = "rgba(120,53,15,0.85)"; c2.lineWidth = Math.max(0.5, lw * 0.11); c2.lineCap = "butt"; c2.stroke(grooves); c2.restore();
+      c2.save(); c2.strokeStyle = "rgba(255,247,204,0.7)"; c2.lineWidth = Math.max(0.7, lw * 0.16); c2.setLineDash([Math.max(1.5, cell * 0.07), Math.max(3, cell * 0.26)]); c2.stroke(filigree); c2.restore();
+      c2.save(); c2.fillStyle = "#fef08a"; c2.strokeStyle = "#92400e"; c2.lineWidth = Math.max(0.4, lw * 0.09); c2.fill(studs); c2.stroke(studs); c2.restore();
+      c2.save(); c2.fillStyle = "#fffbeb"; c2.fill(studDot); c2.restore();
+    }
+    c2.restore();
+  }
+
+  function drawChapterFloor(c2, cell, size, ch) {
+    const full = size * cell;
+    if (ch === 0) {
+      c2.fillStyle = "rgba(42, 26, 12, 0.50)"; c2.fillRect(0, 0, full, full);
+      for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) if ((x + y) % 2 === 0) { c2.fillStyle = "rgba(255, 186, 110, 0.045)"; c2.fillRect(x * cell, y * cell, cell, cell); }
+      c2.strokeStyle = "rgba(255, 205, 140, 0.07)"; c2.lineWidth = 1;
+      c2.beginPath(); for (let x = 1; x < size; x++) { c2.moveTo(x * cell, 0); c2.lineTo(x * cell, full); } for (let y = 1; y < size; y++) { c2.moveTo(0, y * cell); c2.lineTo(full, y * cell); } c2.stroke();
+    } else if (ch === 1) {
+      c2.fillStyle = "rgba(8, 22, 34, 0.54)"; c2.fillRect(0, 0, full, full);
+      c2.strokeStyle = "rgba(56, 189, 248, 0.10)"; c2.lineWidth = 1;
+      c2.beginPath(); for (let x = 1; x < size; x++) { c2.moveTo(x * cell, 0); c2.lineTo(x * cell, full); } for (let y = 1; y < size; y++) { c2.moveTo(0, y * cell); c2.lineTo(full, y * cell); } c2.stroke();
+      c2.fillStyle = "rgba(125, 211, 252, 0.16)";
+      for (let y = 0; y < size; y += 2) for (let x = 0; x < size; x += 2) { c2.beginPath(); c2.arc(x * cell + cell * 0.5, y * cell + cell * 0.5, Math.max(0.7, cell * 0.035), 0, Math.PI * 2); c2.fill(); }
+    } else if (ch === 2) {
+      c2.fillStyle = "rgba(3, 32, 27, 0.52)"; c2.fillRect(0, 0, full, full);
+      c2.fillStyle = "rgba(110, 231, 183, 0.055)";
+      for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) if ((x * 3 + y * 5) % 7 === 0) {
+        const cx0 = x * cell + cell * 0.5, cy0 = y * cell + cell * 0.5, r = cell * 0.36;
+        c2.beginPath(); c2.moveTo(cx0, cy0 - r); c2.lineTo(cx0 + r * 0.8, cy0); c2.lineTo(cx0, cy0 + r); c2.lineTo(cx0 - r * 0.8, cy0); c2.closePath(); c2.fill();
+      }
+    } else if (ch === 3) {
+      c2.fillStyle = "rgba(20, 7, 5, 0.62)"; c2.fillRect(0, 0, full, full);
+      c2.strokeStyle = "rgba(255, 100, 30, 0.13)"; c2.lineWidth = Math.max(1, cell * 0.035);
+      for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) if ((x * 7 + y * 11) % 5 === 0) {
+        const cx0 = x * cell, cy0 = y * cell;
+        c2.beginPath(); c2.moveTo(cx0 + cell * 0.15, cy0 + cell * 0.2); c2.lineTo(cx0 + cell * 0.45, cy0 + cell * 0.55); c2.lineTo(cx0 + cell * 0.3, cy0 + cell * 0.8); c2.lineTo(cx0 + cell * 0.75, cy0 + cell * 0.9); c2.stroke();
+      }
+    } else {
+      c2.fillStyle = "rgba(26, 17, 4, 0.50)"; c2.fillRect(0, 0, full, full);
+      for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) if ((x + y) % 2 === 0) { c2.fillStyle = "rgba(250, 204, 21, 0.045)"; c2.fillRect(x * cell, y * cell, cell, cell); }
+      c2.strokeStyle = "rgba(250, 204, 21, 0.10)"; c2.lineWidth = 1;
+      c2.beginPath(); for (let x = 0; x < size; x++) { c2.moveTo(x * cell, 0); c2.lineTo((x + 1) * cell, full / Math.max(1, size)); } c2.stroke();
+    }
+  }
+  function drawChapterAmbience(ox, oy, cell, size, ch, now) {
+    const bw = cell * size, bh = cell * size;
+    cx.save();
+    cx.beginPath(); cx.rect(ox, oy, bw, bh); cx.clip();
+    if (ch === 0) {
+      cx.globalCompositeOperation = "lighter";
+      for (let i = 0; i < 6; i++) {
+        const ph = (now * 0.00018 + i * 0.37) % 1;
+        const ex = ox + bw * (0.1 + ((i * 0.173 + 0.07) % 0.8));
+        const ey = oy + bh * (0.95 - ph * 0.9);
+        cx.globalAlpha = Math.sin(ph * Math.PI) * 0.55;
+        cx.fillStyle = i % 2 ? "#fbbf24" : "#fb923c";
+        cx.beginPath(); cx.arc(ex + Math.sin(now * 0.002 + i) * cell * 0.25, ey, Math.max(1.2, cell * 0.06), 0, Math.PI * 2); cx.fill();
+      }
+    } else if (ch === 1) {
+      const ph = (now % 2600) / 2600;
+      const y = oy + bh * ph;
+      const g = cx.createLinearGradient(ox, 0, ox + bw, 0);
+      g.addColorStop(0, "rgba(34,211,238,0)");
+      g.addColorStop(0.5, "rgba(34,211,238,0.22)");
+      g.addColorStop(1, "rgba(34,211,238,0)");
+      cx.fillStyle = g; cx.fillRect(ox, y - 1.5, bw, 3);
+    } else if (ch === 2) {
+      cx.globalCompositeOperation = "lighter";
+      for (let i = 0; i < 8; i++) {
+        const gx = ox + bw * ((i * 0.117 + 0.05) % 0.92);
+        const gy = oy + bh * ((i * 0.231 + 0.11) % 0.9);
+        const tw = Math.max(0, Math.sin(now * 0.0026 + i * 1.7));
+        if (tw < 0.25) continue;
+        cx.globalAlpha = (tw - 0.25) * 0.9;
+        cx.strokeStyle = "#a7f3d0"; cx.lineWidth = Math.max(1, cell * 0.045);
+        const r = cell * (0.18 + 0.22 * tw);
+        cx.beginPath(); cx.moveTo(gx - r, gy); cx.lineTo(gx + r, gy); cx.moveTo(gx, gy - r); cx.lineTo(gx, gy + r); cx.stroke();
+      }
+    } else if (ch === 3) {
+      const pulse = 0.5 + 0.5 * Math.sin(now * 0.0022);
+      cx.globalCompositeOperation = "lighter";
+      const vg = cx.createRadialGradient(ox + bw / 2, oy + bh / 2, Math.min(bw, bh) * 0.15, ox + bw / 2, oy + bh / 2, Math.max(bw, bh) * 0.72);
+      vg.addColorStop(0, "rgba(255,90,31,0)");
+      vg.addColorStop(1, `rgba(255,60,10,${(0.07 + 0.05 * pulse).toFixed(3)})`);
+      cx.fillStyle = vg; cx.fillRect(ox, oy, bw, bh);
+      for (let i = 0; i < 7; i++) {
+        const ph = (now * 0.00028 + i * 0.29) % 1;
+        const ex = ox + bw * ((i * 0.157 + 0.08) % 0.88);
+        const ey = oy + bh * (1 - ph);
+        cx.globalAlpha = Math.sin(ph * Math.PI) * 0.65;
+        cx.fillStyle = i % 3 === 0 ? "#fde047" : "#fb923c";
+        cx.beginPath(); cx.arc(ex, ey, Math.max(1, cell * 0.05), 0, Math.PI * 2); cx.fill();
+      }
+    } else {
+      const ph = (now % 4200) / 4200;
+      const x0 = ox - bw * 0.4 + bw * 1.8 * ph;
+      const g = cx.createLinearGradient(x0 - bw * 0.16, oy, x0 + bw * 0.16, oy + bh);
+      g.addColorStop(0, "rgba(250,204,21,0)");
+      g.addColorStop(0.5, "rgba(254,243,199,0.16)");
+      g.addColorStop(1, "rgba(250,204,21,0)");
+      cx.fillStyle = g; cx.fillRect(ox, oy, bw, bh);
+    }
+    cx.restore();
+  }
+
+  const boardCache = document.createElement("canvas");
+  const boardCtx = boardCache.getContext("2d");
+  let boardCacheKey = "";
+  function buildBoardCache(size, cell, chapterIdx, seed, grid) {
+    const sc = Math.max(0.5, Math.min(Math.min(2, window.devicePixelRatio || 1), 2048 / (size * cell)));
+    const cw = Math.max(1, Math.round(cell * size));
+    boardCache.width = Math.max(1, Math.round(cw * sc)); boardCache.height = Math.max(1, Math.round(cw * sc));
+    const c2 = boardCtx;
+    c2.setTransform(sc, 0, 0, sc, 0, 0);
+    c2.clearRect(0, 0, cw, cw);
+    drawChapterFloor(c2, cell, size, chapterIdx);
+    const wallPath = new Path2D();
+    const wallSegs = [];
+    for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+      const x1 = x * cell, y1 = y * cell, x2 = x1 + cell, y2 = y1 + cell; const w = grid[y][x].w;
+      if (w[0]) { wallPath.moveTo(x1, y1); wallPath.lineTo(x2, y1); wallSegs.push({ x1: x, y1: y, dir: 0 }); }
+      if (w[1]) { wallPath.moveTo(x2, y1); wallPath.lineTo(x2, y2); wallSegs.push({ x1: x + 1, y1: y, dir: 1 }); }
+      if (w[2] && y === size - 1) { wallPath.moveTo(x1, y2); wallPath.lineTo(x2, y2); wallSegs.push({ x1: x, y1: y + 1, dir: 0 }); }
+      if (w[3] && x === 0) { wallPath.moveTo(x1, y1); wallPath.lineTo(x1, y2); wallSegs.push({ x1: x, y1: y, dir: 1 }); }
+    }
+    strokeWallsByChapter(c2, wallPath, cell, chapterIdx, wallSegs);
+    if (chapterIdx === 4 || chapterIdx === 2) {
+      c2.save();
+      c2.fillStyle = chapterIdx === 4 ? "rgba(255,251,235,0.85)" : "rgba(209,250,229,0.8)";
+      for (let y = 0; y <= size; y += 2) for (let x = 0; x <= size; x += 2) {
+        if ((x * 5 + y * 3) % 4 !== 0) continue;
+        c2.beginPath(); c2.arc(x * cell, y * cell, Math.max(0.9, cell * 0.05), 0, Math.PI * 2); c2.fill();
+      }
+      c2.restore();
+    }
+    if (chapterIdx === 3) {
+      c2.save(); c2.fillStyle = "rgba(255,90,31,0.5)";
+      for (let y = 0; y <= size; y += 3) for (let x = 0; x <= size; x += 3) {
+        if ((x + y) % 2 !== 0) continue;
+        c2.beginPath(); c2.arc(x * cell, y * cell, Math.max(1, cell * 0.055), 0, Math.PI * 2); c2.fill();
+      }
+      c2.restore();
+    }
+    boardCacheKey = `${seed}-${size}-${chapterIdx}-${Math.round(cell * 2)}`;
+  }
+
+  function renderLegend() {
+    const el = $("mtLegend"); if (!el) return;
+    if (!round) { el.innerHTML = ""; return; }
+    const t = T();
+    const items = [];
+    if (round.practice) items.push({ name: t.meLabel, color: colorOf(0), me: true });
+    else {
+      items.push({ name: t.meLabel, color: round.myColor, me: true });
+      for (const b of round.bots) items.push({ name: b.name, color: b.color || colorOf(0) });
+    }
+    el.innerHTML = items.map(it => `<span class="lg"${it.me ? ' style="border-color:rgba(250,204,21,0.66)"' : ""}><span class="dot" style="background:${it.color}"></span>${esc(it.name)}</span>`).join("");
+  }
+
+  function drawNameLabel(X, Y, r, text, color, L) {
+    if (!text) return;
+    const fs = Math.max(6, Math.min(15, L.cell * 0.36));
+    const maxW = Math.max(42, Math.min(L.w * 0.44, L.cell * 2.6));
+    cx.font = `800 ${fs.toFixed(1)}px Pretendard, -apple-system, sans-serif`;
+    let txt = String(text);
+    if (cx.measureText(txt).width > maxW) { while (txt.length > 1 && cx.measureText(txt + "…").width > maxW) txt = txt.slice(0, -1); txt += "…"; }
+    const tw = cx.measureText(txt).width;
+    const dotR = Math.max(1.6, fs * 0.24);
+    const padX = Math.max(3, fs * 0.28), bh = Math.max(fs * 1.35, 11);
+    const w = padX + dotR * 2 + 3 + tw + padX;
+    let by = Y - r - bh - 2;
+    if (by < 2) by = Y + r + 2;   // 위쪽이 잘리면 캐릭터 아래에
+    const bx = Math.max(2, Math.min(L.w - w - 2, X - w / 2));
+    cx.save();
+    cx.globalAlpha = Math.min(1, 0.58 + 0.34 * Math.min(1, Math.max(0, (zoom - 1) / 0.9)));
+    cx.fillStyle = "rgba(2, 6, 23, 0.66)";
+    cx.beginPath();
+    if (cx.roundRect) cx.roundRect(bx, by, w, bh, Math.min(bh / 2, 6)); else cx.rect(bx, by, w, bh);
+    cx.fill();
+    cx.globalAlpha = 0.95;
+    cx.fillStyle = color || "#f8fafc";
+    cx.beginPath(); cx.arc(bx + padX + dotR, by + bh / 2, dotR, 0, Math.PI * 2); cx.fill();
+    cx.fillStyle = "#f8fafc";
+    cx.textAlign = "left"; cx.textBaseline = "middle";
+    cx.fillText(txt, bx + padX + dotR * 2 + 3, by + bh / 2 + 0.5);
+    cx.restore();
+  }
+
   function cellLayout() {
     const st = $("mtStage"); const r = st.getBoundingClientRect();
     const pad = 8; const s = round.size;
-    const cell = Math.min((r.width - pad * 2) / s, (r.height - pad * 2) / s);
-    const ox = (r.width - cell * s) / 2, oy = (r.height - cell * s) / 2;
-    return { ox, oy, cell, w: r.width, h: r.height };
+    const fit = Math.min((r.width - pad * 2) / s, (r.height - pad * 2) / s);
+    const cell = fit * zoom;
+    const total = cell * s;
+    let ox, oy;
+    if (total <= r.width - pad * 2) ox = (r.width - total) / 2;
+    else ox = Math.max(r.width - pad - total, Math.min(pad, r.width / 2 - camCX * cell));
+    if (total <= r.height - pad * 2) oy = (r.height - total) / 2;
+    else oy = Math.max(r.height - pad - total, Math.min(pad, r.height / 2 - camCY * cell));
+    return { ox, oy, cell, fit, w: r.width, h: r.height };
   }
   function drawGame(now) {
     if (!round) return;
+    const dt = lastDrawAt ? Math.min(0.05, Math.max(0.004, (now - lastDrawAt) / 1000)) : 0.016;
+    lastDrawAt = now;
+    // 카메라가 내 캐릭터를 부드럽게 따라간다 (확대 시)
+    const hcam = round.human;
+    const kk = 1 - Math.exp(-14 * dt);
+    camCX += (hcam.x + 0.5 - camCX) * kk; camCY += (hcam.y + 0.5 - camCY) * kk;
     const L = cellLayout(); const s = round.size;
     if (!(L.w > 0) || !(L.h > 0) || !(L.cell > 0)) return;   // hidden/sized-to-zero frame (overlay closed etc.)
+    const chapterIdx = (PRESETS[round.presetIdx] && PRESETS[round.presetIdx].chapter) || 0;
     cx.clearRect(0, 0, L.w, L.h);
-    const bg = cx.createLinearGradient(0, 0, 0, L.h); bg.addColorStop(0, "#070c24"); bg.addColorStop(1, "#170f38");
-    cx.fillStyle = bg; cx.fillRect(0, 0, L.w, L.h);
-    cx.save(); cx.globalAlpha = 0.22; cx.strokeStyle = "#38bdf8"; cx.lineWidth = Math.max(2, L.cell * 0.22); cx.lineCap = "round";
-    cx.beginPath(); round.path.forEach((p, i) => { const X = L.ox + (p.x + 0.5) * L.cell, Y = L.oy + (p.y + 0.5) * L.cell; if (i === 0) cx.moveTo(L.ox + 0.5 * L.cell, L.oy + 0.5 * L.cell); cx.lineTo(X, Y); }); cx.stroke(); cx.restore();
-    cx.strokeStyle = "#7dd3fc"; cx.lineWidth = Math.max(1.2, L.cell * 0.09); cx.lineCap = "round"; cx.shadowColor = "#38bdf8"; cx.shadowBlur = 5;
-    cx.beginPath();
-    for (let y = 0; y < s; y++) for (let x = 0; x < s; x++) {
-      const X = L.ox + x * L.cell, Y = L.oy + y * L.cell; const w = round.grid[y][x].w;
-      if (w[0] && y === 0) { cx.moveTo(X, Y); cx.lineTo(X + L.cell, Y); }
-      if (w[3] && x === 0) { cx.moveTo(X, Y); cx.lineTo(X, Y + L.cell); }
-      if (w[1]) { cx.moveTo(X + L.cell, Y); cx.lineTo(X + L.cell, Y + L.cell); }
-      if (w[2]) { cx.moveTo(X, Y + L.cell); cx.lineTo(X + L.cell, Y + L.cell); }
+    // 1) 본게임 5챕터 우주 은하 배경 1:1 (은하 사진 + 어두운 베일 + 챕터 색조)
+    const bgImg = bgImgs.length ? bgImgs[(chapterIdx === 4 ? 0 : chapterIdx) % bgImgs.length] : null;
+    if (bgImg && bgImg.complete && bgImg.naturalWidth > 0) {
+      const iw = bgImg.naturalWidth, ih = bgImg.naturalHeight;
+      const scale = Math.max(L.w / iw, L.h / ih);
+      const dw = iw * scale, dh = ih * scale;
+      cx.drawImage(bgImg, (L.w - dw) / 2, (L.h - dh) / 2, dw, dh);
+      cx.fillStyle = "rgba(4, 6, 16, 0.26)"; cx.fillRect(0, 0, L.w, L.h);
+      cx.fillStyle = CHAPTER_BG_TINT[chapterIdx] || CHAPTER_BG_TINT[0]; cx.fillRect(0, 0, L.w, L.h);
+    } else {
+      const bg = cx.createLinearGradient(0, 0, 0, L.h); bg.addColorStop(0, "#070c24"); bg.addColorStop(1, "#170f38");
+      cx.fillStyle = bg; cx.fillRect(0, 0, L.w, L.h);
     }
-    cx.stroke(); cx.shadowBlur = 0;
+    for (const st of BG_STARS) {
+      const tw = 0.3 + 0.65 * (0.5 + 0.5 * Math.sin(now * 0.0024 + st.phase));
+      cx.globalAlpha = tw; cx.fillStyle = st.tint;
+      cx.beginPath(); cx.arc(st.rx * L.w, st.ry * L.h, st.sz, 0, Math.PI * 2); cx.fill();
+    }
+    const shootCycle = (now % 5500) / 5500;
+    if (shootCycle < 0.14) {
+      const t2 = shootCycle / 0.14; const sx = L.w * (0.15 + t2 * 0.55), sy = L.h * (0.12 + t2 * 0.28);
+      cx.globalAlpha = (1 - t2) * 0.7; cx.strokeStyle = "#e0f2fe"; cx.lineWidth = 1.6;
+      cx.beginPath(); cx.moveTo(sx - 24, sy - 12); cx.lineTo(sx, sy); cx.stroke();
+    }
+    cx.globalAlpha = 1;
+    // 2) 보드(챕터 바닥 + 입체 벽 질감) 캐시 블릿
+    const cacheCell = Math.max(2, Math.round(L.cell * 2) / 2);
+    const key = `${round.seed}-${s}-${chapterIdx}-${Math.round(cacheCell * 2)}`;
+    if (key !== boardCacheKey || !boardCache.width) buildBoardCache(s, cacheCell, chapterIdx, round.seed, round.grid);
+    cx.drawImage(boardCache, 0, 0, boardCache.width, boardCache.height, L.ox, L.oy, s * L.cell, s * L.cell);
+    // 3) 챕터별 살아있는 분위기 (본게임 1:1)
+    drawChapterAmbience(L.ox, L.oy, L.cell, s, chapterIdx, now);
+    // 정답 경로 옅은 안내선
+    cx.save(); cx.globalAlpha = 0.18; cx.strokeStyle = "#38bdf8"; cx.lineWidth = Math.max(2, L.cell * 0.2); cx.lineCap = "round";
+    cx.beginPath(); round.path.forEach((p, i) => { const X = L.ox + (p.x + 0.5) * L.cell, Y = L.oy + (p.y + 0.5) * L.cell; if (i === 0) cx.moveTo(L.ox + 0.5 * L.cell, L.oy + 0.5 * L.cell); cx.lineTo(X, Y); }); cx.stroke(); cx.restore();
     const center = (x, y) => [L.ox + (x + 0.5) * L.cell, L.oy + (y + 0.5) * L.cell];
     for (const o of round.obs) {
       if (o.used) continue;
@@ -1607,20 +2356,27 @@
       cx.strokeStyle = "#facc15"; cx.lineWidth = 2.2; cx.stroke();
       cx.shadowBlur = 0; cx.fillStyle = "#fde047"; cx.font = `900 ${Math.floor(L.cell * 0.46)}px Georgia, serif`; cx.textAlign = "center"; cx.textBaseline = "middle"; cx.fillText("π", X, Y + 1);
     }
+    // 봇 캐릭터 + 머리 위 닉네임 라벨
     for (const b of round.bots) {
       const pos = round.path[Math.min(round.path.length - 1, Math.max(0, b.progress - (b.finished ? 1 : 0)))] || { x: 0, y: 0 };
       const [X, Y] = center(pos.x, pos.y);
+      const col = b.color || colorOf(room ? room.players.findIndex(p => p.id === b.id) : 0);
       cx.globalAlpha = b.finished ? 0.35 : 0.62;
-      cx.beginPath(); cx.arc(X, Y, L.cell * 0.26, 0, Math.PI * 2); cx.fillStyle = colorOf(room.players.findIndex(p => p.id === b.id)); cx.fill();
+      cx.beginPath(); cx.arc(X, Y, L.cell * 0.26, 0, Math.PI * 2); cx.fillStyle = col; cx.fill();
       cx.globalAlpha = 1; cx.fillStyle = "#0b1020"; cx.font = `900 ${Math.floor(L.cell * 0.26)}px sans-serif`; cx.textAlign = "center"; cx.textBaseline = "middle"; cx.fillText((b.name || "?").slice(0, 1), X, Y + 1);
+      cx.globalAlpha = b.finished ? 0.5 : 0.95;
+      drawNameLabel(X, Y, L.cell * 0.26, b.name, col, L);
+      cx.globalAlpha = 1;
     }
     {
       const h = round.human; const [X, Y] = center(h.x, h.y);
       const frozen = now < h.frozenUntil;
+      const myCol = round.myColor || "#34d399";
       cx.beginPath(); cx.arc(X, Y, L.cell * 0.36, 0, Math.PI * 2);
-      cx.fillStyle = frozen ? "#93c5fd" : "#34d399"; cx.fill();
+      cx.fillStyle = frozen ? "#93c5fd" : myCol; cx.fill();
       cx.strokeStyle = "#fff"; cx.lineWidth = 2; cx.stroke();
-      cx.fillStyle = "#052e16"; cx.font = `900 ${Math.floor(L.cell * 0.34)}px sans-serif`; cx.textAlign = "center"; cx.textBaseline = "middle"; cx.fillText(frozen ? "❄" : T().meLabel.slice(0, 1), X, Y + 1);
+      cx.fillStyle = "#0b1020"; cx.font = `900 ${Math.floor(L.cell * 0.34)}px sans-serif`; cx.textAlign = "center"; cx.textBaseline = "middle"; cx.fillText(frozen ? "❄" : T().meLabel.slice(0, 1), X, Y + 1);
+      drawNameLabel(X, Y, L.cell * 0.36, myName || T().meLabel, myCol, L);
     }
     round.emojis = round.emojis.filter(e => now - e.t < 1400);
     for (const e of round.emojis) {
@@ -1651,7 +2407,7 @@
     room.rev = (room.rev || 0) + 1;
     saveRoom();
     renderRoundTable();
-    show("scRound");
+    histReplace({ s: "scRound" });
   }
   function renderRoundTable() {
     if (!roundResults.length) return;
@@ -1684,8 +2440,102 @@
     renderSettings("Final");
     show("scFinal");
     renderChats();
+    histReplace({ s: "scFinal" });
   }
   function renderFinal() { if ($("scFinal").classList.contains("on")) showFinal(); }
+
+  // ───────────── v0.4.6: 배경 음악(BGM) · 효과음 — 본게임과 같은 Web Audio 합성 (외부 음원 없음) ─────────────
+  function ensureAudio() {
+    if (!soundEnabled) return null;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    if (!audioCtx) {
+      try { audioCtx = new AC(); } catch (_) { audioCtx = null; return null; }
+      audioUnlock = null;
+    }
+    if (!bgmTimer && round && !round.ended && $("scGame").classList.contains("on")) startBGM();
+    const state = audioCtx.state;
+    if (state === "suspended" || state === "interrupted") {
+      if (!audioUnlock) { try { audioUnlock = audioCtx.resume().catch(() => {}).then(() => { audioUnlock = null; }); } catch (_) { audioUnlock = null; } }
+      return audioUnlock;
+    }
+    if (state === "running") audioUnlock = null;
+    return null;
+  }
+  function playTone(freq, dur, type = "triangle", gainVal = 0.05, at) {
+    if (!soundEnabled || !audioCtx) return;
+    const now = at === undefined ? audioCtx.currentTime : at;
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    g.gain.setValueAtTime(gainVal, now);
+    g.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+    osc.connect(g); g.connect(audioCtx.destination);
+    osc.start(now); osc.stop(now + dur);
+  }
+  function startBGM() {
+    if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; }
+    if (!soundEnabled || !audioCtx) return;
+    const presetIdx = round ? round.presetIdx : 0;
+    const rng = mulberry32(((round ? round.seed : 7) ^ ((presetIdx + 1) * 31337)) >>> 0);
+    const scales = [
+      [261.6, 293.7, 329.6, 392.0, 440.0, 523.3],
+      [220.0, 261.6, 293.7, 329.6, 392.0, 440.0],
+      [293.7, 329.6, 349.2, 440.0, 493.9, 587.3],
+      [246.9, 261.6, 311.1, 370.0, 415.3, 493.9]
+    ];
+    const scale = scales[Math.floor(rng() * scales.length)];
+    const pattern = Array.from({ length: 16 }, () => Math.floor(rng() * scale.length));
+    const waves = ["triangle", "sine", "square"];
+    const wave = waves[Math.floor(rng() * waves.length)];
+    const bpm = 110 + Math.floor(rng() * 40) + Math.min(35, presetIdx * 8);
+    const stepMs = Math.round(60000 / bpm / 2);
+    bgmStep = 0;
+    bgmTimer = setInterval(() => {
+      if (!soundEnabled || !audioCtx || !round || round.ended || !$("scGame").classList.contains("on") || curState.modal) return;
+      const idx = pattern[bgmStep % 16];
+      const freq = scale[idx] * (bgmStep % 8 === 0 ? 0.5 : 1);
+      playTone(freq, stepMs / 1000 * 0.85, wave, 0.025);
+      if (bgmStep % 4 === 0) playTone(scale[0] * 0.5, 0.14, "sine", 0.03);
+      bgmStep++;
+    }, stepMs);
+  }
+  function stopBGM() { if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; } }
+  function noiseBurst(dur, freq, gain, type) {
+    if (!soundEnabled || !audioCtx) return;
+    try {
+      const now = audioCtx.currentTime;
+      const len = Math.max(1, Math.floor(audioCtx.sampleRate * dur));
+      const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) { const t = i / len; data[i] = (Math.random() * 2 - 1) * Math.pow(1 - t, 2.4); }
+      const src = audioCtx.createBufferSource(); src.buffer = buf;
+      const f = audioCtx.createBiquadFilter(); f.type = type || "highpass"; f.frequency.setValueAtTime(freq, now);
+      const g = audioCtx.createGain(); g.gain.setValueAtTime(gain, now); g.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+      src.connect(f); f.connect(g); g.connect(audioCtx.destination); src.start(now);
+    } catch (_) {}
+  }
+  function sfx(kind) {
+    ensureAudio();
+    if (kind === "step") playTone(420, 0.04, "sine", 0.02);
+    else if (kind === "trap") { playTone(240, 0.1, "sawtooth", 0.06); setTimeout(() => playTone(150, 0.16, "square", 0.05), 70); }
+    else if (kind === "pickup") { playTone(587, 0.08, "triangle", 0.08); setTimeout(() => playTone(880, 0.12, "triangle", 0.08), 70); }
+    else if (kind === "clear") { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => playTone(f, 0.14, "triangle", 0.07), i * 80)); }
+    else if (kind === "fire") { noiseBurst(0.055, 3200, 0.15); playTone(1400, 0.06, "sawtooth", 0.06); }
+  }
+  function updateSoundBtn() {
+    const t = soundEnabled ? "🔊" : "🔇";
+    ["btnSound", "btnSoundGame"].forEach(id => { const b = $(id); if (b) b.textContent = t; });
+  }
+  function toggleSound() {
+    soundEnabled = !soundEnabled;
+    store.set("mirotagi_sound", soundEnabled ? "1" : "0");
+    updateSoundBtn();
+    if (!soundEnabled) stopBGM();
+    else { ensureAudio(); if (round && !round.ended && $("scGame").classList.contains("on")) startBGM(); }
+    return soundEnabled;
+  }
 
   // ───────────── events ─────────────
   $("btnCreate").onclick = createRoom;
@@ -1693,7 +2543,7 @@
   $("btnSolo").onclick = startSolo;
   $("inCode").addEventListener("keydown", (e) => { if (e.key === "Enter") joinRoom(); });
   $("inName").addEventListener("keydown", (e) => { if (e.key === "Enter") $("btnCreate").click(); });
-  $("btnLeave").onclick = () => { if (roomPoll) clearInterval(roomPoll); room = null; isHost = false; show("scHome"); renderPiCard(); };
+  $("btnLeave").onclick = () => { if (roomPoll) clearInterval(roomPoll); exitToHome(); };
   $("btnCopyLink").onclick = () => copyText(inviteLink(), T().toastCopy);
   $("btnCopyCode").onclick = () => { if (room) copyText(room.code, T().toastCode); };
   $("btnShare").onclick = () => { shareInvite(); };
@@ -1701,18 +2551,25 @@
   $("qrCloseBtn").onclick = closeQrModal;
   $("qrModal").addEventListener("click", (e) => { if (e.target && e.target.id === "qrModal") closeQrModal(); });
   $("btnManual").onclick = openManual;
+  $("btnPractice").onclick = () => { ensureAudio(); startPractice(); };
+  $("gPracticeExit").onclick = () => { exitToHome(); };
+  $("pdNext").onclick = () => { ensureAudio(); startPractice({ replace: true }); };
+  $("pdExit").onclick = () => { exitToHome(); };
+  $("btnSound").onclick = () => toggleSound();
+  $("btnSoundGame").onclick = () => toggleSound();
+  document.addEventListener("pointerdown", () => { ensureAudio(); }, true);
   $("manualCloseBtn").onclick = closeManual;
   $("manualModal").addEventListener("click", (e) => { if (e.target && e.target.id === "manualModal") closeManual(); });
   $("btnAddP").onclick = addPlayer;
   $("inAddName").addEventListener("keydown", (e) => { if (e.key === "Enter") addPlayer(); });
   $("btnAddBot").onclick = addBot;
-  $("btnStart").onclick = () => { if (!isHost) return; room.rev = (room.rev || 0) + 1; beginMatch(); };
+  $("btnStart").onclick = () => { if (!isHost) return; room.rev = (room.rev || 0) + 1; beginMatch("push"); };
   $("btnNextRound").onclick = () => {
     if (room.roundIdx >= room.rounds - 1) { showFinal(); return; }
-    room.roundIdx++; startRound();
+    room.roundIdx++; startRound({ nav: "replace" });
   };
-  $("btnAgain").onclick = () => { beginMatch(); };
-  $("btnHome").onclick = () => { room = null; isHost = false; show("scHome"); renderPiCard(); };
+  $("btnAgain").onclick = () => { beginMatch("replace"); };
+  $("btnHome").onclick = () => { exitToHome(); };
   // chat input + send (free text) in room / round / final
   [["Room", "room"], ["Round", "round"], ["Final", "final"]].forEach(([K]) => {
     const inp = $("chatInput" + K), btn = $("chatSend" + K);
@@ -1745,7 +2602,9 @@
     else if (e.key === "ArrowRight" || e.key === "d") { e.preventDefault(); moveHuman(1, 0); }
   });
   // Canvas: tap adjacent cell OR drag/swipe along the corridors (pointer drag tracing)
+  // + v0.4.6 두 손가락 핀치 줌 (확대 시 내 캐릭터 중심 카메라 · 축소 시 전체 미로 보기)
   let dragState = { active: false, cell: null };
+  let tapStart = null;   // v0.4.6: 제자리 탭은 손가락을 뗄 때 한 칸 이동 (핀치 첫 손가락 튐 방지)
   const DRAG_STEP_MS = 55;
   function cellFromPoint(clientX, clientY) {
     if (!round) return null;
@@ -1756,6 +2615,7 @@
   }
   function traceStep(tx, ty) {
     if (!round || round.ended || round.human.finished) return false;
+    if (wasPinching) return false;   // v0.4.6: 핀치 줌 중 이동(traceStep) 전면 차단
     const h = round.human;
     if (tx === h.x && ty === h.y) return false;
     const now = performance.now();
@@ -1770,14 +2630,41 @@
     if (!round || round.ended) return;
     e.preventDefault();
     try { cv.setPointerCapture(e.pointerId); } catch (_) {}
-    const c = cellFromPoint(e.clientX, e.clientY);
-    dragState = { active: true, cell: c };
-    if (c) {
-      const dx = c.x - round.human.x, dy = c.y - round.human.y;
-      if (Math.abs(dx) + Math.abs(dy) === 1) moveHuman(dx, dy);
+    activePtrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    ensureAudio();
+    if (activePtrs.size === 2) {
+      // 👆 v0.4.6: 두 손가락이 닿으면 핀치 시작 → wasPinching 잠금
+      //    (두 손가락이 모두 화면에서 떨어질 때까지 tapStep·traceStep 전면 차단)
+      wasPinching = true;
+      dragState = { active: false, cell: null };
+      tapStart = null;
+      const pts = [...activePtrs.values()];
+      pinchStart = { dist: Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y), zoom };
+      return;
     }
+    if (wasPinching) return;   // 핀치 중 남은 손가락·추가 손가락은 아무것도 하지 않는다
+    const c = cellFromPoint(e.clientX, e.clientY);
+    // v0.4.6: 손가락이 닿는 순간에는 이동하지 않는다 — 손을 뗄 때 제자리 탭이면 한 칸 이동,
+    // 끌면 그때부터 드래그 추적(핀치 첫 손가락이 바로 1칸 튀어 나가는 버그 방지)
+    tapStart = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false, cell: c };
+    dragState = { active: false, cell: c };
   });
   cv.addEventListener("pointermove", (e) => {
+    if (activePtrs.has(e.pointerId)) activePtrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (activePtrs.size === 2 && pinchStart) {
+      const pts = [...activePtrs.values()];
+      const d = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+      const ratio = d / Math.max(10, pinchStart.dist);
+      zoom = Math.max(1, Math.min(4, pinchStart.zoom * ratio));
+      if (zoom <= 1.03) zoom = 1;   // 축소하면 전체 미로 보기로 복귀
+      if (round && !round.ended) drawGame(performance.now());
+      return;
+    }
+    if (wasPinching) return;   // 핀치 잠금: 두 손가락이 모두 떨어질 때까지 이동 금지
+    if (tapStart && e.pointerId === tapStart.id && !tapStart.moved && Math.hypot(e.clientX - tapStart.x, e.clientY - tapStart.y) > 12) {
+      tapStart.moved = true;
+      dragState = { active: true, cell: tapStart.cell };
+    }
     if (!dragState.active || !round || round.ended) return;
     if (e.pointerType === "mouse" && e.buttons === 0) { dragState.active = false; return; }
     e.preventDefault();
@@ -1787,10 +2674,25 @@
     dragState.cell = c;
     traceStep(c.x, c.y);
   });
-  const endDrag = () => { dragState = { active: false, cell: null }; };
+  const endDrag = (e) => {
+    if (tapStart && e && e.pointerId === tapStart.id) {
+      const ts = tapStart; tapStart = null;
+      if (!ts.moved && !wasPinching && round && !round.ended && ts.cell) {
+        const dx = ts.cell.x - round.human.x, dy = ts.cell.y - round.human.y;
+        if (Math.abs(dx) + Math.abs(dy) === 1) moveHuman(dx, dy);
+      }
+    }
+    if (e && e.pointerId !== undefined) activePtrs.delete(e.pointerId);
+    if (activePtrs.size < 2) pinchStart = null;
+    dragState = { active: false, cell: null };
+    if (activePtrs.size === 0) { wasPinching = false; tapStart = null; }   // 두 손가락이 모두 화면에서 떨어졌을 때만 잠금 해제
+  };
   cv.addEventListener("pointerup", endDrag);
   cv.addEventListener("pointercancel", endDrag);
   cv.addEventListener("lostpointercapture", endDrag);
+  // v0.4.6: 미로 터치·드래그 중 화면 스크롤 잠금 (홈·대기실·결과 화면은 정상 스크롤 유지)
+  const stageEl = $("mtStage");
+  stageEl.addEventListener("touchmove", (e) => { if ($("scGame").classList.contains("on")) e.preventDefault(); }, { passive: false });
   // cross-tab sync (free, no backend needed): BroadcastChannel + localStorage room copy
   try {
     bc = new BroadcastChannel("mirotagi");
@@ -1799,7 +2701,7 @@
         const nr = ev.data.room;
         if (!isHost && nr.kicked && nr.kicked.includes(myName)) {
           if (roomPoll) clearInterval(roomPoll);
-          room = null; isHost = false; show("scHome"); renderPiCard(); toast(T().toastKickedSelf); return;
+          room = null; isHost = false; exitToHome(); toast(T().toastKickedSelf); return;
         }
         if (!isHost && nr.started && nr.matchId && nr.matchId !== lastSeenMatchId) { lastSeenMatchId = nr.matchId; room = nr; beginMatch(); return; }
         if ((nr.rev || 0) >= (room.rev || 0)) { room = nr; if ($("scRoom").classList.contains("on")) renderRoom(); }
@@ -1819,6 +2721,12 @@
     if (q) $("inCode").value = q.toUpperCase();
   } catch (_) {}
   show("scHome");
+  // v0.4.6: 최초 히스토리 항목 = 홈 (뒤로 가기 1단계씩 복귀의 기준점)
+  try { history.replaceState({ mt: { s: "scHome", d: 0 } }, ""); } catch (_) {}
+  curState = { s: "scHome", d: 0 }; curDepth = 0;
+  renderHomeSettings();
+  updateSoundBtn();
+  try { if (window.parent && window.parent !== window) window.parent.postMessage({ type: "mt-ready" }, "*"); } catch (_) {}
 
   // 🧪 test hook (?test=1) — drive and measure without changing shipped behaviour
   // (main game embeds this page with srcdoc, so the test flag is inherited from the parent)
@@ -1842,7 +2750,7 @@
             muteUntil: Object.assign({}, room.muteUntil || {}), strikes: Object.assign({}, room.strikes || {})
           } : null,
           round: round ? {
-            idx: round.idx, size: round.size, pathLen: round.pathLen, seed: round.seed, timeoutSec: round.timeoutSec, ended: round.ended,
+            idx: round.idx, size: round.size, pathLen: round.pathLen, seed: round.seed, timeoutSec: round.timeoutSec, ended: round.ended, practice: !!round.practice, chapter: round.chapter || 0, presetIdx: round.presetIdx,
             exit: round.exit, human: { x: round.human.x, y: round.human.y, finished: round.human.finished, finishSec: round.human.finishSec, traps: round.human.traps },
             fakes: round.fakes.map(f => ({ x: f.x, y: f.y, used: !!f.used })), obs: round.obs.map(o => ({ x: o.x, y: o.y, kind: o.kind, used: !!o.used })),
             bots: round.bots.map(b => ({ name: b.name, finishSec: +b.finishSec.toFixed(2), finished: b.finished })),
@@ -1862,6 +2770,13 @@
             foodNames: T().foodNames.slice(), roundsUnit: T().roundsUnit, again: $("btnAgain").textContent, home: $("btnHome").textContent
           },
           version: $("verLine").textContent,
+          hist: { depth: curDepth, state: curState, len: history.length, zoom, camCX: +camCX.toFixed(3), camCY: +camCY.toFixed(3), wasPinching, activePtrs: activePtrs.size, soundEnabled, practiceMode, bgm: !!bgmTimer },
+          home: { rounds: homeRounds, foodIdx: homeFoodIdx, roundsBtns: document.querySelectorAll("#roundsHome button").length, presetBtns: document.querySelectorAll("#presetsHome button").length },
+          practiceSeedsCount: practiceSeeds.length,
+          render: { bgLoaded: bgImgs.filter(i => i.complete && i.naturalWidth > 0).length, boardKey: boardCacheKey, legend: ($("mtLegend") || {}).innerText || "", legendDots: document.querySelectorAll("#mtLegend .dot").length, legendHtml: ($("mtLegend") || {}).innerHTML || "", gpos: !!document.getElementById("gPos"), mtGameClass: document.documentElement.classList.contains("mt-game"), stageH: $("mtStage").getBoundingClientRect().height, dpadH: document.querySelector(".dpad").getBoundingClientRect().height, appH: $("app").getBoundingClientRect().height, docH: document.documentElement.scrollHeight, innerH: innerHeight, footBottom: document.querySelector(".foot").getBoundingClientRect().bottom, gameOverflow: getComputedStyle(document.documentElement).overflowY },
+          practiceDone: { visible: $("practiceDoneModal").classList.contains("show"), title: $("pdTitle").textContent, sub: $("pdSub").textContent, next: $("pdNext").textContent, exit: $("pdExit").textContent },
+          soundText: { btn: $("btnSound").textContent, btnGame: $("btnSoundGame").textContent },
+          textsMore: { practice: $("btnPractice").textContent, practiceTag: $("gPracticeLabel").textContent, practiceExit: $("gPracticeExit").textContent, manStageT: $("manStageT").textContent, pdTitle: $("pdTitle").textContent, hSetT: $("hSetT").textContent },
           piCardHome: $("piCardHome").style.display !== "none" ? $("piCardHome").innerText : "",
           piCardRoom: $("piCardRoom").style.display !== "none" ? $("piCardRoom").innerText : ""
         };
@@ -1897,7 +2812,18 @@
       cellPoint(x, y) { if (!round) return null; const r = cv.getBoundingClientRect(); const L = cellLayout(); return { x: r.left + L.ox + (x + 0.5) * L.cell, y: r.top + L.oy + (y + 0.5) * L.cell, cell: L.cell }; },
       cellLayout() { if (!round) return null; const r = cv.getBoundingClientRect(); const L = cellLayout(); return { left: r.left, top: r.top, ox: L.ox, oy: L.oy, cell: L.cell, w: L.w, h: L.h }; },
       forceEnd() { if (round && !round.ended) endRound(); return true; },
-      clearBlocked() { blockedNames.clear(); renderChats(); renderRoom(); }
+      forcePracticeEnd() { if (round && round.practice && !round.ended) { round.practiceEndAt = 0; endPractice(); } return true; },
+      resolveMatchSeed(roomSeed, roundIdx) { return resolveMatchSeed(roomSeed, roundIdx); },
+      rememberPracticeSeed(seed) { rememberPracticeSeed(seed >>> 0); return practiceSeeds.length; },
+      hasPracticeSeed(seed) { return practiceSeeds.includes(seed >>> 0); },
+      boardSample(x, y, w, h) { const c = document.getElementById("mtCanvas"); const ctx = c.getContext("2d"); const d = ctx.getImageData(x, y, w, h).data; let r = 0, g = 0, b = 0, n = d.length / 4; for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; } return [Math.round(r / n), Math.round(g / n), Math.round(b / n)]; },
+      clearBlocked() { blockedNames.clear(); renderChats(); renderRoom(); },
+      toggleSound() { return toggleSound(); },
+      setZoom(z) { zoom = Math.max(1, Math.min(4, Number(z) || 1)); if (round) drawGame(performance.now()); return zoom; },
+      startPractice() { startPractice(); return true; },
+      practiceNext() { startPractice({ replace: true }); return true; },
+      exitToHome() { exitToHome(); return true; },
+      hist() { return { depth: curDepth, state: curState, len: history.length, wasPinching, zoom }; }
     };
   }
 })();
