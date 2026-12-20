@@ -950,21 +950,26 @@
   }
   .pstrip .ps-unit { font-size: 11px; font-weight: 800; color: #fde68a; }
 
-  /* (#10) 미로 위 한가운데 큰 제한 시간 */
+  /* (#10 → v0.4.7b) 제한 시간: 미로 캔버스·상단 안내 줄과 겹치지 않는 전용 슬림 줄 한가운데.
+     27px 큰 pill → 절반 크기(14px) 슬림 pill 로 축소하고 absolute 겹침을 없앴다. */
+  .timer-row {
+    flex: 0 0 auto; display: flex; align-items: center; justify-content: center;
+    height: 24px; padding: 0 8px; overflow: hidden;
+  }
   .big-timer {
-    position: absolute; top: 6px; left: 50%; transform: translateX(-50%);
-    z-index: 7; pointer-events: none; min-width: 104px; text-align: center; white-space: nowrap;
-    font-family: "JetBrains Mono", "Pretendard", monospace; font-size: 27px; font-weight: 900;
-    letter-spacing: -0.6px; line-height: 1; color: #e0f2fe; padding: 7px 18px 8px;
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 64px; max-width: 100%; text-align: center; white-space: nowrap;
+    font-family: "JetBrains Mono", "Pretendard", monospace; font-size: 14px; font-weight: 900;
+    letter-spacing: -0.3px; line-height: 1; color: #e0f2fe; padding: 2px 11px 3px;
     border-radius: 999px; background: rgba(6, 10, 24, 0.82);
-    border: 1.5px solid rgba(56, 189, 248, 0.68);
-    box-shadow: 0 0 18px rgba(56, 189, 248, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 4px 12px rgba(0, 0, 0, 0.45);
-    text-shadow: 0 0 10px rgba(56, 189, 248, 0.65);
+    border: 1px solid rgba(56, 189, 248, 0.68);
+    box-shadow: 0 0 9px rgba(56, 189, 248, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    text-shadow: 0 0 6px rgba(56, 189, 248, 0.6);
   }
   .big-timer.low {
     color: #fecdd3; border-color: rgba(244, 63, 94, 0.85);
-    box-shadow: 0 0 20px rgba(244, 63, 94, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.16);
-    text-shadow: 0 0 10px rgba(244, 63, 94, 0.75);
+    box-shadow: 0 0 11px rgba(244, 63, 94, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    text-shadow: 0 0 6px rgba(244, 63, 94, 0.7);
   }
 
   /* (#11) 긴급 부활 팝업 — 큰 글씨 2줄 구성 */
@@ -1227,10 +1232,13 @@
   <!-- Toast banner -->
   <div id="toast" style="position:fixed;top:100px;left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;text-align:center;line-height:1.35;background:rgba(250,204,21,0.95);color:#0f172a;padding:6px 14px;border-radius:999px;font-size:12px;font-weight:800;z-index:25;display:none;box-shadow:0 4px 16px rgba(0,0,0,0.4);pointer-events:none;"></div>
 
+  <!-- 🕒 v0.4.7b: 제한 시간 전용 슬림 줄 — 캔버스(#mazeCanvas)·상단 안내 줄과 0px 겹침 -->
+  <div class="timer-row" id="timerRow">
+    <div class="big-timer" id="timerBadge" aria-live="off">⏱️ --s</div>
+  </div>
+
   <main class="stage" id="stageWrap">
     <canvas id="mazeCanvas"></canvas>
-    <!-- 🕒 v0.4.7 (#10): 제한 시간을 미로 위 한가운데로 크고 선명하게 -->
-    <div class="big-timer" id="timerBadge" aria-live="off">⏱️ --s</div>
     <div id="deathFlash"></div>
     <div class="scream-bubble" id="screamBubble" aria-hidden="true">으악!!</div>
     <div id="startOverlay" style="position:absolute;inset:0;background:rgba(6,8,18,0.45);backdrop-filter:blur(2px);display:flex;align-items:center;justify-content:center;z-index:8;pointer-events:none;">
@@ -2236,8 +2244,8 @@
     else if (st <= 400) chaserCount = 5;
     else chaserCount = 6;
     if (milestone10) chaserCount = Math.min(6, chaserCount + 1);   // 10단위 판: 추격자 +1마리
-    // 🔥 v0.4.7 (#8): 속도 v0.4.6 대비 1.35배 빠르게 (1.3배 이상) — chaserMs 를 /1.35 로 단축
-    const chaserMs = Math.max(190, Math.round((700 - st * 0.8) / 1.35));
+    // 🔥 v0.4.7b: 추격자 속도 v0.4.6 원래 공식으로 복원 (1.35배 가속 제거)
+    const chaserMs = Math.max(260, Math.round(700 - st * 0.8));
     const hasFog = st >= 151;
     // 🌫️ v3 기본 안개 시야 = 판 전체 면적의 3/4(75%). 안개 랜턴·힌트가 켜지면 안개를 아예
     //    그리지 않아 미로 전체(100%)가 환하게 보인다(fogFull: true).
@@ -2297,13 +2305,26 @@
   const GUARD_FROM_STAGE = 51;
   const GUARD_ALERT_CELLS = 5;
   const GUARD_MIN_COUNT = 2;
-  let guardRoute = [];              // π로 들어가는 접근로의 가까운 칸들 (exit 쪽 → 먼 쪽)
+  // 🛡️ v0.4.7b: 가드 순찰 구역 = π에서 전체 미로 크기의 약 20% 반경(최소 2칸 ~ 최대 5칸)
+  //   (10×10 → 2칸 · 16×16 → 3칸 · 22×22 → 4칸) 안에서 넓게 왕복한다.
+  //   거리는 격자 위 직선거리(칸 단위) — 벽 너머라도 π 주변 20% 안이면 순찰 지점이 될 수 있어,
+  //   두 가드가 π 문 앞 좁은 길목에 붙어 입구를 봉쇄하지 않는다.
+  //   π(0칸)와 바로 앞 문 칸(BFS 1)은 순찰 지점에서 제외한다.
+  const GUARD_PATROL_MIN_RADIUS = 2;
+  const GUARD_PATROL_MAX_RADIUS = 5;
+  const GUARD_PATROL_RADIUS_RATIO = 0.20;
+  const GUARD_PATROL_MIN_CELLS = 5;     // 20% 반경 안 순찰 지점이 이보다 적으면 최대 5칸까지 조금 넓힌다
+  function guardPatrolBaseRadius(size) {
+    return Math.min(GUARD_PATROL_MAX_RADIUS, Math.max(GUARD_PATROL_MIN_RADIUS, Math.round((size || 0) * GUARD_PATROL_RADIUS_RATIO)));
+  }
+  let guardPatrolR = 0;             // 이번 판 가드 순찰 반경(칸, π에서 격자 직선거리)
+  let guardRoute = [];              // 넓게 퍼진 순찰 웨이포인트 (π에서 2칸 이상 거리, 최대 6곳)
   let guardRouteAll = [];           // 51+ π 주변 순찰 전체 후보 칸
   // 📺 v0.4.7 (#18): 매 5스테이지(성공·실패 포함)마다 파이 광고 1회 자동 노출
   let stageEndCount = 0;
   let piAdShownCount = 0;
   let piAdLastAt = 0;
-  let lastPlayerMoveAt = 0;         // v0.4.7 (#19): 이동 속도 70% — 최소 이동 간격
+  let lastPlayerMoveAt = 0;         // v0.4.7b: 이동 최소 간격(45ms) — v0.4.6 원래 속도
   let weapons = []; // [{x, y}]
   let particles = [];
   // ✨ Light particles are capped so a burst-heavy screen can never cost frames.
@@ -2657,31 +2678,58 @@
     // ⚡ 긴급 부활 진행률 계산 기준: 입구(0,0) → 파이 찾기 최단 경로 길이
     const startPathNow = bfsPath(0, 0, exit.x, exit.y);
     stageStartPathLen = Math.max(1, startPathNow.length);
-    // 🔥 v0.4.7 (#8): 51단계+ π 주변 순찰 경로 — π로 들어가는 접근로(막다른 길)의 가까운 칸들
+    // 🛡️ v0.4.7b: 51단계+ π 주변 순찰 구역을 전체 미로 크기의 약 20% 범위로 확대.
+    //   · 기본 반경 = min(5, max(2, round(size × 0.20))) 칸 — π에서 격자 직선거리
+    //   · π(0칸)와 바로 앞 문 칸(BFS 1)은 웨이포인트에서 빼서 입구 통행을 봉쇄하지 않는다.
+    //   · 반경 안 순찰 칸이 5곳보다 적으면 최대 5칸까지 조금 넓힌다.
+    //   · 웨이포인트는 반경 안에서 서로 가장 멀리 퍼진 최대 6곳을 골라 두 가드가 왕복한다.
     guardRoute = [];
     guardRouteAll = [];
+    guardPatrolR = 0;
     if (st >= GUARD_FROM_STAGE) {
-      const sp = startPathNow;
-      // sp 의 끝은 exit. exit 바로 앞 칸부터 거꾸로 4칸을 순찰 구간으로 쓴다.
-      for (let k = sp.length - 2; k >= Math.max(0, sp.length - 5); k--) {
-        if (sp[k]) guardRoute.push({ x: sp[k].x, y: sp[k].y });
+      const dExit = mazeDistMap(grid, cols, rows, exit.x, exit.y);
+      const baseR = guardPatrolBaseRadius(cols);
+      let picked = [];
+      let pickedR = baseR;
+      for (let r = baseR; r <= GUARD_PATROL_MAX_RADIUS; r++) {
+        const cells = [];
+        for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+          if (x === exit.x && y === exit.y) continue;
+          if (x === 0 && y === 0) continue;
+          const d = dExit[y * cols + x];
+          if (d < 2) continue;                                        // π(0칸)와 문 칸(1칸) 제외
+          if (Math.hypot(x - exit.x, y - exit.y) > r + 1e-9) continue; // π에서 반경 r칸 이내
+          if (cellOpenSides(grid, x, y) === 0) continue;
+          cells.push({ x, y, d });
+        }
+        picked = cells; pickedR = r;
+        if (cells.length >= GUARD_PATROL_MIN_CELLS) break;
       }
-      if (!guardRoute.length) {
-        for (let i = 0; i < 4; i++) {
-          if (!grid[exit.y][exit.x].w[i]) {
-            const nx = exit.x + MZ_DIRS[i][0], ny = exit.y + MZ_DIRS[i][1];
-            if (nx >= 0 && nx < cols && ny >= 0 && ny < rows) guardRoute.push({ x: nx, y: ny });
+      guardPatrolR = pickedR;
+      guardRouteAll = picked.map(c => ({ x: c.x, y: c.y }));
+      // 넓게 퍼진 웨이포인트(최대 6곳): π에서 가장 먼(2D) 칸부터, 이미 고른 칸과 가장 멀어지는 칸을 차례로 고른다
+      const waypoints = [];
+      if (picked.length) {
+        let seed = picked[0];
+        for (const c of picked) {
+          const dc = Math.hypot(c.x - exit.x, c.y - exit.y), ds = Math.hypot(seed.x - exit.x, seed.y - exit.y);
+          if (dc > ds + 1e-9 || (Math.abs(dc - ds) <= 1e-9 && c.d > seed.d)) seed = c;
+        }
+        waypoints.push(seed);
+        while (waypoints.length < Math.min(6, picked.length)) {
+          let best = null, bestMin = -1;
+          for (const c of picked) {
+            if (waypoints.some(w => w.x === c.x && w.y === c.y)) continue;
+            let dMin = Infinity;
+            for (const w of waypoints) dMin = Math.min(dMin, Math.hypot(w.x - c.x, w.y - c.y));
+            if (dMin > bestMin + 1e-9) { bestMin = dMin; best = c; }
           }
+          if (!best) break;
+          waypoints.push(best);
+          if (bestMin < 1.2) break;
         }
       }
-      // π 주변 2칸 이내의 모든 칸도 순찰 후보에 넣는다 (재등장 위치 선택용)
-      for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
-        const x = exit.x + dx, y = exit.y + dy;
-        if (x < 0 || x >= cols || y < 0 || y >= rows) continue;
-        if (x === exit.x && y === exit.y) continue;
-        if ((x === 0 && y === 0) || cellOpenSides(grid, x, y) === 0) continue;
-        guardRouteAll.push({ x, y });
-      }
+      guardRoute = waypoints.map(c => ({ x: c.x, y: c.y }));
     }
     trailPts = [{ x: 0, y: 0, life: 1 }];
     hintPath = [];
@@ -2767,8 +2815,13 @@
       for (let k = 0; k < cfg.chaserCount; k++) {
         const role = k < guardN ? "guard" : "hunt";
         let pos;
+        let patrolIdx = null;
         if (role === "guard") {
-          if (guardRoute.length) pos = guardRoute[k === 0 ? 0 : guardRoute.length - 1];
+          if (guardRoute.length) {
+            // 두 가드는 넓은 순찰 구역의 양 끝 웨이포인트에서 서로 마주 보며 순찰을 시작한다
+            patrolIdx = (k % 2 === 0) ? 0 : guardRoute.length - 1;
+            pos = guardRoute[patrolIdx];
+          }
           else if (guardRouteAll.length) pos = guardRouteAll[k % guardRouteAll.length];
           else pos = huntSpots[huntIdx++ % Math.max(1, huntSpots.length)] || { x: cols - 1, y: 0 };
         } else {
@@ -2776,7 +2829,7 @@
         }
         if (pos.x === 0 && pos.y === 0) pos = { x: cols - 1, y: rows - 1 };
         chasers.push({ x: pos.x, y: pos.y, rx: pos.x, ry: pos.y, alive: true, respawnAt: 0, doomed: false,
-          role, patrolDir: k % 2 ? 1 : -1, patrolTarget: null });
+          role, patrolDir: (role === "guard" ? (k % 2 === 0 ? 1 : -1) : 1), patrolIdx, patrolTarget: null });
       }
     }
 
@@ -3299,7 +3352,7 @@
     const cands = chaserRespawnCandidates(role);
     let pos = cands.length ? cands[Math.floor(Math.random() * Math.min(3, cands.length))] : { x: 0, y: 0 };
     if (pos.x === player.x && pos.y === player.y) pos = { x: 0, y: 0 };
-    c.alive = true; c.doomed = false; c.respawnAt = 0; c.patrolTarget = null;
+    c.alive = true; c.doomed = false; c.respawnAt = 0; c.patrolTarget = null; c.patrolIdx = null;
     c.x = pos.x; c.y = pos.y; c.rx = pos.x; c.ry = pos.y;
     return pos;
   }
@@ -3737,7 +3790,7 @@
     if (gameOver || waitingStart || paused) return;
     ensureAudio();
     const nowMove = performance.now();
-    // 🧑‍🚀 v0.4.7 (#19): 이동 속도 약 70% — 한 칸 이동 뒤 최소 64ms 지나야 다음 칸
+    // 🧑‍🚀 v0.4.7b: v0.4.6 원래 속도 — 한 칸 이동 뒤 최소 45ms 지나야 다음 칸
     if (nowMove - lastPlayerMoveAt < PLAYER_MOVE_MS) return;
     // 💥 v0.4.7 (#6): 웅덩이 함정에 빠진 동안(0.5~1초) 이동 지체
     if (playerSlowUntil > nowMove) return;
@@ -4973,7 +5026,8 @@
           if (!c.alive) continue;
           let p;
           if (c.role === "guard") {
-            // 🔥 v0.4.7 (#8): 51단계+ π 주변 상시 감시·순찰 — 평소에는 π 접근로를 오가며 지키고,
+            // 🔥 v0.4.7b: 51단계+ π 주변 상시 감시·순찰 — 평소에는 π 주변 넓은 순찰 구역
+            //   (미로 크기의 약 20% 반경, 문 칸을 뺀 2칸 이상 거리의 웨이포인트 최대 6곳)을 왕복하고,
             //   플레이어가 π 근처(열린 길 5칸 이내 또는 직선 4칸 이내)로 오면 즉시 추격한다.
             const dFromExit = mazeDistMap(grid, cols, rows, exit.x, exit.y);
             const pd = dFromExit[player.y * cols + player.x];
@@ -4982,12 +5036,23 @@
               p = bfsPath(c.x, c.y, player.x, player.y);
             } else {
               if (!guardRoute.length) guardRoute = [{ x: exit.x, y: exit.y }];
-              if (!c.patrolTarget) c.patrolTarget = guardRoute[c.patrolDir > 0 ? guardRoute.length - 1 : 0];
-              if (c.x === c.patrolTarget.x && c.y === c.patrolTarget.y) {
-                c.patrolDir = -(c.patrolDir || 1);
-                c.patrolTarget = guardRoute[c.patrolDir > 0 ? guardRoute.length - 1 : 0];
+              if (c.patrolIdx === null || c.patrolIdx === undefined || c.patrolIdx < 0 || c.patrolIdx >= guardRoute.length) {
+                c.patrolIdx = (c.patrolDir || 1) > 0 ? 0 : guardRoute.length - 1;
               }
-              p = bfsPath(c.x, c.y, c.patrolTarget.x, c.patrolTarget.y);
+              let tgt = guardRoute[c.patrolIdx];
+              if (c.x === tgt.x && c.y === tgt.y) {
+                // 웨이포인트 도착 → 다음 웨이포인트로 이동 (양 끝에 닿으면 반대로 왕복)
+                let nd = c.patrolDir || 1;
+                let ni = c.patrolIdx + nd;
+                if (ni < 0 || ni >= guardRoute.length) { nd = -nd; ni = c.patrolIdx + nd; }
+                if (ni >= 0 && ni < guardRoute.length) {
+                  c.patrolDir = nd;
+                  c.patrolIdx = ni;
+                  tgt = guardRoute[c.patrolIdx];
+                  c.patrolTarget = tgt;
+                }
+              }
+              p = bfsPath(c.x, c.y, tgt.x, tgt.y);
             }
           } else {
             p = bfsPath(c.x, c.y, player.x, player.y);
@@ -5930,9 +5995,9 @@
     const cell = customCell !== null ? Math.max(fitCell, Math.min(72, Math.round(customCell))) : baseCell;
     const totalW = cell * cols, totalH = cell * rows;
 
-    // 🧑‍🚀 v0.4.7 (#19): 이동 속도 70%에 맞춰 보간도 더 부드럽게 (22 → 16)
-    const pLerp = 1 - Math.exp(-16 * dt);
-    const chLerp = 1 - Math.exp(-20 * dt);
+    // 🧑‍🚀 v0.4.7b: 보간 계수도 v0.4.6 원래 값(22)으로 복원
+    const pLerp = 1 - Math.exp(-PLAYER_LERP_K * dt);
+    const chLerp = 1 - Math.exp(-CHASER_LERP_K * dt);
     const cLerp = 1 - Math.exp(-10 * dt);
 
     player.rx += (player.x - player.rx) * pLerp;
@@ -6544,6 +6609,8 @@
   // Input: D-pad (tap = 1 step, long-press = keep moving), Direct 1-Step Tap & Finger-Follow Drag, Keyboard
   // v4 길게 누르기 연속 이동: 사람 손가락이 만든 규칙적 반복이라 매크로 감지(moveTimes)에는
   // 첫 입력 1번만 기록하고, 이어지는 반복 이동은 repeated=true 로 보내 감지 대상에서 제외한다.
+  // 🔁 v0.4.7b: 방향 버튼을 길게 누를 때의 연속 이동 간격 — v0.4.6 원래 값 115ms 로 복원
+  const KEY_HOLD_REPEAT_MS = 115;
   document.querySelectorAll(".d-btn").forEach(btn => {
     const [dx, dy] = btn.dataset.dir.split(",").map(Number);
     let holdTimer = null, repeatTimer = null, activeId = null, movedByPointer = false;
@@ -6563,7 +6630,7 @@
       activeId = e.pointerId;
       holdTimer = setTimeout(() => {
         holdTimer = null;
-        repeatTimer = setInterval(() => { handleDirectional(dx, dy, true); }, 164);
+        repeatTimer = setInterval(() => { handleDirectional(dx, dy, true); }, KEY_HOLD_REPEAT_MS);
       }, 320);
     });
     const endHold = (e) => {
@@ -6628,9 +6695,11 @@
   // The cell the travelling finger was last handled in. A pointermove that stays inside
   // the same cell is ignored, so a finger held down never repeats a step.
   let lastDragCell = null;
-  // 🧑‍🚀 v0.4.7 (#19): 이동 속도 약 70% — 드래그 한 칸 간격 45ms → 64ms (45 ÷ 0.7)
-  const PLAYER_MOVE_MS = 64;
-  const DRAG_STEP_MS = 64;
+  // 🧑‍🚀 v0.4.7b: 파이 여행자 이동 속도 v0.4.6 원래 값으로 복원 — 한 칸 간격 45ms, 드래그 45ms
+  const PLAYER_MOVE_MS = 45;
+  const DRAG_STEP_MS = 45;
+  const PLAYER_LERP_K = 22;   // v0.4.6 원래 보간 계수 (16 → 22)
+  const CHASER_LERP_K = 22;   // v0.4.6 원래 보간 계수 (20 → 22)
   // 👆 v0.4.6: 미로 화면(캔버스) 어디서든 같은 지점(손가락 오차 ~28px 이내)을 0.42초 안에
   //    두 번 연속 탭하면 저격 발사 (5칸 이내 추적자가 있을 때만 소모 · 폭탄 장전 중 제외 ·
   //    드래그/다른 칸 이동 탭과 구분해 오발 방지).
@@ -8388,7 +8457,7 @@
         fitCell: lastFitCell, followCell: Math.max(lastFitCell, 26),
         player: { x: player.x, y: player.y },
         exit: { x: exit.x, y: exit.y },
-        chasers: chasers.map(c => ({ x: c.x, y: c.y, rx: +(c.rx === undefined ? c.x : c.rx).toFixed(3), ry: +(c.ry === undefined ? c.y : c.ry).toFixed(3), alive: c.alive, doomed: !!c.doomed, role: c.role || "hunt", respawnInMs: c.respawnAt ? Math.max(0, Math.round(c.respawnAt - performance.now())) : 0 })),
+        chasers: chasers.map(c => ({ x: c.x, y: c.y, rx: +(c.rx === undefined ? c.x : c.rx).toFixed(3), ry: +(c.ry === undefined ? c.y : c.ry).toFixed(3), alive: c.alive, doomed: !!c.doomed, role: c.role || "hunt", respawnInMs: c.respawnAt ? Math.max(0, Math.round(c.respawnAt - performance.now())) : 0, patrolIdx: (c.patrolIdx === undefined ? null : c.patrolIdx), patrolDir: c.patrolDir || 1 })),
         snipeSteps: chasers.map(c => { const p = snipePath(c); return p ? p.length : null; }),
         ammo: totalAmmo(), dailyAmmo, bombs: totalBombs(),
         waitingStart, paused, gameOver,
@@ -8471,8 +8540,11 @@
         traps: { from: PUDDLE_FROM_STAGE, spawned: puddleSpawned, puddles: puddles.map(p => ({ x: p.x, y: p.y, used: !!p.used })),
           slowRemainMs: Math.max(0, Math.round(playerSlowUntil - performance.now())), slowMs: playerSlowMs,
           guardRoute: guardRoute.map(g => ({ x: g.x, y: g.y })) },
+        guard: { from: GUARD_FROM_STAGE, alertCells: GUARD_ALERT_CELLS, ratio: GUARD_PATROL_RADIUS_RATIO,
+          baseRadius: guardPatrolBaseRadius(cols), patrolRadius: guardPatrolR, waypoints: guardRoute.map(g => ({ x: g.x, y: g.y })),
+          area: guardRouteAll.map(g => ({ x: g.x, y: g.y })), maxRadius: GUARD_PATROL_MAX_RADIUS, minCells: GUARD_PATROL_MIN_CELLS },
         ads: { stageEnds: stageEndCount, shown: piAdShownCount, available: piAdsAvailable(), lastAt: piAdLastAt },
-        speed: { moveMs: PLAYER_MOVE_MS, dragStepMs: DRAG_STEP_MS, lastMoveAgoMs: lastPlayerMoveAt ? Math.round(performance.now() - lastPlayerMoveAt) : -1 },
+        speed: { moveMs: PLAYER_MOVE_MS, dragStepMs: DRAG_STEP_MS, keyHoldMs: KEY_HOLD_REPEAT_MS, playerLerp: PLAYER_LERP_K, chaserLerp: CHASER_LERP_K, lastMoveAgoMs: lastPlayerMoveAt ? Math.round(performance.now() - lastPlayerMoveAt) : -1 },
         standing: playerStandingNow(),
         respawnMs: CHASER_RESPAWN_MS, safeCells: CHASER_SAFE_CELLS
       };
@@ -8487,7 +8559,8 @@
         exitOpen, openExitSides, maxStraight: maxStraightRun(grid, cols, rows),
         startPathLen: bfsPath(0, 0, exit.x, exit.y).length, info: lastMazeInfo,
         protectedRadius, diameterCells: protectedRadius * 2, reinforced: reinforcedZoneActive,
-        guardRoute: guardRoute.map(g => ({ x: g.x, y: g.y })) };
+        guardRoute: guardRoute.map(g => ({ x: g.x, y: g.y })), guardPatrolRadius: guardPatrolR,
+        guardBaseRadius: guardPatrolBaseRadius(cols) };
     },
     spawnPuddles() { return spawnPuddles().map(p => ({ x: p.x, y: p.y, used: !!p.used })); },
     closeWall(x, y, i) { livingSetSeg(x, y, i, true); wallRevision++; mazeCacheKey = ""; laserBeams = []; return true; },
