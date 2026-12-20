@@ -96,6 +96,20 @@
   .invite { word-break:break-all; font-size:10.5px; color:#94a3b8; background:rgba(2,6,23,0.6); border-radius:9px; padding:6px 8px; }
   .pi-card { border:1px solid rgba(168,85,247,0.55); background:rgba(124,58,237,0.16); border-radius:13px; padding:9px 10px; font-size:11.5px; line-height:1.5; color:#e9d5ff; }
   .pi-card b { color:#fde047; }
+  /* v0.4.7: 일반 웹 친구용 Pi 초대 카드 */
+  .pi-card .pi-head { font-size:12px; color:#f5d0fe; margin-bottom:4px; }
+  .pi-card .pi-line { font-size:11px; line-height:1.5; margin:2px 0; word-break:keep-all; }
+  .pi-card .pi-line b { color:#fde047; margin-right:2px; }
+  .pi-card .pi-codes { display:flex; flex-direction:column; gap:4px; margin:5px 0 6px; }
+  .pi-card .pi-code-row { display:flex; align-items:center; justify-content:space-between; gap:6px; padding:4px 8px; border-radius:9px;
+    background:rgba(15,23,42,0.72); border:1px solid rgba(168,85,247,0.4); }
+  .pi-card .pi-code-row.main { border-color:rgba(250,204,21,0.7); background:rgba(250,204,21,0.10); }
+  .pi-card .pi-code-label { font-size:10px; font-weight:800; color:#cbd5e1; }
+  .pi-card .pi-code-row.main .pi-code-label { color:#fde68a; }
+  .pi-card .pi-code { font-family:"JetBrains Mono",monospace; font-size:13.5px; font-weight:900; color:#fff; letter-spacing:0.4px; }
+  .pi-card .pi-copy { width:100%; min-height:36px; font-weight:900; color:#fde047; border-color:rgba(250,204,21,0.6); background:rgba(250,204,21,0.14); }
+  .pi-card .pi-bonus { font-size:11px; line-height:1.5; color:#fef08a; font-weight:800; padding:5px 8px; border-radius:9px;
+    background:rgba(250,204,21,0.10); border:1px solid rgba(250,204,21,0.35); word-break:keep-all; margin:4px 0; }
   /* game */
   #mtStage { position:relative; flex:1; min-height:300px; border-radius:16px; overflow:hidden; border:1px solid var(--line);
     background:#050816; touch-action:none; touch-action:none pinch-zoom; }
@@ -355,7 +369,7 @@
   </section>
 
   <div class="foot">
-    <div class="ver" id="verLine">Maze for Pi · 미로타기 v0.4.6 (테스트 빌드)</div>
+    <div class="ver" id="verLine">Maze for Pi · 미로타기 v0.4.7 (테스트 빌드)</div>
     <div id="disclaimer">이 앱은 독립 개발자가 제작한 앱이며, Pi Core Team(파이 코어팀)에서 공식 운영하거나 제휴한 앱이 아닙니다.</div>
   </div>
 </div>
@@ -395,7 +409,7 @@
   </div>
 </div>
 
-<!-- 🎯 자유 연습 완료 (v0.4.6) -->
+<!-- 🎯 자유 연습 완료 (v0.4.7) -->
 <div class="overlay" id="practiceDoneModal">
   <div class="modal" style="max-width:340px;text-align:center;">
     <h2 id="pdTitle">🎉 연습 완료!</h2>
@@ -412,7 +426,7 @@
 <script>
 (() => {
   "use strict";
-  const APP_VERSION = "0.4.6";
+  const APP_VERSION = "0.4.7";
   const $ = (id) => document.getElementById(id);
 
   // ───────────── i18n (phone language auto detection) ─────────────
@@ -462,8 +476,15 @@
       toastShareFail: "공유를 지원하지 않아 초대 링크를 복사했어요.", toastShared: "공유 창을 열었어요.",
       toastFake: "가짜 출구! 시작점 쪽으로 되돌아가요 −15점", toastIce: "🧊 얼음! 1.2초 멈춤", toastWeb: "🕸️ 거미줄! 1초 멈춤 −15점",
       toastWhirl: "🌀 소용돌이! 4칸 뒤로", toastWin: "🎉 결승선 통과! {s}초", toastDnf: "미완주",
-      piHome: "🥧 파이 앱(Pi Browser)에서 열면 파이 계정으로 바로 시작할 수 있어요. 일반 웹에서 온 친구는 파이코어 가입 후 <b>방장 초대 코드</b>를 함께 쓰면 돼요.",
-      piRoom: "🥧 일반 웹으로 들어온 친구에게 보여요: <b>파이코어 가입</b> 후 파이 브라우저에서 이 링크를 열고, 방장 초대 코드 <b>{c}</b>로 함께 시작하세요.",
+      piCardTitle: "파이(Pi) 앱을 아직 안 쓰셨다면",
+      piCardFree: "Pi Network 앱은 무료로 설치하고 가입할 수 있어요.",
+      piCardCode: "가입할 때 아래 초대 코드를 입력하세요.",
+      piCardHostLabel: "방장 초대 코드",
+      piCardDevLabel: "개발자 초대 코드 9703shs",
+      piCardCopy: "📋 코드 복사",
+      piCardCopied: "초대 코드가 복사됐어요!",
+      piCardBonus: "초대 코드를 입력하면 1π 보너스! 추천인(리퍼럴) 팀으로 함께 채굴하면 기본 채굴 속도의 +25%(0.25배) 추가 보너스까지 받아요.",
+      piCardNoNeed: "가입하지 않아도 미로타기 게임은 무료로 그대로 즐길 수 있어요.",
       piCodePh: "방장 파이 아이디(초대 코드)", piCodeSave: "저장", piHostCode: "초대 코드", hostTag: "방장", botTag: "봇",
       enterNameFirst: "닉네임 입력", waitHost: "방장이 시작하기를 기다리는 중…", roundEnd: "라운드 종료",
       dnf: "미완주", secUnit: "초", meLabel: "나",
@@ -483,7 +504,7 @@
       qrTitle: "📱 QR코드로 초대", qrHint: "친구가 휴대폰 카메라로 이 QR코드를 찍으면 바로 이 방으로 들어와요.",
       shareTitle: "미로타기 초대", shareText: "{n}님이 미로타기 방에 초대했어요! 초대 코드: {c}",
       shareBody: "같은 미로에서 함께 겨뤄요! 아래 링크를 열고 초대 코드 {c}를 입력하세요.",
-      versionNote: "개발자: dd오빠 · Pi Core Team과 공식 관련 없음 · 미로타기 v0.4.6 (테스트 빌드)",
+      versionNote: "개발자: dd오빠 · Pi Core Team과 공식 관련 없음 · 미로타기 v0.4.7 (테스트 빌드)",
       disclaimer: "이 앱은 독립 개발자가 제작한 앱이며, Pi Core Team(파이 코어팀)에서 공식 운영하거나 제휴한 앱이 아닙니다."
     },
     en: {
@@ -530,8 +551,15 @@
       toastShareFail: "Sharing isn't supported, so the invite link was copied.", toastShared: "Share sheet opened.",
       toastFake: "Fake exit! Sent back toward the start −15", toastIce: "🧊 Ice! Frozen 1.2s", toastWeb: "🕸️ Spider web! 1s stop −15",
       toastWhirl: "🌀 Whirlpool! 4 cells back", toastWin: "🎉 Finished! {s}s", toastDnf: "DNF",
-      piHome: "🥧 Open in Pi Browser to start with your Pi account. Friends on the normal web can sign up for Pi and use the host's invite code.",
-      piRoom: "🥧 Shown to friends on the normal web: sign up for Pi, open this link in Pi Browser, and join with the host invite code <b>{c}</b>.",
+      piCardTitle: "Haven't tried the Pi app yet?",
+      piCardFree: "The Pi Network app is free to install and sign up for.",
+      piCardCode: "Enter the invite code below when you sign up.",
+      piCardHostLabel: "Host invite code",
+      piCardDevLabel: "Developer invite code 9703shs",
+      piCardCopy: "📋 Copy code",
+      piCardCopied: "Invite code copied!",
+      piCardBonus: "Enter the invite code for a 1π bonus! Mine together as a referral team and get +25% (0.25×) extra on your base mining rate.",
+      piCardNoNeed: "No sign-up needed — Mirotagi is still free to play as it is.",
       piCodePh: "Host Pi username (invite code)", piCodeSave: "Save", piHostCode: "Invite code", hostTag: "host", botTag: "bot",
       enterNameFirst: "Enter nickname", waitHost: "Waiting for the host to start…", roundEnd: "Round over",
       dnf: "DNF", secUnit: "s", meLabel: "Me",
@@ -553,7 +581,7 @@
       qrTitle: "📱 Invite by QR code", qrHint: "A friend scans this QR code with a phone camera to join this room.",
       shareTitle: "Mirotagi invite", shareText: "{n} invited you to a Mirotagi room! Invite code: {c}",
       shareBody: "Let's race in the same maze! Open the link below and enter invite code {c}.",
-      versionNote: "Developer: dd오빠 · Not affiliated with Pi Core Team · Mirotagi v0.4.6 (test build)",
+      versionNote: "Developer: dd오빠 · Not affiliated with Pi Core Team · Mirotagi v0.4.7 (test build)",
       disclaimer: "This app is made by an independent developer and is not officially operated by or affiliated with Pi Core Team."
     },
     ja: {
@@ -600,8 +628,15 @@
       toastShareFail: "共有に対応していないため、招待リンクをコピーしました。", toastShared: "共有画面を開きました。",
       toastFake: "偽出口！スタート側に戻されます −15", toastIce: "🧊 氷！1.2秒停止", toastWeb: "🕸️ クモの巣！1秒停止 −15",
       toastWhirl: "🌀 渦！4マス戻る", toastWin: "🎉 ゴール！{s}秒", toastDnf: "未完走",
-      piHome: "🥧 Pi Browserで開くとPiアカウントですぐ始められます。通常のWebからの友達はPiに登録し、ホストの招待コードを使ってください。",
-      piRoom: "🥧 通常のWebから来た友達へ：Piに登録し、Pi Browserでこのリンクを開いてホスト招待コード <b>{c}</b> で参加してください。",
+      piCardTitle: "Piアプリをまだ使っていない方へ",
+      piCardFree: "Pi Networkアプリは無料でインストール・登録できます。",
+      piCardCode: "登録のときに下の招待コードを入力してください。",
+      piCardHostLabel: "ホスト招待コード",
+      piCardDevLabel: "開発者招待コード 9703shs",
+      piCardCopy: "📋 コードをコピー",
+      piCardCopied: "招待コードをコピーしました！",
+      piCardBonus: "招待コードを入力すると1πボーナス！紹介（リファラル）チームで一緒にマイニングすると基本マイニング速度の+25%（0.25倍）ボーナスももらえます。",
+      piCardNoNeed: "登録しなくてもミロタギは無料でそのまま遊べます。",
       piCodePh: "ホストのPiユーザー名（招待コード）", piCodeSave: "保存", piHostCode: "招待コード", hostTag: "ホスト", botTag: "ボット",
       enterNameFirst: "ニックネーム入力", waitHost: "ホストの開始を待っています…", roundEnd: "ラウンド終了",
       dnf: "未完走", secUnit: "秒", meLabel: "自分",
@@ -623,7 +658,7 @@
       qrTitle: "📱 QRコードで招待", qrHint: "友達がスマホのカメラでこのQRコードを読み取ると、すぐにこの部屋へ入れます。",
       shareTitle: "ミロタギ 招待", shareText: "{n}さんがミロタギの部屋に招待しました！招待コード: {c}",
       shareBody: "同じ迷路で一緒に勝負しよう！下のリンクを開いて招待コード {c} を入力してください。",
-      versionNote: "開発者: dd오빠 · Pi Core Teamとの公式関係なし · ミロタギ v0.4.6（テストビルド）",
+      versionNote: "開発者: dd오빠 · Pi Core Teamとの公式関係なし · ミロタギ v0.4.7（テストビルド）",
       disclaimer: "このアプリは個人開発者が制作したアプリであり、Pi Core Team が公式に運営・提携しているアプリではありません。"
     },
     "zh-CN": {
@@ -670,8 +705,15 @@
       toastShareFail: "不支持分享，已复制邀请链接。", toastShared: "已打开分享窗口。",
       toastFake: "假出口！被送回起点方向 −15", toastIce: "🧊 冰块！停1.2秒", toastWeb: "🕸️ 蜘蛛网！停1秒 −15",
       toastWhirl: "🌀 漩涡！后退4格", toastWin: "🎉 到达终点！{s}秒", toastDnf: "未完成",
-      piHome: "🥧 在 Pi Browser 中打开可用 Pi 账号直接开始。普通网页来的朋友请注册 Pi，并使用房主邀请码。",
-      piRoom: "🥧 普通网页来的朋友看这里：注册 Pi，在 Pi Browser 打开此链接，并用房主邀请码 <b>{c}</b> 一起开始。",
+      piCardTitle: "还没用过 Pi 应用？",
+      piCardFree: "Pi Network 应用可以免费安装、注册。",
+      piCardCode: "注册时请输入下面的邀请码。",
+      piCardHostLabel: "房主邀请码",
+      piCardDevLabel: "开发者邀请码 9703shs",
+      piCardCopy: "📋 复制代码",
+      piCardCopied: "已复制邀请码！",
+      piCardBonus: "输入邀请码即可获得 1π 奖励！与推荐（referral）团队一起挖矿时，还能获得基础挖矿速度 +25%（0.25 倍）的额外奖励。",
+      piCardNoNeed: "即使不注册，也能免费畅玩走迷宫。",
       piCodePh: "房主 Pi 用户名（邀请码）", piCodeSave: "保存", piHostCode: "邀请码", hostTag: "房主", botTag: "机器人",
       enterNameFirst: "输入昵称", waitHost: "等待房主开始…", roundEnd: "本局结束",
       dnf: "未完成", secUnit: "秒", meLabel: "我",
@@ -693,7 +735,7 @@
       qrTitle: "📱 二维码邀请", qrHint: "好友用手机相机扫描此二维码即可直接进入这个房间。",
       shareTitle: "迷宫排名 邀请", shareText: "{n} 邀请你加入迷宫排名房间！邀请码：{c}",
       shareBody: "在同一迷宫里一起比一比！打开下面的链接并输入邀请码 {c}。",
-      versionNote: "开发者: dd오빠 · 与 Pi Core Team 无官方关联 · 迷宫排名 v0.4.6（测试版）",
+      versionNote: "开发者: dd오빠 · 与 Pi Core Team 无官方关联 · 迷宫排名 v0.4.7（测试版）",
       disclaimer: "本应用由独立开发者制作，并非 Pi Core Team 官方运营或合作的应用程序。"
     },
     es: {
@@ -740,8 +782,15 @@
       toastShareFail: "No se puede compartir; se copió el enlace de invitación.", toastShared: "Se abrió el menú de compartir.",
       toastFake: "¡Salida falsa! Vuelves hacia la salida −15", toastIce: "🧊 ¡Hielo! 1.2s congelado", toastWeb: "🕸️ ¡Telaraña! 1s parado −15",
       toastWhirl: "🌀 ¡Remolino! 4 celdas atrás", toastWin: "🎉 ¡Meta! {s}s", toastDnf: "Sin terminar",
-      piHome: "🥧 Ábrelo en Pi Browser para empezar con tu cuenta Pi. Quien entra desde la web normal puede registrarse en Pi y usar el código del anfitrión.",
-      piRoom: "🥧 Para amigos desde la web normal: regístrate en Pi, abre este enlace en Pi Browser y únete con el código del anfitrión <b>{c}</b>.",
+      piCardTitle: "¿Aún no usas la app de Pi?",
+      piCardFree: "La app Pi Network se puede instalar y registrar gratis.",
+      piCardCode: "Introduce el código de invitación de abajo al registrarte.",
+      piCardHostLabel: "Código del anfitrión",
+      piCardDevLabel: "Código del desarrollador 9703shs",
+      piCardCopy: "📋 Copiar código",
+      piCardCopied: "¡Código de invitación copiado!",
+      piCardBonus: "¡Con el código de invitación ganas un bono de 1π! Y si mináis juntos como equipo de referidos, obtienes +25 % (0,25×) extra sobre tu velocidad base de minado.",
+      piCardNoNeed: "No hace falta registrarse: Mirotagi sigue siendo gratis para jugar.",
       piCodePh: "Usuario Pi del anfitrión (código)", piCodeSave: "Guardar", piHostCode: "Código", hostTag: "anfitrión", botTag: "bot",
       enterNameFirst: "Escribe apodo", waitHost: "Esperando a que empiece el anfitrión…", roundEnd: "Ronda terminada",
       dnf: "Sin terminar", secUnit: "s", meLabel: "Yo",
@@ -763,7 +812,7 @@
       qrTitle: "📱 Invitar con código QR", qrHint: "Si un amigo escanea este código QR con la cámara del móvil, entra directo a esta sala.",
       shareTitle: "Invitación a Mirotagi", shareText: "¡{n} te invitó a una sala de Mirotagi! Código: {c}",
       shareBody: "¡Corramos en el mismo laberinto! Abre el enlace e ingresa el código {c}.",
-      versionNote: "Desarrollador: dd오빠 · No afiliado a Pi Core Team · Mirotagi v0.4.6 (versión de prueba)",
+      versionNote: "Desarrollador: dd오빠 · No afiliado a Pi Core Team · Mirotagi v0.4.7 (versión de prueba)",
       disclaimer: "Esta app fue creada por un desarrollador independiente y no es operada ni afiliada oficialmente por Pi Core Team."
     }
   };
@@ -1025,15 +1074,31 @@
     renderChats();
     if ($("qrModal").classList.contains("show")) drawQr();
   }
+  // 🥧 v0.4.7: 일반 웹(카톡·링크·QR) 유입 친구용 Pi 초대 카드
+  //   · 파이 브라우저 안에서는 숨김, 일반 웹에서만 노출
+  //   · 방장 코드가 있으면 방장 코드(메인) + 개발자 초대 코드 9703shs를 함께 표시, 없으면 9703shs만 표시
+  const DEV_INVITE_CODE = "9703shs";
   function renderPiCard() {
     const t = T();
     const pi = isPiBrowser();
-    const code = piHostCode();
-    const html = fmt(room ? t.piRoom : t.piHome, { c: code });
-    $("piCardHome").innerHTML = pi ? "" : html;
-    $("piCardHome").style.display = pi ? "none" : "block";
-    $("piCardRoom").innerHTML = pi ? "" : html;
-    $("piCardRoom").style.display = pi ? "none" : "block";
+    const host = (room && room.hostPi) ? String(room.hostPi).trim().replace(/^@/, "") : "";
+    const mainCode = host || DEV_INVITE_CODE;
+    const rows = [];
+    if (host) rows.push(`<div class="pi-code-row main"><span class="pi-code-label">${esc(t.piCardHostLabel)}</span><code class="pi-code" data-code="${esc(host)}">${esc(host)}</code></div>`);
+    rows.push(`<div class="pi-code-row${host ? "" : " main"}"><span class="pi-code-label">${esc(t.piCardDevLabel)}</span><code class="pi-code" data-code="${DEV_INVITE_CODE}">${DEV_INVITE_CODE}</code></div>`);
+    const html = `<div class="pi-head">🥧 <b>${esc(t.piCardTitle)}</b></div>`
+      + `<div class="pi-line"><b>①</b> ${esc(t.piCardFree)}</div>`
+      + `<div class="pi-line"><b>②</b> ${esc(t.piCardCode)}</div>`
+      + `<div class="pi-codes">${rows.join("")}<button type="button" class="btn ghost small pi-copy" data-copy="${esc(mainCode)}">${esc(t.piCardCopy)}</button></div>`
+      + `<div class="pi-bonus">🎁 ${esc(t.piCardBonus)}</div>`
+      + `<div class="pi-line"><b>③</b> ${esc(t.piCardNoNeed)}</div>`;
+    ["piCardHome", "piCardRoom"].forEach((id) => {
+      const el = $(id);
+      if (!el) return;
+      el.innerHTML = pi ? "" : html;
+      el.style.display = pi ? "none" : "block";
+      if (!pi) el.querySelectorAll(".pi-copy").forEach(b => { b.onclick = () => copyText(b.dataset.copy || DEV_INVITE_CODE, T().piCardCopied || T().toastCode); });
+    });
   }
 
   // ───────────── chat (free text + preset phrases + block/report + safety) ─────────────
@@ -1717,12 +1782,13 @@
     });
     round = {
       ...m, idx: room.roundIdx, presetIdx, bots, myColor: colorOf(room.players.findIndex(q => q.name === myName)),
-      human: { x: 0, y: 0, finished: false, finishSec: 0, traps: 0, frozenUntil: 0 }, startAt: performance.now(),
+      human: { x: 0, y: 0, rx: 0, ry: 0, finished: false, finishSec: 0, traps: 0, frozenUntil: 0 }, startAt: performance.now(),
       ended: false, emojis: [], lastMoveAt: 0, lastDragAt: 0, practice: false
     };
     practiceMode = false;
     zoom = 1; camCX = 0.5; camCY = 0.5;
     dragState = { active: false, cell: null };
+    dragTarget = null;
     $("gRound").textContent = fmt(T().roundL, { a: room.roundIdx + 1, b: room.rounds });
     $("gFood").textContent = T().foodNames[presetIdx];
     $("gHint").textContent = T().hint;
@@ -1740,12 +1806,13 @@
     const m = makeRound(0, 0, presetIdx, { practice: true, seed });
     round = {
       ...m, idx: 0, presetIdx, bots: [], myColor: colorOf(0),
-      human: { x: 0, y: 0, finished: false, finishSec: 0, traps: 0, frozenUntil: 0 }, startAt: performance.now(),
+      human: { x: 0, y: 0, rx: 0, ry: 0, finished: false, finishSec: 0, traps: 0, frozenUntil: 0 }, startAt: performance.now(),
       ended: false, emojis: [], lastMoveAt: 0, lastDragAt: 0, practice: true, practiceEndAt: 0
     };
     practiceMode = true;
     zoom = 1; camCX = 0.5; camCY = 0.5;
     dragState = { active: false, cell: null };
+    dragTarget = null;
     $("gRound").style.display = "none";
     $("gFood").textContent = T().foodNames[presetIdx];
     $("gHint").textContent = T().hint;
@@ -1788,8 +1855,9 @@
     ensureAudio();
     const now = performance.now();
     if (now < round.human.frozenUntil) return false;
-    if (now - round.lastMoveAt < 70) return false;
+    if (now - round.lastMoveAt < 55) return false;   // v0.4.7: 70 → 55ms (부드러운 미끄러짐에 맞춘 칸 간격)
     const h = round.human; const s = round.size;
+    if (h.rx === undefined) { h.rx = h.x; h.ry = h.y; }
     const di = DIRS.findIndex(d => d[0] === dx && d[1] === dy);
     if (di < 0 || round.grid[h.y][h.x].w[di]) return false;
     h.x += dx; h.y += dy; round.lastMoveAt = now;
@@ -1802,7 +1870,7 @@
       else if (ob.kind === "web") { h.frozenUntil = now + 1000; h.traps++; sfx("trap"); toast(T().toastWeb); }
       else if (ob.kind === "whirl") {
         const k = Math.max(0, round.path.findIndex(p => p.x === h.x && p.y === h.y) - 4);
-        h.x = k > 0 ? round.path[k - 1].x : 0; h.y = k > 0 ? round.path[k - 1].y : 0; sfx("trap"); toast(T().toastWhirl);
+        h.x = k > 0 ? round.path[k - 1].x : 0; h.y = k > 0 ? round.path[k - 1].y : 0; h.rx = h.x; h.ry = h.y; sfx("trap"); toast(T().toastWhirl);
       }
     }
     const fk = round.fakes.findIndex(f => f.x === h.x && f.y === h.y && !f.used);
@@ -1811,6 +1879,7 @@
       const idx = round.path.findIndex(p => p.x === h.x && p.y === h.y);
       if (idx > 0) { h.x = round.path[Math.max(0, idx - 6)].x; h.y = round.path[Math.max(0, idx - 6)].y; }
       else { h.x = 0; h.y = 0; }
+      h.rx = h.x; h.ry = h.y;
       sfx("trap");
       toast(T().toastFake);
     }
@@ -1827,6 +1896,7 @@
     if (!round) return;
     const elapsed = (now - round.startAt) / 1000;
     $("gTime").textContent = fmt(T().timeL, { s: elapsed.toFixed(1) });
+    pumpDragTrace(now);   // v0.4.7: 빠른 드래그로 밀린 칸을 프레임마다 한 칸씩 부드럽게 따라간다
     for (const b of round.bots) {
       if (!b.finished && elapsed >= b.finishSec) { b.finished = true; b.progress = round.pathLen; }
       else if (!b.finished) { b.progress = Math.min(round.pathLen, Math.floor(round.pathLen * Math.min(1, elapsed / Math.max(0.1, b.finishSec)))); }
@@ -2294,8 +2364,12 @@
     lastDrawAt = now;
     // 카메라가 내 캐릭터를 부드럽게 따라간다 (확대 시)
     const hcam = round.human;
+    if (hcam.rx === undefined) { hcam.rx = hcam.x; hcam.ry = hcam.y; }
+    // v0.4.7: 본게임과 같은 rx/ry 보간 — 칸 사이를 뚝뚝 끊기지 않고 부드럽게 미끄러진다
+    const hk = 1 - Math.exp(-18 * dt);
+    hcam.rx += (hcam.x - hcam.rx) * hk; hcam.ry += (hcam.y - hcam.ry) * hk;
     const kk = 1 - Math.exp(-14 * dt);
-    camCX += (hcam.x + 0.5 - camCX) * kk; camCY += (hcam.y + 0.5 - camCY) * kk;
+    camCX += (hcam.rx + 0.5 - camCX) * kk; camCY += (hcam.ry + 0.5 - camCY) * kk;
     const L = cellLayout(); const s = round.size;
     if (!(L.w > 0) || !(L.h > 0) || !(L.cell > 0)) return;   // hidden/sized-to-zero frame (overlay closed etc.)
     const chapterIdx = (PRESETS[round.presetIdx] && PRESETS[round.presetIdx].chapter) || 0;
@@ -2369,7 +2443,7 @@
       cx.globalAlpha = 1;
     }
     {
-      const h = round.human; const [X, Y] = center(h.x, h.y);
+      const h = round.human; const [X, Y] = center(h.rx === undefined ? h.x : h.rx, h.ry === undefined ? h.y : h.ry);
       const frozen = now < h.frozenUntil;
       const myCol = round.myColor || "#34d399";
       cx.beginPath(); cx.arc(X, Y, L.cell * 0.36, 0, Math.PI * 2);
@@ -2613,6 +2687,11 @@
     if (x < 0 || y < 0 || x >= round.size || y >= round.size) return null;
     return { x, y };
   }
+  // v0.4.7: 빠른 드래그로 손가락이 여러 칸을 건너뛰어도(pointermove가 몰려도) 칸을 건너뛰지 않고
+  //   손가락이 마지막으로 가리킨 칸을 향해 열린 길을 한 칸씩 이어서 따라간다.
+  //   · pointermove는 최신 목표 칸(dragTarget)만 기록하고, 실제 한 칸 이동은 traceStep(pumpDragTrace)이
+  //     매 프레임 호출되어 칸 간격(55ms)마다 한 칸씩 부드럽게 진행한다.
+  let dragTarget = null;
   function traceStep(tx, ty) {
     if (!round || round.ended || round.human.finished) return false;
     if (wasPinching) return false;   // v0.4.6: 핀치 줌 중 이동(traceStep) 전면 차단
@@ -2622,6 +2701,19 @@
     if (now - (round.lastDragAt || 0) < DRAG_STEP_MS) return false;
     const st = nextStepToward(tx, ty);
     if (!st) return false;
+    const moved = moveHuman(st.dx, st.dy);
+    if (moved) round.lastDragAt = now;
+    return moved;
+  }
+  function pumpDragTrace(now) {
+    if (!dragTarget || !round || round.ended || round.human.finished) return false;
+    if (wasPinching) return false;
+    const h = round.human;
+    if (h.x === dragTarget.x && h.y === dragTarget.y) { dragTarget = null; return false; }
+    if (now - (round.lastDragAt || 0) < 40) return false;
+    const st = nextStepToward(dragTarget.x, dragTarget.y);
+    if (!st) { dragTarget = null; return false; }
+    if (now < h.frozenUntil) return false;
     const moved = moveHuman(st.dx, st.dy);
     if (moved) round.lastDragAt = now;
     return moved;
@@ -2646,6 +2738,7 @@
     const c = cellFromPoint(e.clientX, e.clientY);
     // v0.4.6: 손가락이 닿는 순간에는 이동하지 않는다 — 손을 뗄 때 제자리 탭이면 한 칸 이동,
     // 끌면 그때부터 드래그 추적(핀치 첫 손가락이 바로 1칸 튀어 나가는 버그 방지)
+    dragTarget = null;   // v0.4.7: 새 손가락이 닿으면 이전 드래그 목표는 버린다
     tapStart = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false, cell: c };
     dragState = { active: false, cell: c };
   });
@@ -2670,14 +2763,20 @@
     e.preventDefault();
     const c = cellFromPoint(e.clientX, e.clientY);
     if (!c) return;
-    if (dragState.cell && dragState.cell.x === c.x && dragState.cell.y === c.y) return;
+    if (dragState.cell && dragState.cell.x === c.x && dragState.cell.y === c.y) {
+      // 같은 칸 안에서 손가락이 움직이는 동안에도 밀린 목표를 이어서 따라간다
+      pumpDragTrace(performance.now());
+      return;
+    }
     dragState.cell = c;
+    dragTarget = { x: c.x, y: c.y };   // v0.4.7: 최신 목표 칸 — 건너뛴 칸도 차례로 따라간다
     traceStep(c.x, c.y);
   });
   const endDrag = (e) => {
     if (tapStart && e && e.pointerId === tapStart.id) {
       const ts = tapStart; tapStart = null;
       if (!ts.moved && !wasPinching && round && !round.ended && ts.cell) {
+        dragTarget = null;
         const dx = ts.cell.x - round.human.x, dy = ts.cell.y - round.human.y;
         if (Math.abs(dx) + Math.abs(dy) === 1) moveHuman(dx, dy);
       }
@@ -2751,7 +2850,8 @@
           } : null,
           round: round ? {
             idx: round.idx, size: round.size, pathLen: round.pathLen, seed: round.seed, timeoutSec: round.timeoutSec, ended: round.ended, practice: !!round.practice, chapter: round.chapter || 0, presetIdx: round.presetIdx,
-            exit: round.exit, human: { x: round.human.x, y: round.human.y, finished: round.human.finished, finishSec: round.human.finishSec, traps: round.human.traps },
+            exit: round.exit, human: { x: round.human.x, y: round.human.y, rx: +(round.human.rx === undefined ? round.human.x : round.human.rx).toFixed(3), ry: +(round.human.ry === undefined ? round.human.y : round.human.ry).toFixed(3), finished: round.human.finished, finishSec: round.human.finishSec, traps: round.human.traps },
+            dragTarget: dragTarget ? { x: dragTarget.x, y: dragTarget.y } : null,
             fakes: round.fakes.map(f => ({ x: f.x, y: f.y, used: !!f.used })), obs: round.obs.map(o => ({ x: o.x, y: o.y, kind: o.kind, used: !!o.used })),
             bots: round.bots.map(b => ({ name: b.name, finishSec: +b.finishSec.toFixed(2), finished: b.finished })),
             pathDirs: this.pathDirs()
